@@ -125,6 +125,11 @@ const privateMail = {
     digest: 'c2f8aca72dc1d7c001861b98b5d1b1a26b4dbb8c17b6a8be0deb169a0e66d5d5',
     label: 'Thankful for you postcard',
   },
+  'birdhouse-row': {
+    path: 'postcards/birdhouse-row-nov-28-2026.json',
+    digest: 'fe0e90101c961b1b5d443dc3610084f571955d394f7fc67726d1deb5b6f41133',
+    label: 'Birdhouse Row postcard',
+  },
 };
 
 function privateMailPayload(body, mail) {
@@ -315,6 +320,25 @@ function addThankfulForYou(html, payload) {
   return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
 }
 
+function addBirdhouseRow(html, payload) {
+  if (!payload) return html;
+  const data = JSON.parse(payload);
+  const item = {
+    id: 'birdhouse-row-nov-28-2026',
+    kind: 'postcard',
+    title: 'Birdhouse Row',
+    date: '2026-11-28',
+    cover: 'data:image/webp;base64,' + data.front,
+    back: 'data:image/webp;base64,' + data.back,
+    backAlt: 'Handwritten postcard with a Red Knot stamp, cancellation, and routing strip',
+    postalLayers: [
+      { kind: 'cancellation', left: 70, top: 16, width: 26, angle: -8, label: 'NOV 28 2026' },
+      { kind: 'tracking', left: 69, top: 82, width: 25, angle: 0, label: 'ROUTED • 28 NOV 2026' },
+    ],
+  };
+  return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
+}
+
 function withTableControls(html) {
   const start = html.indexOf("    const stage = document.querySelector('.stage');");
   const end = html.indexOf('</script>', start);
@@ -459,7 +483,7 @@ ${invalid ? '<p role="alert">That password didn’t match. Try again.</p>' : ''}
 module.exports = async function postcards(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('X-Postcards-Revision', 'thankful-for-you-private-postcard');
+  res.setHeader('X-Postcards-Revision', 'birdhouse-row-private-postcard');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -531,7 +555,7 @@ module.exports = async function postcards(req, res) {
       console.error('The private Quinault postcard store could not be read.');
       return null;
     }) : null;
-    const [conference, sauna, gameChangers, taiwanTravelogue, huntRetreat, travelRanking, thankfulForYou] = liveStore ? await Promise.all(
+    const [conference, sauna, gameChangers, taiwanTravelogue, huntRetreat, travelRanking, thankfulForYou, birdhouseRow] = liveStore ? await Promise.all(
       Object.values(privateMail).map(mail => readPrivateMail(mail).catch(() => {
         console.error('Private postcard mail could not be read.');
         return null;
@@ -541,7 +565,7 @@ module.exports = async function postcards(req, res) {
     const withGameChangers = addGameChangers(addSauna(withExistingMail, sauna), gameChangers);
     const withTaiwanTravelogue = addTaiwanTravelogue(withGameChangers, taiwanTravelogue);
     const withTravelRanking = addTravelRanking(addHuntRetreat(withTaiwanTravelogue, huntRetreat), travelRanking);
-    const completeMail = addThankfulForYou(withTravelRanking, thankfulForYou);
+    const completeMail = addBirdhouseRow(addThankfulForYou(withTravelRanking, thankfulForYou), birdhouseRow);
     const page = withTableControls(completeMail);
     const settings = liveStore ? receiptConfig(completeMail, key, recipient) : '';
     return res.status(200).send(page.replace('<script src="/postcards-runtime/table.js"', settings + '<script src="/postcards-runtime/table.js"'));
