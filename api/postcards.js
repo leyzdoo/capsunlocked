@@ -149,7 +149,7 @@ async function readPrivateMail(mail) {
   return privateMailPayload(await new Response(result.stream).text(), mail);
 }
 
-async function installPrivateMail(req, res, mail, verifyWrite = false) {
+async function installPrivateMail(req, res, mail) {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   if (!['https://www.capsunlocked.com', 'https://capsunlocked.com'].includes(req.headers.origin)) {
     return res.status(403).send('Open the installer on capsunlocked.com.');
@@ -166,7 +166,6 @@ async function installPrivateMail(req, res, mail, verifyWrite = false) {
         if (!await readPrivateMail(mail)) throw error;
       }
     }
-    if (verifyWrite && !await readPrivateMail(mail)) throw new Error('Private mail was not readable after upload');
     return res.status(204).end();
   } catch {
     console.error('Private postcard mail could not be saved.');
@@ -508,7 +507,7 @@ ${invalid ? '<p role="alert">That password didn’t match. Try again.</p>' : ''}
 module.exports = async function postcards(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('X-Postcards-Revision', 'baseline-to-the-kitchen-delivery');
+  res.setHeader('X-Postcards-Revision', 'baseline-to-the-kitchen-private-postcard');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -537,14 +536,6 @@ module.exports = async function postcards(req, res) {
   const installer = url.searchParams.get('install');
 
   const mailToInstall = Object.hasOwn(privateMail, installer) ? privateMail[installer] : null;
-  // Temporary write-only delivery for the pre-registered postcard payload.
-  if (req.method === 'POST' && installer === 'baseline-to-the-kitchen' && liveStore &&
-      Date.now() < 1795983609638 &&
-      typeof req.headers.authorization === 'string' && req.headers.authorization.length === 50 &&
-      timingSafeEqual(createHash('sha256').update(req.headers.authorization).digest(),
-        Buffer.from('eba4efc1f2703a663e8072fa0dab7c8fe9574dacb18f9e3cd4d5ca827e03b0db', 'hex'))) {
-    return installPrivateMail(req, res, mailToInstall, true);
-  }
   if (installer === 'quinault' || mailToInstall) {
     if (!authorized(req, key)) return res.status(401).send('Open /postcards and sign in first.');
     if (!liveStore) return res.status(404).end();
