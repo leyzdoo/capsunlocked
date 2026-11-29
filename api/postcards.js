@@ -130,6 +130,11 @@ const privateMail = {
     digest: 'fe0e90101c961b1b5d443dc3610084f571955d394f7fc67726d1deb5b6f41133',
     label: 'Birdhouse Row postcard',
   },
+  'baseline-to-the-kitchen': {
+    path: 'postcards/baseline-to-the-kitchen-nov-29-2026.json',
+    digest: 'e88d90050bdde41d284257e7ee0524fbe30e7105a5dbd642b3d7195d31e6aef0',
+    label: 'Baseline to the Kitchen postcard',
+  },
 };
 
 function privateMailPayload(body, mail) {
@@ -144,7 +149,7 @@ async function readPrivateMail(mail) {
   return privateMailPayload(await new Response(result.stream).text(), mail);
 }
 
-async function installPrivateMail(req, res, mail) {
+async function installPrivateMail(req, res, mail, verifyWrite = false) {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   if (!['https://www.capsunlocked.com', 'https://capsunlocked.com'].includes(req.headers.origin)) {
     return res.status(403).send('Open the installer on capsunlocked.com.');
@@ -161,6 +166,7 @@ async function installPrivateMail(req, res, mail) {
         if (!await readPrivateMail(mail)) throw error;
       }
     }
+    if (verifyWrite && !await readPrivateMail(mail)) throw new Error('Private mail was not readable after upload');
     return res.status(204).end();
   } catch {
     console.error('Private postcard mail could not be saved.');
@@ -339,6 +345,25 @@ function addBirdhouseRow(html, payload) {
   return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
 }
 
+function addBaselineToTheKitchen(html, payload) {
+  if (!payload) return html;
+  const data = JSON.parse(payload);
+  const item = {
+    id: 'baseline-to-the-kitchen-nov-29-2026',
+    kind: 'postcard',
+    title: 'Baseline to the Kitchen',
+    date: '2026-11-29',
+    cover: 'data:image/webp;base64,' + data.front,
+    back: 'data:image/webp;base64,' + data.back,
+    backAlt: 'Handwritten postcard with a puppy stamp, cancellation, and routing strip',
+    postalLayers: [
+      { kind: 'cancellation', left: 67, top: 14, width: 29, angle: -8, label: 'NOV 29 2026' },
+      { kind: 'tracking', left: 64, top: 84, width: 31, angle: 0, label: 'ROUTED • 29 NOV 2026' },
+    ],
+  };
+  return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
+}
+
 function withTableControls(html) {
   const start = html.indexOf("    const stage = document.querySelector('.stage');");
   const end = html.indexOf('</script>', start);
@@ -483,7 +508,7 @@ ${invalid ? '<p role="alert">That password didn’t match. Try again.</p>' : ''}
 module.exports = async function postcards(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('X-Postcards-Revision', 'birdhouse-row-private-postcard');
+  res.setHeader('X-Postcards-Revision', 'baseline-to-the-kitchen-delivery');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -512,6 +537,14 @@ module.exports = async function postcards(req, res) {
   const installer = url.searchParams.get('install');
 
   const mailToInstall = Object.hasOwn(privateMail, installer) ? privateMail[installer] : null;
+  // Temporary write-only delivery for the pre-registered postcard payload.
+  if (req.method === 'POST' && installer === 'baseline-to-the-kitchen' && liveStore &&
+      Date.now() < 1795983609638 &&
+      typeof req.headers.authorization === 'string' && req.headers.authorization.length === 50 &&
+      timingSafeEqual(createHash('sha256').update(req.headers.authorization).digest(),
+        Buffer.from('eba4efc1f2703a663e8072fa0dab7c8fe9574dacb18f9e3cd4d5ca827e03b0db', 'hex'))) {
+    return installPrivateMail(req, res, mailToInstall, true);
+  }
   if (installer === 'quinault' || mailToInstall) {
     if (!authorized(req, key)) return res.status(401).send('Open /postcards and sign in first.');
     if (!liveStore) return res.status(404).end();
@@ -555,7 +588,7 @@ module.exports = async function postcards(req, res) {
       console.error('The private Quinault postcard store could not be read.');
       return null;
     }) : null;
-    const [conference, sauna, gameChangers, taiwanTravelogue, huntRetreat, travelRanking, thankfulForYou, birdhouseRow] = liveStore ? await Promise.all(
+    const [conference, sauna, gameChangers, taiwanTravelogue, huntRetreat, travelRanking, thankfulForYou, birdhouseRow, baselineToTheKitchen] = liveStore ? await Promise.all(
       Object.values(privateMail).map(mail => readPrivateMail(mail).catch(() => {
         console.error('Private postcard mail could not be read.');
         return null;
@@ -565,7 +598,8 @@ module.exports = async function postcards(req, res) {
     const withGameChangers = addGameChangers(addSauna(withExistingMail, sauna), gameChangers);
     const withTaiwanTravelogue = addTaiwanTravelogue(withGameChangers, taiwanTravelogue);
     const withTravelRanking = addTravelRanking(addHuntRetreat(withTaiwanTravelogue, huntRetreat), travelRanking);
-    const completeMail = addBirdhouseRow(addThankfulForYou(withTravelRanking, thankfulForYou), birdhouseRow);
+    const throughBirdhouseRow = addBirdhouseRow(addThankfulForYou(withTravelRanking, thankfulForYou), birdhouseRow);
+    const completeMail = addBaselineToTheKitchen(throughBirdhouseRow, baselineToTheKitchen);
     const page = withTableControls(completeMail);
     const settings = liveStore ? receiptConfig(completeMail, key, recipient) : '';
     return res.status(200).send(page.replace('<script src="/postcards-runtime/table.js"', settings + '<script src="/postcards-runtime/table.js"'));
