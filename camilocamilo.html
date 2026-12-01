@@ -162,6 +162,7 @@
   .ylegend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:5px;font-style:normal}
   .ynote{text-align:center;font-size:11px;color:var(--faint);margin-bottom:14px}
   .months{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 20px}
+  .mo.previous-december{grid-column:-2 / -1}
   .mo h3{font-family:"Special Elite",monospace;font-weight:400;font-size:16px;margin:0 0 2px;text-align:center}
   .mo .msum{text-align:center;font-size:10.5px;color:var(--faint);margin-bottom:6px;font-variant-numeric:tabular-nums}
   .mo .msum b{font-weight:700} .msum .a{color:var(--ale)} .msum .j{color:var(--james)} .msum .bo{color:var(--both)} .msum .o{color:#C2410C}
@@ -699,8 +700,9 @@ function renderYear(){
     </div>
     <div class="ynote">Tap any day to set it and confirm, with three days either side. Mon–Thu school weeknights are proposed to Ale; Fri/Mon holidays follow their weekend. Weeknights from ${MON[7]} 24 on are estimated until Beaverton posts 2027–28.</div>
     <div class="months">`;
-  for (let m = 0; m < 12; m++) {
-    const first = new Date(2027, m, 1), n = { ale:0, james:0, both:0, open:0 };
+  for (let offset = -1; offset < 12; offset++) {
+    const year = offset < 0 ? 2026 : 2027, m = offset < 0 ? 11 : offset;
+    const first = new Date(year, m, 1), n = { ale:0, james:0, both:0, open:0 };
     let cells = "";
     for (let i = 0; i < first.getDay(); i++) cells += `<span class="yd blank"></span>`;
     for (let d = new Date(first); d.getMonth() === m; d = addDays(d, 1)) {
@@ -711,7 +713,7 @@ function renderYear(){
       const tip = `${DOW[d.getDay()]} ${MON[m]} ${d.getDate()} · ${e.src === "school" ? "Weeknight · Alejandra" : (NAME[e.who] + (e.who ? (e.status === "confirmed" ? " · confirmed" : " · proposal") : ""))}${o ? " · " + o.name + (o.est ? " (est.)" : "") : ""}`;
       cells += `<button class="${cls}" data-k="${k}" title="${tip}" aria-label="${tip}">${d.getDate()}${o && o.kind !== "summer" ? `<span class="hd"></span>` : ""}</button>`;
     }
-    html += `<div class="mo"><h3>${MONTH[m]}</h3>
+    html += `<div class="mo${offset < 0 ? " previous-december" : ""}"><h3>${MONTH[m]}${offset < 0 ? " 2026" : ""}</h3>
       <div class="msum"><b class="a">A ${n.ale}</b> · <b class="j">J ${n.james}</b>${n.both ? ` · <b class="bo">B ${n.both}</b>` : ""}${n.open ? ` · <b class="o">${n.open} open</b>` : ""}</div>
       <div class="mgrid">${["S","M","T","W","T","F","S"].map(h => `<span class="h">${h}</span>`).join("")}${cells}</div></div>`;
   }
@@ -725,7 +727,7 @@ yearEl.addEventListener("click", ev => {
 
 /* ================= day popup: tapped day ± 3 ================= */
 const DM = { focus:null, keys:[] };
-const FIRST_K = "2027-01-01", LAST_K = "2027-12-31";
+const FIRST_K = "2026-12-01", LAST_K = "2027-12-31";
 const confirmable = k => { const e = eff(k); return !!e.who && e.src !== "school"; };
 function openDay(k){
   DM.focus = k;
