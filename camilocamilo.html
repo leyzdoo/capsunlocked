@@ -881,10 +881,7 @@ function fromPlanRow(r){
                cJL, cABB, updated:r.LastUpdated || r.ProposedAt || "" }];
 }
 function compasWho(r){
-  const segs = [r["AM With"], r["Day With"], r["PM With"]].map(s => String(s || "").trim());
-  const j = segs.filter(s => s === "JL").length, a = segs.filter(s => s === "ABB").length;
-  if (j > a) return "james"; if (a > j) return "ale";
-  return UNCODE[String(r["ON With"] || "").trim()] || "";
+  return UNCODE[String(r["ON With"] || "").trim().toUpperCase()] || "";
 }
 function mergeCompas(rows){
   let n = 0, structural = false;
@@ -892,6 +889,7 @@ function mergeCompas(rows){
     const k = parseDate(r.Date); if (!k) return;
     const who = compasWho(r);
     if (who) { S.compas[k] = who; n++; }
+    else if (Object.prototype.hasOwnProperty.call(r, "ON With")) delete S.compas[k];
     const h = String(r["Holiday/DayOff"] || "").trim();
     if (h && !OFF[k]) { OFF[k] = { name:h, short:h.split(/[ (—-]/)[0].slice(0, 11), kind:"hol", est:false }; structural = true; }
   });
@@ -916,7 +914,7 @@ async function pull(quiet){
     const j = await res.json(); if (!j.ok) throw new Error(j.error || "load failed");
     const c = mergeCompas(j.compas || []); mergePlan(j.plan || []);
     save(); if (c.structural) { buildRows(); renderAll(); } else paint();
-    syncState(`Synced with Compás · ${new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}`, "ok");
+    syncState(`Synced with Compás · ${c.n} overnight assignments · ${new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}`, "ok");
     if (Object.keys(S.pending).length) schedulePush();
   } catch(e){ syncState("Couldn't reach Compás — working offline. " + e.message, "bad"); if (!quiet) toast("Sync failed"); }
 }
