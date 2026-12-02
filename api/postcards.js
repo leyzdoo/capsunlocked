@@ -135,6 +135,11 @@ const privateMail = {
     digest: 'e88d90050bdde41d284257e7ee0524fbe30e7105a5dbd642b3d7195d31e6aef0',
     label: 'Baseline to the Kitchen postcard',
   },
+  'spider-monkey': {
+    path: 'postcards/spider-monkey-dec-02-2026.json',
+    digest: '796d17649c56d7a4637185f97c627f885d2094fbcaeec4137886e092ca81e54b',
+    label: 'Spider Monkey postcard',
+  },
 };
 
 function privateMailPayload(body, mail) {
@@ -363,6 +368,25 @@ function addBaselineToTheKitchen(html, payload) {
   return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
 }
 
+function addSpiderMonkey(html, payload) {
+  if (!payload) return html;
+  const data = JSON.parse(payload);
+  const item = {
+    id: 'spider-monkey-dec-02-2026',
+    kind: 'postcard',
+    title: 'Spider Monkey',
+    date: '2026-12-02',
+    cover: 'data:image/webp;base64,' + data.front,
+    back: 'data:image/webp;base64,' + data.back,
+    backAlt: 'Handwritten postcard with a Canadian mountaineering stamp, cancellation, and routing strip',
+    postalLayers: [
+      { kind: 'cancellation', left: 66, top: 14, width: 29, angle: -8, label: 'DEC 02 2026' },
+      { kind: 'tracking', left: 67, top: 82, width: 28, angle: 0, label: 'ROUTED • 02 DEC 2026' },
+    ],
+  };
+  return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
+}
+
 function withTableControls(html) {
   const start = html.indexOf("    const stage = document.querySelector('.stage');");
   const end = html.indexOf('</script>', start);
@@ -507,7 +531,7 @@ ${invalid ? '<p role="alert">That password didn’t match. Try again.</p>' : ''}
 module.exports = async function postcards(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('X-Postcards-Revision', 'baseline-to-the-kitchen-private-postcard');
+  res.setHeader('X-Postcards-Revision', 'spider-monkey-private-postcard');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -579,7 +603,7 @@ module.exports = async function postcards(req, res) {
       console.error('The private Quinault postcard store could not be read.');
       return null;
     }) : null;
-    const [conference, sauna, gameChangers, taiwanTravelogue, huntRetreat, travelRanking, thankfulForYou, birdhouseRow, baselineToTheKitchen] = liveStore ? await Promise.all(
+    const [conference, sauna, gameChangers, taiwanTravelogue, huntRetreat, travelRanking, thankfulForYou, birdhouseRow, baselineToTheKitchen, spiderMonkey] = liveStore ? await Promise.all(
       Object.values(privateMail).map(mail => readPrivateMail(mail).catch(() => {
         console.error('Private postcard mail could not be read.');
         return null;
@@ -590,7 +614,8 @@ module.exports = async function postcards(req, res) {
     const withTaiwanTravelogue = addTaiwanTravelogue(withGameChangers, taiwanTravelogue);
     const withTravelRanking = addTravelRanking(addHuntRetreat(withTaiwanTravelogue, huntRetreat), travelRanking);
     const throughBirdhouseRow = addBirdhouseRow(addThankfulForYou(withTravelRanking, thankfulForYou), birdhouseRow);
-    const completeMail = addBaselineToTheKitchen(throughBirdhouseRow, baselineToTheKitchen);
+    const throughBaselineToTheKitchen = addBaselineToTheKitchen(throughBirdhouseRow, baselineToTheKitchen);
+    const completeMail = addSpiderMonkey(throughBaselineToTheKitchen, spiderMonkey);
     const page = withTableControls(completeMail);
     const settings = liveStore ? receiptConfig(completeMail, key, recipient) : '';
     return res.status(200).send(page.replace('<script src="/postcards-runtime/table.js"', settings + '<script src="/postcards-runtime/table.js"'));
