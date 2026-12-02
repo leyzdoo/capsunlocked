@@ -1,4 +1,4 @@
-import { buckets, accounts, labels, allocation, balances, change, forecast, matches, purchaseAlerts, weeklySavings } from './ledger.mjs';
+import { buckets, accounts, labels, activeBuckets, allocation, balances, bucketLabel, change, forecast, matches, purchaseAlerts, weeklySavings } from './ledger.mjs';
 
 const $ = id => document.getElementById(id);
 const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -6,11 +6,12 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const option = (value, title, selected) => `<option value="${escape(value)}"${value === selected ? ' selected' : ''}>${escape(title)}</option>`;
-const choices = (keys, selected) => keys.map(key => option(key, labels[key], selected)).join('');
+const choices = (keys, selected) => keys.map(key => option(key, bucketLabel(snapshot.state, key), selected)).join('');
 const sections = ['Home', 'Spend', 'Save', 'Earn', 'Details'];
 const goalBuckets = buckets.slice(0, -1);
 const colors = ['#225c3f', '#3f79a1', '#ac681d', '#7955a1', '#aa4f56', '#789486'];
 let section = 'Home';
+let spendBucket = 'fun';
 let snapshot;
 let busy = false;
 let pending;
@@ -38,6 +39,7 @@ function signedOut() {
   snapshot = undefined;
   pending = undefined;
   section = 'Home';
+  spendBucket = 'fun';
   $('screen').replaceChildren();
   $('login').hidden = false;
   $('logout').hidden = true;
@@ -83,9 +85,15 @@ async function save(payload, message) {
 }
 function activity(entries) {
   return entries.length ? '<ul class="activity">' + entries.map(row => `<li><div><strong>${escape(row.name)}</strong>
-    <small>${escape(row.date)}${row.account ? ' · ' + labels[row.account] : ' · Bucket transfer'}${row.note ? ' · ' + escape(row.note) : ''}</small></div>
+    <small>${escape(row.date)}${row.account ? ' · ' + labels[row.account] : ' · Bucket transfer'}${activityBudgetNames(row)}${row.note ? ' · ' + escape(row.note) : ''}</small></div>
     <span class="money">${row.cents ? money(row.cents) : ''}</span></li>`).join('') + '</ul>' : '<p>Nothing logged yet.</p>';
 }
+function activityBudgetNames(row) {
+  if (!row.account) return '';
+  return Object.keys(row.split).filter(key => snapshot.state.activityBuckets?.[key])
+    .map(key => ' · ' + escape(bucketLabel(snapshot.state, key))).join('');
+}
+
 function transactions() {
   return [...snapshot.state.entries].reverse().sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -189,8 +197,8 @@ function bucketCard(key, index, balance, goal, weekly) {
     ${form('delete-goal-' + key, `<input type="hidden" name="bucket" value="${key}">
       <p>Remove ${escape(goal.name)}? Your bucket balance stays available.</p>`, 'Confirm delete')}</details>` : '';
   const transfer = form('move-' + key,
-    `<div class="grid"><label>From<select name="from">${choices(buckets, unallocated ? key : 'unallocated')}</select></label>
-      <label>To<select name="to">${choices(buckets, unallocated ? 'long' : key)}</select></label></div>${moneyInput('Amount to move ($)')}`,
+    `<div class="grid"><label>From<select name="from">${choices(activeBuckets(snapshot.state), unallocated ? key : 'unallocated')}</select></label>
+      <label>To<select name="to">${choices(activeBuckets(snapshot.state), unallocated ? 'long' : key)}</select></label></div>${moneyInput('Amount to move ($)')}`,
     'Move money');
   const gap = goal ? Math.max(0, goal.cents - balance) : 0;
   const reached = goal && weekly !== undefined && attainment(key, goal.cents);
@@ -215,6 +223,43 @@ function bucketCard(key, index, balance, goal, weekly) {
   </details>`;
 }
 
+function activityBucketsPanel(state, funds) {
+  const active = activeBuckets(state);
+  const activities = active.slice(buckets.length);
+  const add = `<details id="new-activity-bucket"><summary>Add an activity bucket</summary>
+    ${form('create-bucket', '<label>Bucket name<input name="name" maxlength="48" required placeholder="Christmas Presents"></label>', 'Add bucket')}</details>`;
+  const cards = activities.map(key => {
+    const title = escape(bucketLabel(state, key));
+    const bucket = `<input type="hidden" name="bucket" value="${key}">`;
+    const move = form('move-' + key,
+      `<div class="grid"><label>From<select name="from">${choices(active,key)}</select></label>
+      <label>To<select name="to">${choices(active,'unallocated')}</select></label></div>
+      ${moneyInput('Amount to move ($)')}`, 'Move money');
+    const deposit = form('fund-' + key, bucket +
+      `<label>Deposit description<input name="name" maxlength="120" required value="${title} deposit"></label>
+      ${moneyInput('Deposit amount ($)')}<div class="grid">${accountInput()}${dateInput('Date')}</div>`, 'Record deposit');
+    const rename = form('rename-bucket-' + key, bucket +
+      `<label>Bucket name<input name="name" maxlength="48" required value="${title}"></label>`, 'Save name');
+    const remove = funds[key] === 0 ? form('remove-bucket-' + key, bucket +
+      '<p>Delete this bucket? Past activity will still appear in history.</p>', 'Confirm delete')
+      : '<p>Bring the balance to $0.00 before deleting this bucket.</p>';
+    return `<details id="bucket-${key}" class="bucket-card activity-bucket">
+      <summary><span class="bucket-title">${title}</span><span class="bucket-balance">${money(funds[key])}</span></summary>
+      <div class="bucket-editor stack">
+        <div><button data-section="Spend" data-spend-bucket="${key}">Log a purchase</button></div>
+        <div class="grid">
+          <div><h3>Money received</h3><p>Record a deposit already made to a bank account.</p>${deposit}</div>
+          <div><h3>Move money</h3><p>Use money that is already in CFO.</p>${move}</div>
+        </div>
+        <details id="settings-${key}"><summary>Edit or delete bucket</summary>
+          ${rename}<details id="remove-${key}" class="goal-delete"><summary>Delete bucket</summary>${remove}</details></details>
+      </div></details>`;
+  });
+  return `<section aria-labelledby="activity-bucket-heading"><div class="bucket-heading">
+    <h2 id="activity-bucket-heading">Activity buckets</h2>${activities.length ? `<span>${money(activities.reduce((sum, key) => sum + funds[key], 0))} available</span>` : ''}
+    </div>${cards.join('')}${add}</section>`;
+}
+
 function home(state, funds) {
   const totalSavings = goalBuckets.reduce((total, key) => total + funds[key], 0);
   const totalGoals = goalBuckets.reduce((total, key) => total + (state.goals[key]?.cents || 0), 0);
@@ -223,6 +268,7 @@ function home(state, funds) {
     <section aria-labelledby="bucket-heading"><div class="bucket-heading"><h2 id="bucket-heading">Savings buckets</h2>
     <span>${money(totalGoals)} in goals</span></div>
     ${buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key])).join('')}</section>
+    ${activityBucketsPanel(state, funds)}
     ${panel('Split new money',
       '<h3>Friday allowance</h3><p>Choose where each confirmed $10 allowance goes. Any amount left goes to Unallocated.</p>' +
       form('allowance-split', splitFields(state.allowanceRules ?? state.rules) + splitPreview(), 'Save allowance split') +
@@ -247,7 +293,7 @@ function render() {
       form(spend ? 'spend' : 'earn',
         `<label>${spend ? 'What did you buy?' : 'How did you earn it?'}<input name="name" maxlength="120" required></label>
         ${moneyInput('Amount ($)')}<div class="grid">${accountInput()}${dateInput('Date')}</div>
-        ${spend ? `<label>Pay from<select name="bucket">${choices(buckets, 'fun')}</select></label>
+        ${spend ? `<label>Pay from<select name="bucket">${choices(activeBuckets(state), spendBucket)}</select></label>
           <div id="purchase-warnings" aria-live="polite"></div>` : ''}`,
         spend ? 'Save purchase' : 'Save earnings'));
     if (!spend) {
@@ -263,15 +309,15 @@ function render() {
         ${money(weekly.unallocated)} stays Unallocated.</p>
         <p class="muted">Goal forecasts use future Friday allowances and your current balances.</p>
         <button id="edit-split">Edit Friday split</button>`) +
-      buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key], weekly[key])).join('');
+      buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key], weekly[key])).join('') + activityBucketsPanel(state, funds);
     html += panel('Giving ideas', '<ul><li>Your local food bank</li><li>An animal shelter</li><li>A library’s Friends group</li></ul>');
   } else {
     html = `<h1>Details</h1><div class="grid">${accounts.map(account => panel(labels[account],
       `<p class="money">${money(bank[account])}</p><small>${escape(state.accounts?.[account] || 'Ledger balance')}</small>`)).join('')}</div>
       <div class="actions"><button id="refresh">Refresh from CFO</button></div><br>`;
     html += disclosure('Friday bank check', reconcileForm());
-    html += disclosure('Move money between buckets', form('move', `<div class="grid"><label>From<select name="from">${choices(buckets,'unallocated')}</select></label>
-      <label>To<select name="to">${choices(buckets,'fun')}</select></label></div>${moneyInput('Amount ($)')}`, 'Move money'));
+    html += disclosure('Move money between buckets', form('move', `<div class="grid"><label>From<select name="from">${choices(activeBuckets(snapshot.state),'unallocated')}</select></label>
+      <label>To<select name="to">${choices(activeBuckets(state),'fun')}</select></label></div>${moneyInput('Amount ($)')}`, 'Move money'));
     html += disclosure('Split future deposits', form('rules', '<p>Choose whole percentages. Anything left goes to Unallocated.</p><div class="grid">' +
       buckets.slice(0, -1).map(key => `<label>${labels[key]} (%)<input name="${key}" type="number" min="0" max="100" step="1" required value="${state.rules[key] || 0}"></label>`).join('') + '</div>', 'Save split'));
     html += disclosure('Shortage order and protected buckets', form('waterfall', '<p>Choose which buckets cover a confirmed shortage first. Protected buckets are skipped.</p><div class="grid">' +
@@ -350,7 +396,7 @@ function prepare(form) {
       ${option('new','Add as a new transaction', candidates.length ? '' : 'new')}
       ${candidates.map(entry => option(entry.id, `Match ${entry.date} · ${entry.name} · ${money(entry.cents)}`)).join('')}</select></label>
       <label class="check"><input name="distinct" type="checkbox">This is a separate transaction if CFO finds a similar entry</label>
-      <label>Bucket for a new debit<select name="bucket">${choices(buckets,'unallocated')}</select></label>
+      <label>Bucket for a new debit<select name="bucket">${choices(activeBuckets(snapshot.state),'unallocated')}</select></label>
       ${due.length ? `<label>Confirm an expected allowance<select name="allowance">${option('','No allowance match')}
       ${due.map(day => option(day, day)).join('')}</select></label>` : ''}
       </div></fieldset>`;
@@ -375,7 +421,7 @@ function preview(form) {
   const previewState = change(snapshot.state, { ...proposal, id: crypto.randomUUID() }, snapshot.day);
   const result = previewState.reconciliations.at(-1);
   const adjustment = result.difference ? previewState.entries.at(-1) : null;
-  const description = adjustment ? Object.entries(adjustment.split).map(([key, value]) => `<li>${labels[key]} ${money(value)}</li>`).join('') : '';
+  const description = adjustment ? Object.entries(adjustment.split).map(([key, value]) => `<li>${escape(bucketLabel(snapshot.state, key))} ${money(value)}</li>`).join('') : '';
   const handled = `<p>${rows.length} reviewed transactions selected.</p>`;
   $('preview').innerHTML = `<div class="panel"><h2>Review before saving</h2>${handled}
     <p>${labels[proposal.account]} on ${escape(proposal.date)} · Bank balance <strong>${money(proposal.actual)}</strong></p>
@@ -387,7 +433,8 @@ function preview(form) {
 
 function chart(bank, funds) {
   const pie = $('pie').getContext('2d');
-  const total = buckets.reduce((sum,key) => sum + Math.max(0, funds[key]), 0);
+  const visibleBuckets = activeBuckets(snapshot.state);
+  const total = visibleBuckets.reduce((sum,key) => sum + Math.max(0, funds[key]), 0);
   let angle = -Math.PI / 2;
   if (!total) {
     pie.fillStyle = '#e6eeee';
@@ -395,17 +442,17 @@ function chart(bank, funds) {
     pie.arc(230, 130, 104, 0, 2 * Math.PI);
     pie.fill();
   }
-  buckets.forEach((key, i) => {
+  visibleBuckets.forEach((key, i) => {
     const fraction = total ? Math.max(0, funds[key]) / total : 0;
     if (!fraction) return;
     pie.beginPath();
     pie.moveTo(230, 130);
     pie.arc(230, 130, 104, angle, angle + fraction * Math.PI * 2);
-    pie.fillStyle = colors[i];
+    pie.fillStyle = colors[i] || '#287e75';
     pie.fill();
     angle += fraction * Math.PI * 2;
   });
-  $('pie-values').innerHTML = '<ul>' + buckets.map((key,i) => `<li class="chart-key tone-${i}">${labels[key]} ${money(funds[key])}</li>`).join('') + '</ul>';
+  $('pie-values').innerHTML = '<ul>' + visibleBuckets.map((key,i) => `<li class="chart-key tone-${Math.min(i, colors.length)}">${escape(bucketLabel(snapshot.state, key))} ${money(funds[key])}</li>`).join('') + '</ul>';
   const bar = $('bar').getContext('2d');
   const max = Math.max(1, ...Object.values(bank).map(Math.abs));
   bar.fillStyle = '#899f92';
@@ -465,6 +512,7 @@ $('workspace').addEventListener('click', event => {
   const form = $('reconcile');
   if (button.dataset.section) {
     section = button.dataset.section;
+    if (section === 'Spend') spendBucket = button.dataset.spendBucket || 'fun';
     status();
     render();
   } else if (button.id === 'edit-split') {
@@ -521,6 +569,9 @@ $('screen').addEventListener('submit', event => {
     if (data.has('amount')) fields.cents = cents(data.get('amount'));
     let kind = current.id;
     if (kind.startsWith('move-')) kind = 'move';
+    if (kind.startsWith('fund-')) kind = 'earn';
+    if (kind.startsWith('rename-bucket-')) kind = 'rename-bucket';
+    if (kind.startsWith('remove-bucket-')) kind = 'remove-bucket';
     if (kind.startsWith('goal-')) kind = 'goal';
     if (kind.startsWith('delete-goal-')) kind = 'delete-goal';
     if (kind === 'spend') fields.acceptWarnings = data.has('acceptWarnings');

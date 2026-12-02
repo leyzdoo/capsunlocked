@@ -5,6 +5,14 @@ export const labels = {
   emergency: 'Emergency', unallocated: 'Unallocated', checking: 'Checking', savings: 'Savings',
 };
 
+export function activeBuckets(state) {
+  return [...buckets, ...Object.keys(state.activityBuckets ?? {}).filter(key => !state.activityBuckets[key].archived)];
+}
+
+export function bucketLabel(state, key) {
+  return labels[key] ?? state.activityBuckets?.[key]?.name ?? key;
+}
+
 export function today() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', dateStyle: 'short' })
     .format(new Date());
@@ -37,7 +45,7 @@ function member(value, options) {
 
 export function balances(state, through = '9999') {
   const bank = Object.fromEntries(accounts.map(key => [key, 0]));
-  const funds = Object.fromEntries(buckets.map(key => [key, 0]));
+  const funds = Object.fromEntries([...buckets, ...Object.keys(state.activityBuckets ?? {})].map(key => [key, 0]));
   for (const row of state.entries) {
     if (row.date > through) continue;
     if (row.account) bank[row.account] += row.cents;
@@ -109,8 +117,8 @@ export function forecast(goal, balance, weekly, day) {
 export function purchaseAlerts(state, bucket, cost, day) {
   const balance = balances(state).funds[bucket];
   const alerts = [];
-  if (balance < cost) alerts.push(`${labels[bucket]} would go below zero.`);
-  if (state.protected.includes(bucket)) alerts.push(`${labels[bucket]} is a protected bucket.`);
+  if (balance < cost) alerts.push(`${bucketLabel(state, bucket)} would go below zero.`);
+  if (state.protected.includes(bucket)) alerts.push(`${bucketLabel(state, bucket)} is a protected bucket.`);
   const goal = state.goals[bucket];
   if (goal) {
     const weekly = weeklySavings(state)[bucket];
@@ -135,6 +143,7 @@ export function change(state, input, day) {
   if (!/^[a-f\d-]{36}$/.test(input.id)) throw Error('Missing request ID.');
   if (next.history.some(event => event.id === input.id)) return state;
   const kind = input.kind;
+  const availableBuckets = activeBuckets(next);
   function append(row) {
     if (row.date > day) throw Error('Activity cannot be dated in the future.');
     next.entries.push({ ...row, id: input.id + ':' + next.entries.length });
@@ -144,17 +153,35 @@ export function change(state, input, day) {
     if (!cents) throw Error('Enter an amount greater than zero.');
     const account = member(input.account, accounts);
     const activityDate = date(input.date);
-    const bucket = kind === 'spend' ? member(input.bucket, buckets) : null;
+    const bucket = kind === 'spend' ? member(input.bucket, availableBuckets) : null;
+    const depositBucket = kind === 'earn' && input.bucket ? member(input.bucket, availableBuckets) : null;
     const alerts = bucket ? purchaseAlerts(next, bucket, cents, day) : [];
     if (alerts.length && input.acceptWarnings !== true) throw Error(alerts.join(' ') + ' Review the warnings before saving.');
+    let split;
+    if (bucket) split = { [bucket]: -cents };
+    else if (depositBucket) split = { [depositBucket]: cents };
+    else split = allocation(input.split === undefined ? next.rules : allocationRules(input.split), cents);
     append({ date: activityDate, name: name(input.name), account, cents: bucket ? -cents : cents,
-      split: bucket ? { [bucket]: -cents } : allocation(input.split === undefined ? next.rules : allocationRules(input.split), cents) });
+      split });
   } else if (kind === 'move') {
-    const from = member(input.from, buckets);
-    const to = member(input.to, buckets);
+    const from = member(input.from, availableBuckets);
+    const to = member(input.to, availableBuckets);
     const cents = amount(input.cents);
     if (from === to || !cents || balances(next).funds[from] < cents) throw Error('Choose two buckets and an amount available to move.');
-    append({ date: day, name: labels[from] + ' → ' + labels[to], cents: 0, split: { [from]: -cents, [to]: cents } });
+    append({ date: day, name: bucketLabel(next, from) + ' → ' + bucketLabel(next, to), cents: 0, split: { [from]: -cents, [to]: cents } });
+  } else if (kind === 'create-bucket' || kind === 'rename-bucket') {
+    next.activityBuckets ??= {};
+    const key = kind === 'create-bucket' ? 'activity-' + input.id : member(input.bucket, availableBuckets.slice(buckets.length));
+    const title = name(input.name);
+    if (title.length > 48) throw Error('Keep bucket names to 48 characters.');
+    if (availableBuckets.some(other => other !== key && bucketLabel(next, other).toLowerCase() === title.toLowerCase())) {
+      throw Error('A bucket already uses that name.');
+    }
+    next.activityBuckets[key] = { name: title };
+  } else if (kind === 'remove-bucket') {
+    const key = member(input.bucket, availableBuckets.slice(buckets.length));
+    if (balances(next).funds[key] !== 0) throw Error('Bring the bucket balance to zero before deleting it.');
+    next.activityBuckets[key].archived = true;
   } else if (kind === 'rules') {
     const rules = allocationRules(input.rules);
     if (input.scope === 'allowance') next.allowanceRules = rules;
@@ -200,7 +227,7 @@ export function change(state, input, day) {
       }
       if (matches(next, record).length && !row.distinct) throw Error('Confirm that the similar activity is a separate transaction.');
       const rules = row.allowance ? next.allowanceRules ?? next.rules : next.rules;
-      record.split = cents > 0 ? allocation(rules, cents) : { [member(row.bucket, buckets)]: cents };
+      record.split = cents > 0 ? allocation(rules, cents) : { [member(row.bucket, availableBuckets)]: cents };
       append(record);
     }
     const difference = actual - balances(next, asOf).bank[account];

@@ -95,3 +95,5 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12p
 .goal-delete{padding:10px;margin:12px 0 0}
 .purchase-warning{padding:12px;border-radius:10px}
 .purchase-warning ul{margin:4px 0 8px;padding-left:21px}
+.activity-bucket{--bucket-color:#287e75}
+.chart-key.tone-6{border-left-color:#287e75}
