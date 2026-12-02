@@ -13,7 +13,6 @@
       { label: "Home", href: "index.html", match: "index" },
       { label: "Dashboard", href: "dashboard.html", match: "dashboard" },
       { label: "Portfolio", href: "portfolio.html", match: "portfolio" },
-      { label: "Bio", href: "about.html", match: "about" },
     ];
 
     const header = document.createElement("header");
