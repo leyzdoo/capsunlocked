@@ -71,14 +71,58 @@ export function shortage(state, difference, day) {
   return { split, remaining };
 }
 
-function allocation(state, cents) {
+function allocationRules(values) {
+  if (!values || typeof values !== 'object') throw Error('Enter a percentage for each bucket.');
+  const rules = Object.fromEntries(buckets.slice(0, -1).map(key => [key, amount(values[key])]));
+  if (Object.values(rules).reduce((a, b) => a + b, 0) > 100) throw Error('Allocations can total up to 100%.');
+  return rules;
+}
+
+export function allocation(rules, cents) {
   const split = {};
   let remaining = cents;
   for (const key of buckets.slice(0, -1)) {
-    split[key] = Math.floor(cents * (state.rules[key] || 0) / 100);
+    split[key] = Math.floor(cents * (rules[key] || 0) / 100);
     remaining -= split[key];
   }
   return { ...split, unallocated: remaining };
+}
+
+export function weeklySavings(state) {
+  return allocation(state.allowanceRules ?? state.rules, 1000);
+}
+
+export function forecast(goal, balance, weekly, day) {
+  if (balance >= goal.cents) return { status: 'on-track', projected: balance };
+  if (!goal.target) return { status: 'questionable', projected: null };
+  const now = new Date(day);
+  const firstFriday = Math.max(Date.parse('2026-12-04'),
+    now.getTime() + ((5 - now.getUTCDay() + 7) % 7 || 7) * 86400000);
+  const target = Date.parse(goal.target);
+  const weeks = target < firstFriday ? 0 : Math.floor((target - firstFriday) / 604800000) + 1;
+  const projected = balance + weeks * weekly;
+  if (projected >= goal.cents) return { status: 'on-track', projected };
+  const close = weeks > 0 && weekly > 0 && projected + weekly >= goal.cents;
+  return { status: close ? 'questionable' : 'short', projected };
+}
+
+export function purchaseAlerts(state, bucket, cost, day) {
+  const balance = balances(state).funds[bucket];
+  const alerts = [];
+  if (balance < cost) alerts.push(`${labels[bucket]} would go below zero.`);
+  if (state.protected.includes(bucket)) alerts.push(`${labels[bucket]} is a protected bucket.`);
+  const goal = state.goals[bucket];
+  if (goal) {
+    const weekly = weeklySavings(state)[bucket];
+    const before = forecast(goal, balance, weekly, day);
+    const after = forecast(goal, balance - cost, weekly, day);
+    if (after.status !== 'on-track' || (balance >= goal.cents && balance - cost < goal.cents)) {
+      alerts.push(before.status === 'on-track'
+        ? `This purchase puts your ${goal.name} goal at risk.`
+        : `This purchase puts you further from your ${goal.name} goal.`);
+    }
+  }
+  return alerts;
 }
 
 export function matches(state, row) {
@@ -101,10 +145,10 @@ export function change(state, input, day) {
     const account = member(input.account, accounts);
     const activityDate = date(input.date);
     const bucket = kind === 'spend' ? member(input.bucket, buckets) : null;
-    const funds = balances(next).funds;
-    if (bucket && funds[bucket] < cents && !input.overdraw) throw Error('This bucket is short. Confirm the negative balance to log the purchase.');
+    const alerts = bucket ? purchaseAlerts(next, bucket, cents, day) : [];
+    if (alerts.length && input.acceptWarnings !== true) throw Error(alerts.join(' ') + ' Review the warnings before saving.');
     append({ date: activityDate, name: name(input.name), account, cents: bucket ? -cents : cents,
-      split: bucket ? { [bucket]: -cents } : allocation(next, cents) });
+      split: bucket ? { [bucket]: -cents } : allocation(input.split === undefined ? next.rules : allocationRules(input.split), cents) });
   } else if (kind === 'move') {
     const from = member(input.from, buckets);
     const to = member(input.to, buckets);
@@ -112,8 +156,9 @@ export function change(state, input, day) {
     if (from === to || !cents || balances(next).funds[from] < cents) throw Error('Choose two buckets and an amount available to move.');
     append({ date: day, name: labels[from] + ' → ' + labels[to], cents: 0, split: { [from]: -cents, [to]: cents } });
   } else if (kind === 'rules') {
-    next.rules = Object.fromEntries(buckets.slice(0, -1).map(key => [key, amount(input.rules[key])]));
-    if (Object.values(next.rules).reduce((a, b) => a + b, 0) > 100) throw Error('Allocations can total up to 100%.');
+    const rules = allocationRules(input.rules);
+    if (input.scope === 'allowance') next.allowanceRules = rules;
+    else next.rules = rules;
   } else if (kind === 'waterfall') {
     if (!Array.isArray(input.order) || new Set(input.order).size !== buckets.length || input.order.length !== buckets.length) throw Error('Include each bucket once.');
     next.waterfall = input.order.map(key => member(key, buckets));
@@ -123,6 +168,8 @@ export function change(state, input, day) {
     const cents = amount(input.cents);
     if (!cents) throw Error('Enter a goal greater than zero.');
     next.goals[bucket] = { name: name(input.name), cents, target: input.target ? date(input.target) : null };
+  } else if (kind === 'delete-goal') {
+    delete next.goals[member(input.bucket, buckets.slice(0, -1))];
   } else if (kind === 'reconcile') {
     const account = member(input.account, accounts);
     const asOf = date(input.date);
@@ -152,7 +199,8 @@ export function change(state, input, day) {
         continue;
       }
       if (matches(next, record).length && !row.distinct) throw Error('Confirm that the similar activity is a separate transaction.');
-      record.split = cents > 0 ? allocation(next, cents) : { [member(row.bucket, buckets)]: cents };
+      const rules = row.allowance ? next.allowanceRules ?? next.rules : next.rules;
+      record.split = cents > 0 ? allocation(rules, cents) : { [member(row.bucket, buckets)]: cents };
       append(record);
     }
     const difference = actual - balances(next, asOf).bank[account];

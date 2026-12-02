@@ -1,4 +1,4 @@
-import { buckets, accounts, labels, balances, change, matches } from './ledger.mjs';
+import { buckets, accounts, labels, allocation, balances, change, forecast, matches, purchaseAlerts, weeklySavings } from './ledger.mjs';
 
 const $ = id => document.getElementById(id);
 const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -8,6 +8,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 const option = (value, title, selected) => `<option value="${escape(value)}"${value === selected ? ' selected' : ''}>${escape(title)}</option>`;
 const choices = (keys, selected) => keys.map(key => option(key, labels[key], selected)).join('');
 const sections = ['Home', 'Spend', 'Save', 'Earn', 'Details'];
+const goalBuckets = buckets.slice(0, -1);
 const colors = ['#225c3f', '#3f79a1', '#ac681d', '#7955a1', '#aa4f56', '#789486'];
 let section = 'Home';
 let snapshot;
@@ -73,9 +74,11 @@ async function save(payload, message) {
   const request = { ...payload, version: snapshot.version };
   const fingerprint = JSON.stringify(request);
   if (pending?.fingerprint !== fingerprint) pending = { fingerprint, id: crypto.randomUUID() };
+  const openDetails = [...$('screen').querySelectorAll('details[open][id]')].map(item => item.id);
   snapshot = await api({ ...request, id: pending.id });
   pending = undefined;
   render();
+  for (const id of openDetails) if ($(id)) $(id).open = true;
   status(message);
 }
 function activity(entries) {
@@ -104,17 +107,139 @@ function panel(title, contents) {
 function disclosure(title, contents) {
   return `<details><summary>${title}</summary>${contents}</details>`;
 }
+function splitFields(rules) {
+  return `<div class="split-fields">${goalBuckets.map((key, index) =>
+    `<label><span class="swatch tone-${index}" aria-hidden="true"></span><span>${labels[key]}</span>
+      <input name="${key}" type="number" min="0" max="100" step="1" inputmode="numeric"
+        aria-label="${labels[key]} percentage" required value="${rules[key] || 0}"><span aria-hidden="true">%</span></label>`
+  ).join('')}</div>`;
+}
+
+function splitPreview() {
+  return '<div class="split-preview"><canvas width="170" height="170" aria-hidden="true"></canvas><div data-split-values aria-live="polite"></div></div>';
+}
+
+function selectedRules(data) {
+  return Object.fromEntries(goalBuckets.map(key => [key, Number(data.get(key))]));
+}
+
+function paintSplit(current) {
+  const data = new FormData(current);
+  const rules = selectedRules(data);
+  const total = Object.values(rules).reduce((sum, value) => sum + value, 0);
+  const valid = goalBuckets.every(key => {
+    const input = current.elements[key];
+    return input.validity.valid;
+  }) && total <= 100;
+  const context = current.querySelector('canvas').getContext('2d');
+  const values = current.querySelector('[data-split-values]');
+  context.clearRect(0, 0, 170, 170);
+  if (!valid) {
+    values.textContent = 'Enter whole percentages that add up to 100% or less.';
+    return;
+  }
+  rules.unallocated = 100 - total;
+  let deposit = 1000;
+  if (current.id === 'one-time-split') {
+    const field = current.elements.amount;
+    deposit = field.validity.valid && /^\d+(\.\d{1,2})?$/.test(field.value) ? cents(field.value) : null;
+  }
+  const parts = deposit === null ? null : allocation(rules, deposit);
+  let angle = -Math.PI / 2;
+  for (const [index, key] of buckets.entries()) {
+    if (!rules[key]) continue;
+    context.beginPath();
+    context.moveTo(85, 85);
+    context.arc(85, 85, 78, angle, angle + rules[key] * Math.PI / 50);
+    context.fillStyle = colors[index];
+    context.fill();
+    angle += rules[key] * Math.PI / 50;
+  }
+  values.innerHTML = '<ul class="split-legend">' + buckets.map((key, index) =>
+    `<li><span class="swatch tone-${index}" aria-hidden="true"></span><span>${labels[key]}</span>
+      <span>${rules[key]}%</span>${parts ? `<strong>${money(parts[key])}</strong>` : ''}</li>`
+  ).join('') + '</ul>';
+}
+
+function forecastText(goal, balance, weekly) {
+  const estimate = forecast(goal, balance, weekly, snapshot.day);
+  const title = { 'on-track': 'On track', questionable: 'Questionable', short: 'Not enough' }[estimate.status];
+  const detail = goal.target ? `Projected ${money(estimate.projected)} by ${escape(goal.target)}` : 'Set a date to see your projection';
+  return `<span class="forecast"><span class="forecast-label ${estimate.status}">${title}</span> ${detail}</span>`;
+}
+
+function attainment(bucket, target) {
+  let total = 0;
+  const entries = [...snapshot.state.entries].sort((a, b) => a.date.localeCompare(b.date));
+  for (const row of entries) {
+    total += row.split[bucket] || 0;
+    if (total >= target) return row.date;
+  }
+}
+
+function bucketCard(key, index, balance, goal, weekly) {
+  const unallocated = key === 'unallocated';
+  const goalEditor = unallocated ? '' : form('goal-' + key,
+    `<input type="hidden" name="bucket" value="${key}">
+      <label>What are you saving for?<input name="name" required maxlength="120" value="${escape(goal?.name)}"></label>
+      ${moneyInput('Goal amount ($)', goal ? goal.cents / 100 : '')}
+      ${dateInput('Target date (optional)', goal?.target || '', 'target', false)}`,
+    goal ? 'Update goal' : 'Set goal');
+  const deleteEditor = goal ? `<details id="delete-${key}" class="goal-delete"><summary>Delete goal</summary>
+    ${form('delete-goal-' + key, `<input type="hidden" name="bucket" value="${key}">
+      <p>Remove ${escape(goal.name)}? Your bucket balance stays available.</p>`, 'Confirm delete')}</details>` : '';
+  const transfer = form('move-' + key,
+    `<div class="grid"><label>From<select name="from">${choices(buckets, unallocated ? key : 'unallocated')}</select></label>
+      <label>To<select name="to">${choices(buckets, unallocated ? 'long' : key)}</select></label></div>${moneyInput('Amount to move ($)')}`,
+    'Move money');
+  const gap = goal ? Math.max(0, goal.cents - balance) : 0;
+  const reached = goal && weekly !== undefined && attainment(key, goal.cents);
+  const goalProgress = goal ? `<progress class="bucket-progress" aria-label="${labels[key]} progress toward goal"
+      max="${goal.cents}" value="${Math.max(0, Math.min(balance, goal.cents))}"></progress>` : '';
+  return `<details id="bucket-${key}" class="bucket-card tone-${index}">
+    <summary>
+      <span class="bucket-title">${labels[key]}</span>
+      <span class="bucket-balance">${money(balance)}</span>
+      ${goal ? `<span class="bucket-gap">${gap ? `${money(gap)} to go` : 'Goal reached'}
+        <span>of ${money(goal.cents)} goal</span></span>${goalProgress}<span class="bucket-note">${escape(goal.name)}</span>`
+        : `<span class="bucket-note">${unallocated ? 'Ready to move into buckets' : 'Set a savings goal'}</span>
+          ${unallocated ? '' : '<span class="bucket-track-empty" aria-hidden="true"></span>'}`}
+      ${weekly === undefined ? '' : `<span class="bucket-weekly">${money(weekly)} each Friday</span>
+        ${goal ? forecastText(goal, balance, weekly) : ''}
+        ${reached ? `<span class="bucket-note">First reached ${escape(reached)}</span>` : ''}`}
+    </summary>
+    <div class="bucket-editor${unallocated ? '' : ' grid'}">
+      <div><h3>Move money</h3>${transfer}</div>
+      ${unallocated ? '' : `<div><h3>${goal ? 'Edit goal' : 'Set a goal'}</h3>${goalEditor}${deleteEditor}</div>`}
+    </div>
+  </details>`;
+}
+
+function home(state, funds) {
+  const totalSavings = goalBuckets.reduce((total, key) => total + funds[key], 0);
+  const totalGoals = goalBuckets.reduce((total, key) => total + (state.goals[key]?.cents || 0), 0);
+  return `<article class="savings-total panel"><div><h1>Total savings</h1><strong>${money(totalSavings)}</strong></div>
+    <button data-section="Spend">Log a purchase</button></article>
+    <section aria-labelledby="bucket-heading"><div class="bucket-heading"><h2 id="bucket-heading">Savings buckets</h2>
+    <span>${money(totalGoals)} in goals</span></div>
+    ${buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key])).join('')}</section>
+    ${panel('Split new money',
+      '<h3>Friday allowance</h3><p>Choose where each confirmed $10 allowance goes. Any amount left goes to Unallocated.</p>' +
+      form('allowance-split', splitFields(state.allowanceRules ?? state.rules) + splitPreview(), 'Save allowance split') +
+      `<details id="one-time-deposit" class="one-time-deposit"><summary>Split a one-time deposit</summary>
+      ${form('one-time-split', `<label>What is this money for?<input name="name" maxlength="120" required></label>
+      <div class="grid">${moneyInput('Deposit amount ($)')}${accountInput()}${dateInput('Date')}</div>
+      ${splitFields(state.rules)}${splitPreview()}`, 'Log deposit and split money')}</details>`)}
+    ${panel('Recent activity', activity(transactions().slice(0, 5)))}`;
+}
+
 function render() {
   const { bank, funds } = balances(snapshot.state);
   $('nav').innerHTML = sections.map(label => `<button data-section="${label}"${label === section ? ' aria-current="page"' : ''}>${label}</button>`).join('');
   const state = snapshot.state;
   let html;
   if (section === 'Home') {
-    html = `<article class="hero panel"><h1>Fun Money</h1><div class="big">${money(funds.fun)}</div>
-      <p class="subtle">In your Fun Money bucket</p><div class="actions"><button data-section="Spend" class="primary">Log a purchase</button></div></article>
-      <div class="grid">${panel('All your money', `<span class="money">${money(bank.checking + bank.savings)}</span>`)}
-      ${panel('Ready to sort', `<span class="money">${money(funds.unallocated)}</span> unallocated`)}</div>
-      ${panel('Recent activity', activity(transactions().slice(0, 5)))}`;
+    html = home(state, funds);
   } else if (section === 'Spend' || section === 'Earn') {
     const spend = section === 'Spend';
     html = `<h1>${section}</h1>` + panel(spend ? 'Log a purchase' : 'Log money received',
@@ -123,7 +248,7 @@ function render() {
         `<label>${spend ? 'What did you buy?' : 'How did you earn it?'}<input name="name" maxlength="120" required></label>
         ${moneyInput('Amount ($)')}<div class="grid">${accountInput()}${dateInput('Date')}</div>
         ${spend ? `<label>Pay from<select name="bucket">${choices(buckets, 'fun')}</select></label>
-          <label class="check"><input name="overdraw" type="checkbox">Save even if the bucket goes below zero</label>` : ''}`,
+          <div id="purchase-warnings" aria-live="polite"></div>` : ''}`,
         spend ? 'Save purchase' : 'Save earnings'));
     if (!spend) {
       html += panel('Friday allowance', `<p>$10 expected every Friday.</p>
@@ -132,18 +257,13 @@ function render() {
     }
     html += panel(spend ? 'Recent purchases' : 'Recent deposits', activity(transactions().filter(row => spend ? row.cents < 0 : row.cents > 0).slice(0, 10)));
   } else if (section === 'Save') {
-    html = `<h1>Save</h1><div class="grid">${buckets.map((key, index) => {
-      const goal = state.goals[key];
-      const reached = goal && attainment(key, goal.cents);
-      return `<article class="panel tile tone-${index}"><h2>${labels[key]}</h2>
-        <p class="money">${money(funds[key])}</p>
-        ${goal ? `<p>${escape(goal.name)} · ${money(goal.cents)}</p><progress aria-label="${labels[key]} goal" value="${Math.max(0, funds[key])}" max="${goal.cents}"></progress>
-        ${goal.target ? `<small>Target ${escape(goal.target)}</small><br>` : ''}
-        ${reached ? `<small>Goal reached ${escape(reached)}</small>` : ''}` : ''}</article>`;
-    }).join('')}</div><br>`;
-    html += disclosure('Set a goal', form('goal', `<label>Bucket<select name="bucket">${choices(buckets.slice(0, -1),'mid')}</select></label>
-      <label>What are you saving for?<input name="name" required maxlength="120"></label>${moneyInput('Goal amount ($)')}
-      ${dateInput('Target date (optional)', '', 'target', false)}`, 'Save goal'));
+    const weekly = weeklySavings(state);
+    html = `<h1>Save</h1>` + panel('Weekly savings',
+      `<p><strong>${money(goalBuckets.reduce((total, key) => total + weekly[key], 0))}</strong> of each $10 Friday allowance goes into your buckets.
+        ${money(weekly.unallocated)} stays Unallocated.</p>
+        <p class="muted">Goal forecasts use future Friday allowances and your current balances.</p>
+        <button id="edit-split">Edit Friday split</button>`) +
+      buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key], weekly[key])).join('');
     html += panel('Giving ideas', '<ul><li>Your local food bank</li><li>An animal shelter</li><li>A library’s Friends group</li></ul>');
   } else {
     html = `<h1>Details</h1><div class="grid">${accounts.map(account => panel(labels[account],
@@ -165,12 +285,9 @@ function render() {
   }
   $('screen').innerHTML = html;
   if ($('pie')) chart(bank, funds);
-}
-function attainment(bucket, target) {
-  let total = 0;
-  for (const day of [...new Set(transactions().map(row => row.date))].sort()) {
-    total += snapshot.state.entries.filter(row => row.date === day).reduce((sum,row) => sum + (row.split[bucket] || 0), 0);
-    if (total >= target) return day;
+  if (section === 'Home') {
+    paintSplit($('allowance-split'));
+    paintSplit($('one-time-split'));
   }
 }
 const importPrompt = 'Convert the supplied bank activity to a JSON array with date (YYYY-MM-DD), name and signed integer cents (debits negative). Do not invent dates or amounts. Omit lines that are not transactions. Return only the JSON array.';
@@ -348,8 +465,12 @@ $('workspace').addEventListener('click', event => {
   const form = $('reconcile');
   if (button.dataset.section) {
     section = button.dataset.section;
-      status();
+    status();
     render();
+  } else if (button.id === 'edit-split') {
+    section = 'Home';
+    render();
+    $('allowance-split').elements[goalBuckets[0]].focus();
   } else if (button.id === 'refresh') act(refresh, button);
   else if (button.id === 'prepare') act(() => prepare(form), button);
   else if (button.id === 'prompt') act(async () => {
@@ -358,8 +479,21 @@ $('workspace').addEventListener('click', event => {
   }, button);
 });
 
+function showPurchaseWarnings(current) {
+  const field = current.elements.amount;
+  const amount = field.validity.valid && /^\d+(\.\d{1,2})?$/.test(field.value) ? cents(field.value) : 0;
+  const alerts = amount ? purchaseAlerts(snapshot.state, current.elements.bucket.value, amount, snapshot.day) : [];
+  $('purchase-warnings').innerHTML = alerts.length ? `<div class="purchase-warning"><strong>Check this purchase</strong>
+    <ul>${alerts.map(alert => `<li>${escape(alert)}</li>`).join('')}</ul>
+    <label class="check"><input name="acceptWarnings" type="checkbox" required>Save this purchase anyway</label></div>` : '';
+}
+
 $('screen').addEventListener('input', event => {
   if (event.target.closest('#reconcile')) $('preview').replaceChildren();
+  const split = event.target.closest('#allowance-split, #one-time-split');
+  if (split) paintSplit(split);
+  const purchase = event.target.closest('#spend');
+  if (purchase && ['amount', 'bucket'].includes(event.target.name)) showPurchaseWarnings(purchase);
 });
 
 $('screen').addEventListener('change', event => {
@@ -385,12 +519,25 @@ $('screen').addEventListener('submit', event => {
     const fields = Object.fromEntries(data);
     if (current.id === 'reconcile') return preview(current);
     if (data.has('amount')) fields.cents = cents(data.get('amount'));
-    if (current.id === 'rules') fields.rules = Object.fromEntries(buckets.slice(0,-1).map(key => [key, Number(data.get(key))]));
+    let kind = current.id;
+    if (kind.startsWith('move-')) kind = 'move';
+    if (kind.startsWith('goal-')) kind = 'goal';
+    if (kind.startsWith('delete-goal-')) kind = 'delete-goal';
+    if (kind === 'spend') fields.acceptWarnings = data.has('acceptWarnings');
+    if (kind === 'allowance-split') {
+      kind = 'rules';
+      fields.scope = 'allowance';
+    }
+    if (kind === 'rules') fields.rules = selectedRules(data);
+    if (kind === 'one-time-split') {
+      kind = 'earn';
+      fields.split = selectedRules(data);
+    }
     if (current.id === 'waterfall') {
       fields.order = data.getAll('order');
       fields.protected = data.getAll('protected');
     }
-    await save({ ...fields, kind: current.id }, current.id === 'spend' ? 'Purchase logged.' : 'Saved.');
+    await save({ ...fields, kind }, kind === 'spend' ? 'Purchase logged.' : 'Saved.');
   }, event.submitter);
 });
 
