@@ -5,8 +5,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,syste
 header{background:white;border-bottom:1px solid var(--line)}
 .wrap{width:min(860px,100%);margin:auto;padding:0 16px}
 .mast,nav,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.mast{justify-content:space-between;padding-block:15px}
-.brand{display:block;width:min(226px,65vw);height:58px;object-fit:cover}
+.mast{justify-content:space-between;padding-block:8px}
+.brand{display:block;width:min(440px,100%);height:auto;aspect-ratio:440/105;object-fit:cover}
 .muted,.panel small{color:var(--muted)}
 nav{gap:6px;margin:10px 0 18px}
 h1,h2{line-height:1.15;margin:0 0 12px}
@@ -112,7 +112,11 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12p
 .account-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
 .account-balances dt{font-size:.9rem;color:var(--muted)}
 .account-balances dd{margin:0;font-size:1.1rem}
-.home-accounts{padding-block:10px}
+.account-overview{padding:0;overflow:hidden}
+.home-accounts{padding:13px 18px}
+.home-accounts .account-balances>div+div{border-left:1px solid var(--line);padding-left:16px}
+.home-accounts .account-balances dd{font-size:1.25rem}
+@media(max-width:520px){.mast{gap:2px}.mast #logout{margin-left:auto}}
 .balance-check{border-left-width:5px}
 .balance-match{border-left-color:#2e8057}
 .balance-mismatch{border-left-color:#b34a4f}

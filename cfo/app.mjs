@@ -313,11 +313,12 @@ function balanceCheck(state, bank, funds) {
 }
 
 function home(state, bank, funds) {
-  const totalSavings = goalBuckets.reduce((total, key) => total + funds[key], 0);
+  const totalSavings = bank.checking + bank.savings;
   const totalGoals = goalBuckets.reduce((total, key) => total + (state.goals[key]?.cents || 0), 0);
-  return `<article class="savings-total panel"><div><h1>Total savings</h1><strong>${money(totalSavings)}</strong></div>
-    <button data-section="Spend">Plan or log a purchase</button></article>
-    <div class="panel home-accounts">${accountBalances(state, bank)}</div>
+  return `<article class="account-overview panel">
+    <div class="savings-total"><div><h1>Total savings</h1><strong>${money(totalSavings)}</strong></div>
+    <button data-section="Spend">Plan or log a purchase</button></div>
+    <div class="home-accounts">${accountBalances(state, bank)}</div></article>
     <section aria-labelledby="bucket-heading"><div class="bucket-heading"><h2 id="bucket-heading">Savings buckets</h2>
     <span>${money(totalGoals)} in goals</span></div>
     ${savingsCards(state, funds)}</section>
