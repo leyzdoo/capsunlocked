@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>CFO · Camilo Finance Organization</title>
+  <link rel="stylesheet" href="/cfo/styles.css">
+  <script type="module" src="/cfo/app.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <img class="brand" src="/cfo/logo.jpg" alt="CFO · Camilo Finance Organization" width="226" height="58">
+    <button id="logout" hidden>Sign out</button>
+  </div></header>
+  <main class="wrap">
+    <p id="message" role="status" aria-live="polite"></p>
+    <form id="login" class="panel gate" hidden>
+      <h1>Welcome to CFO</h1>
+      <label>CFO password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="primary">Sign in</button>
+    </form>
+    <div id="workspace" hidden>
+      <nav id="nav" aria-label="CFO sections"></nav>
+      <section id="screen" aria-label="Selected section"></section>
+    </div>
+  </main>
+</body>
+</html>

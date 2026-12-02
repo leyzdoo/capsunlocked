@@ -1,0 +1,170 @@
+export const buckets = ['long', 'mid', 'fun', 'giving', 'emergency', 'unallocated'];
+export const accounts = ['checking', 'savings'];
+export const labels = {
+  long: 'Long-term', mid: 'Mid-term', fun: 'Fun Money', giving: 'Giving',
+  emergency: 'Emergency', unallocated: 'Unallocated', checking: 'Checking', savings: 'Savings',
+};
+
+export function today() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', dateStyle: 'short' })
+    .format(new Date());
+}
+
+export function date(value) {
+  if (typeof value !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(value) ||
+      !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) {
+    throw Error('Use a valid date.');
+  }
+  return value;
+}
+
+export function amount(value, signed = false) {
+  if (!Number.isSafeInteger(value) || Math.abs(value) > 100000000 || (!signed && value < 0)) {
+    throw Error('Use a valid amount.');
+  }
+  return value;
+}
+
+function name(value) {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > 120) throw Error('Enter a name of 1–120 characters.');
+  return value.trim();
+}
+
+function member(value, options) {
+  if (!options.includes(value)) throw Error('Choose a valid option.');
+  return value;
+}
+
+export function balances(state, through = '9999') {
+  const bank = Object.fromEntries(accounts.map(key => [key, 0]));
+  const funds = Object.fromEntries(buckets.map(key => [key, 0]));
+  for (const row of state.entries) {
+    if (row.date > through) continue;
+    if (row.account) bank[row.account] += row.cents;
+    for (const [bucket, cents] of Object.entries(row.split)) funds[bucket] += cents;
+  }
+  return { bank, funds };
+}
+
+export function allowance(state, day) {
+  const start = Date.parse('2026-12-04');
+  const end = Date.parse(day);
+  const posted = new Set(state.entries.map(row => row.allowance));
+  const due = [];
+  for (let time = start; time <= end; time += 604800000) {
+    const friday = new Date(time).toISOString().slice(0, 10);
+    if (!posted.has(friday)) due.push(friday);
+  }
+  return due;
+}
+
+export function shortage(state, difference, day) {
+  const { funds } = balances(state, day);
+  const split = {};
+  let remaining = -difference;
+  for (const key of state.waterfall) {
+    if (state.protected.includes(key)) continue;
+    const take = Math.min(remaining, Math.max(0, funds[key]));
+    if (take) split[key] = -take;
+    remaining -= take;
+  }
+  return { split, remaining };
+}
+
+function allocation(state, cents) {
+  const split = {};
+  let remaining = cents;
+  for (const key of buckets.slice(0, -1)) {
+    split[key] = Math.floor(cents * (state.rules[key] || 0) / 100);
+    remaining -= split[key];
+  }
+  return { ...split, unallocated: remaining };
+}
+
+export function matches(state, row) {
+  return state.entries.filter(entry => entry.account === row.account && entry.cents === row.cents &&
+    Math.abs(Date.parse(entry.date) - Date.parse(row.date)) <= 3 * 86400000);
+}
+
+export function change(state, input, day) {
+  const next = structuredClone(state);
+  if (!/^[a-f\d-]{36}$/.test(input.id)) throw Error('Missing request ID.');
+  if (next.history.some(event => event.id === input.id)) return state;
+  const kind = input.kind;
+  function append(row) {
+    if (row.date > day) throw Error('Activity cannot be dated in the future.');
+    next.entries.push({ ...row, id: input.id + ':' + next.entries.length });
+  }
+  if (kind === 'spend' || kind === 'earn') {
+    const cents = amount(input.cents);
+    if (!cents) throw Error('Enter an amount greater than zero.');
+    const account = member(input.account, accounts);
+    const activityDate = date(input.date);
+    const bucket = kind === 'spend' ? member(input.bucket, buckets) : null;
+    const funds = balances(next).funds;
+    if (bucket && funds[bucket] < cents && !input.overdraw) throw Error('This bucket is short. Confirm the negative balance to log the purchase.');
+    append({ date: activityDate, name: name(input.name), account, cents: bucket ? -cents : cents,
+      split: bucket ? { [bucket]: -cents } : allocation(next, cents) });
+  } else if (kind === 'move') {
+    const from = member(input.from, buckets);
+    const to = member(input.to, buckets);
+    const cents = amount(input.cents);
+    if (from === to || !cents || balances(next).funds[from] < cents) throw Error('Choose two buckets and an amount available to move.');
+    append({ date: day, name: labels[from] + ' → ' + labels[to], cents: 0, split: { [from]: -cents, [to]: cents } });
+  } else if (kind === 'rules') {
+    next.rules = Object.fromEntries(buckets.slice(0, -1).map(key => [key, amount(input.rules[key])]));
+    if (Object.values(next.rules).reduce((a, b) => a + b, 0) > 100) throw Error('Allocations can total up to 100%.');
+  } else if (kind === 'waterfall') {
+    if (!Array.isArray(input.order) || new Set(input.order).size !== buckets.length || input.order.length !== buckets.length) throw Error('Include each bucket once.');
+    next.waterfall = input.order.map(key => member(key, buckets));
+    next.protected = [...new Set(input.protected.map(key => member(key, buckets)))];
+  } else if (kind === 'goal') {
+    const bucket = member(input.bucket, buckets.slice(0, -1));
+    const cents = amount(input.cents);
+    if (!cents) throw Error('Enter a goal greater than zero.');
+    next.goals[bucket] = { name: name(input.name), cents, target: input.target ? date(input.target) : null };
+  } else if (kind === 'reconcile') {
+    const account = member(input.account, accounts);
+    const asOf = date(input.date);
+    if (asOf > day) throw Error('Choose an as-of date up to today.');
+    if (!Array.isArray(input.rows) || input.rows.length > 300) throw Error('Import up to 300 reviewed items.');
+    const actual = amount(input.actual, true);
+    const confirmed = new Set(next.entries.map(row => row.allowance));
+    const marked = new Set(next.reconciliations.flatMap(item => item.matches));
+    const matched = [];
+    for (const row of input.rows) {
+      const booked = date(row.date);
+      const cents = amount(row.cents, true);
+      if (booked > asOf || !cents) throw Error('Review entry dates and amounts.');
+      const record = { account, date: booked, cents, name: name(row.name) };
+      if (row.allowance) {
+        if (account !== 'checking' || cents !== 1000 || row.allowance > asOf ||
+            !allowance(next, asOf).includes(row.allowance) || confirmed.has(row.allowance)) throw Error('Review the allowance match.');
+        confirmed.add(row.allowance);
+        record.allowance = row.allowance;
+      }
+      if (row.match) {
+        const match = matches(next, record).find(entry => entry.id === row.match);
+        if (!match || marked.has(match.id) || (row.allowance && match.allowance)) throw Error('Review the existing transaction match.');
+        marked.add(match.id);
+        matched.push(match.id);
+        if (row.allowance) match.allowance = row.allowance;
+        continue;
+      }
+      if (matches(next, record).length && !row.distinct) throw Error('Confirm that the similar activity is a separate transaction.');
+      record.split = cents > 0 ? allocation(next, cents) : { [member(row.bucket, buckets)]: cents };
+      append(record);
+    }
+    const difference = actual - balances(next, asOf).bank[account];
+    if (difference !== input.difference && input.difference !== undefined) throw Error('Balances changed. Review your preview again.');
+    if (difference < 0) {
+      const plan = shortage(next, difference, asOf);
+      if (plan.remaining) throw Error('The available unprotected buckets cannot cover this shortage.');
+      append({ account, date: asOf, name: 'Bank reconciliation shortage', cents: difference, split: plan.split });
+    }
+    if (difference > 0) append({ account, date: asOf, name: 'Bank reconciliation surplus', cents: difference, split: { unallocated: difference } });
+    next.reconciliations.push({ date: asOf, account, actual, difference, matches: matched });
+  } else throw Error('Choose a supported action.');
+  next.history.push({ id: input.id, date: day, kind });
+  return next;
+}
