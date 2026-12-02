@@ -7,7 +7,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 })[char]);
 const option = (value, title, selected) => `<option value="${escape(value)}"${value === selected ? ' selected' : ''}>${escape(title)}</option>`;
 const choices = (keys, selected) => keys.map(key => option(key, bucketLabel(snapshot.state, key), selected)).join('');
-const sections = ['Home', 'Spend', 'Save', 'Earn', 'Details'];
+const sections = ['Home', 'Spend', 'Earn', 'Details'];
 const goalBuckets = buckets.slice(0, -1);
 const colors = ['#225c3f', '#3f79a1', '#ac681d', '#7955a1', '#aa4f56', '#789486'];
 let section = 'Home';
@@ -115,11 +115,15 @@ function panel(title, contents) {
 function disclosure(title, contents) {
   return `<details><summary>${title}</summary>${contents}</details>`;
 }
-function splitFields(rules) {
-  return `<div class="split-fields">${goalBuckets.map((key, index) =>
-    `<label><span class="swatch tone-${index}" aria-hidden="true"></span><span>${labels[key]}</span>
+function tone(key) {
+  return buckets.includes(key) ? buckets.indexOf(key) : colors.length;
+}
+
+function splitFields(rules, keys = goalBuckets) {
+  return `<div class="split-fields">${keys.map(key =>
+    `<label><span class="swatch tone-${tone(key)}" aria-hidden="true"></span><span>${escape(bucketLabel(snapshot.state, key))}</span>
       <input name="${key}" type="number" min="0" max="100" step="1" inputmode="numeric"
-        aria-label="${labels[key]} percentage" required value="${rules[key] || 0}"><span aria-hidden="true">%</span></label>`
+        aria-label="${escape(bucketLabel(snapshot.state, key))} percentage" required value="${rules[key] || 0}"><span aria-hidden="true">%</span></label>`
   ).join('')}</div>`;
 }
 
@@ -127,15 +131,21 @@ function splitPreview() {
   return '<p class="split-status" data-split-status role="status"></p><div class="split-preview"><canvas width="170" height="170" aria-hidden="true"></canvas><div data-split-values aria-live="polite"></div></div>';
 }
 
-function selectedRules(data) {
-  return Object.fromEntries(goalBuckets.map(key => [key, Number(data.get(key))]));
+function selectedRules(data, keys = goalBuckets) {
+  return Object.fromEntries(keys.map(key => [key, Number(data.get(key))]));
+}
+
+function depositBuckets(state) {
+  return activeBuckets(state).filter(key => key !== 'unallocated');
 }
 
 function paintSplit(current) {
+  const oneTime = current.id === 'one-time-split';
+  const keys = oneTime ? depositBuckets(snapshot.state) : goalBuckets;
   const data = new FormData(current);
-  const rules = selectedRules(data);
+  const rules = selectedRules(data, keys);
   const total = Object.values(rules).reduce((sum, value) => sum + value, 0);
-  const valid = goalBuckets.every(key => current.elements[key].validity.valid);
+  const valid = keys.every(key => current.elements[key].validity.valid);
   const context = current.querySelector('canvas').getContext('2d');
   const values = current.querySelector('[data-split-values]');
   const guidance = current.querySelector('[data-split-status]');
@@ -151,22 +161,23 @@ function paintSplit(current) {
     return;
   }
   rules.unallocated = 100 - total;
-  const deposit = current.id === 'one-time-split' ? readAmount(current.elements.amount) : 1000;
-  const parts = deposit === null ? null : allocation(rules, deposit);
+  const deposit = oneTime ? readAmount(current.elements.amount) : 1000;
+  const parts = deposit === null ? null : allocation(rules, deposit, keys);
   guidance.textContent = total === 100 ? '100% allocated. Your split is ready.'
     : `${total}% allocated. ${parts ? money(parts.unallocated) + ' remains unallocated' : 'Enter a deposit amount to see unallocated dollars'}. Add ${100 - total} percentage points to reach 100%.`;
   let angle = -Math.PI / 2;
-  for (const [index, key] of buckets.entries()) {
+  const displayed = [...keys, 'unallocated'];
+  for (const key of displayed) {
     if (!rules[key]) continue;
     context.beginPath();
     context.moveTo(85, 85);
     context.arc(85, 85, 78, angle, angle + rules[key] * Math.PI / 50);
-    context.fillStyle = colors[index];
+    context.fillStyle = colors[tone(key)] ?? '#287e75';
     context.fill();
     angle += rules[key] * Math.PI / 50;
   }
-  values.innerHTML = '<ul class="split-legend">' + buckets.map((key, index) =>
-    `<li><span class="swatch tone-${index}" aria-hidden="true"></span><span>${labels[key]}</span>
+  values.innerHTML = '<ul class="split-legend">' + displayed.map(key =>
+    `<li><span class="swatch tone-${tone(key)}" aria-hidden="true"></span><span>${escape(bucketLabel(snapshot.state, key))}</span>
       <span>${rules[key]}%</span>${parts ? `<strong>${money(parts[key])}</strong>` : ''}</li>`
   ).join('') + '</ul>';
 }
@@ -274,22 +285,47 @@ function savingsCards(state, funds) {
     bucketCard(key, index, funds[key], state.goals[key], weekly[key])).join('')}</div>`;
 }
 
-function home(state, funds) {
+function accountLabel(state, account) {
+  const lastFour = state.accounts?.[account]?.match(/\d{4}$/)?.[0];
+  return labels[account] + (lastFour ? ' x' + lastFour : '');
+}
+
+function accountBalances(state, bank) {
+  return `<dl class="account-balances">${accounts.map(account =>
+    `<div><dt>${accountLabel(state, account)}</dt><dd class="money">${money(bank[account])}</dd></div>`
+  ).join('')}</dl>`;
+}
+
+function balanceCheck(state, bank, funds) {
+  const accountTotal = Object.values(bank).reduce((total, value) => total + value, 0);
+  const bucketTotal = Object.values(funds).reduce((total, value) => total + value, 0);
+  const difference = bucketTotal - accountTotal;
+  return `<article class="panel balance-check ${difference ? 'balance-mismatch' : 'balance-match'}">
+    <h2>Balance check</h2>
+    <p class="balance-result">${difference ? `Mismatch · ${money(Math.abs(difference))} ${difference > 0 ? 'more in buckets' : 'less in buckets'}` : 'Balanced · Buckets match accounts'}</p>
+    <dl class="account-balances">
+      <div><dt>All buckets</dt><dd class="money">${money(bucketTotal)}</dd></div>
+      <div><dt>Checking + savings</dt><dd class="money">${money(accountTotal)}</dd></div>
+    </dl>
+    <p class="muted">Includes Unallocated and activity buckets. This compares CFO’s records. Use Friday bank check to compare with the bank.</p>
+    ${accountBalances(state, bank)}
+  </article>`;
+}
+
+function home(state, bank, funds) {
   const totalSavings = goalBuckets.reduce((total, key) => total + funds[key], 0);
   const totalGoals = goalBuckets.reduce((total, key) => total + (state.goals[key]?.cents || 0), 0);
   return `<article class="savings-total panel"><div><h1>Total savings</h1><strong>${money(totalSavings)}</strong></div>
-    <button data-section="Spend">Log a purchase</button></article>
+    <button data-section="Spend">Plan or log a purchase</button></article>
+    <div class="panel home-accounts">${accountBalances(state, bank)}</div>
     <section aria-labelledby="bucket-heading"><div class="bucket-heading"><h2 id="bucket-heading">Savings buckets</h2>
     <span>${money(totalGoals)} in goals</span></div>
     ${savingsCards(state, funds)}</section>
     ${activityBucketsPanel(state, funds)}
     ${panel('Split new money',
-      '<h3>Friday allowance</h3><p>Choose where each confirmed $10 allowance goes. Any amount left goes to Unallocated.</p>' +
-      form('allowance-split', splitFields(state.allowanceRules ?? state.rules) + splitPreview(), 'Save allowance split') +
-      `<details id="one-time-deposit" class="one-time-deposit"><summary>Split a one-time deposit</summary>
-      ${form('one-time-split', `<label>What is this money for?<input name="name" maxlength="120" required></label>
-      <div class="grid">${moneyInput('Deposit amount ($)')}${accountInput()}${dateInput('Date')}</div>
-      ${splitFields(state.rules)}${splitPreview()}`, 'Log deposit and split money')}</details>`)}
+      '<h3>Friday allowance</h3><p>Choose where each confirmed $10 allowance goes. Anything left stays Unallocated.</p>' +
+      form('allowance-split', splitFields(state.allowanceRules ?? state.rules) + splitPreview(), 'Save allowance split'))}
+    ${disclosure('Giving ideas', '<ul><li>Your local food bank</li><li>An animal shelter</li><li>A library’s Friends group</li></ul>')}
     ${panel('Recent activity', activity(transactions().slice(0, 5)))}`;
 }
 
@@ -299,37 +335,27 @@ function render() {
   const state = snapshot.state;
   let html;
   if (section === 'Home') {
-    html = home(state, funds);
-  } else if (section === 'Spend' || section === 'Earn') {
-    const spend = section === 'Spend';
-    const entry = (spend ? disclosure : panel)(spend ? 'Log a purchase' : 'Log money received',
-      (spend ? `<p>Fun Money <strong>${money(funds.fun)}</strong></p>` : '') +
-      form(spend ? 'spend' : 'earn',
-        `<label>${spend ? 'What did you buy?' : 'How did you earn it?'}<input name="name" maxlength="120" required></label>
+    html = home(state, bank, funds);
+  } else if (section === 'Spend') {
+    html = '<h1>Spend</h1>' + purchasePlanner(state) + disclosure('Log a purchase',
+      form('spend', `<label>What did you buy?<input name="name" maxlength="120" required></label>
         ${moneyInput('Amount ($)')}<div class="grid">${accountInput()}${dateInput('Date')}</div>
-        ${spend ? `<label>Pay from<select name="bucket">${choices(activeBuckets(state), spendBucket)}</select></label>
-          <div id="purchase-warnings" aria-live="polite"></div>` : ''}`,
-        spend ? 'Save purchase' : 'Save earnings'));
-    html = `<h1>${section}</h1>` + (spend ? purchasePlanner(state) : '') + entry;
-    if (!spend) {
-      html += panel('Friday allowance', `<p>$10 expected every Friday.</p>
-        ${snapshot.due.length ? `<p>${snapshot.due.length} awaiting bank confirmation. <button data-section="Details">Reconcile</button></p>` : '<p>No allowance deposits to confirm yet.</p>'}`);
-      html += panel('Ways to earn', '<ul><li>Wash the family car together.</li><li>Sort recycling with an adult.</li><li>Offer to water plants with a parent’s help.</li></ul>');
-    }
-    html += panel(spend ? 'Recent purchases' : 'Recent deposits', activity(transactions().filter(row => spend ? row.cents < 0 : row.cents > 0).slice(0, 10)));
-  } else if (section === 'Save') {
-    const weekly = weeklySavings(state);
-    html = `<h1>Save</h1>` + panel('Weekly savings',
-      `<p><strong>${money(goalBuckets.reduce((total, key) => total + weekly[key], 0))}</strong> of each $10 Friday allowance goes into your buckets.
-        ${money(weekly.unallocated)} stays Unallocated.</p>
-        <p class="muted">Goal forecasts use future Friday allowances and your current balances.</p>
-        <button id="edit-split">Edit Friday split</button>`) +
-      savingsCards(state, funds) + activityBucketsPanel(state, funds);
-    html += panel('Giving ideas', '<ul><li>Your local food bank</li><li>An animal shelter</li><li>A library’s Friends group</li></ul>');
+        <label>Pay from<select name="bucket">${choices(activeBuckets(state), spendBucket)}</select></label>
+        <div id="purchase-warnings" aria-live="polite"></div>`, 'Save purchase')) +
+      panel('Recent purchases', activity(transactions().filter(row => row.cents < 0).slice(0, 10)));
+  } else if (section === 'Earn') {
+    html = '<h1>Earn</h1>' + panel('Split a one-time deposit', form('one-time-split',
+      `<label>How did you get this money?<input name="name" maxlength="120" required></label>
+      <div class="grid">${moneyInput('Deposit amount ($)')}${accountInput()}${dateInput('Date')}</div>
+      ${splitFields(state.rules, depositBuckets(state))}${splitPreview()}`, 'Log deposit and split money')) +
+      panel('Friday allowance', `<p>$10 expected every Friday.</p><div class="actions">
+        <button id="edit-split">Edit Friday split</button>
+        ${snapshot.due.length ? `<button data-section="Details">Reconcile ${snapshot.due.length} expected</button>` : ''}</div>`) +
+      panel('Ways to earn', '<ul><li>Wash the family car together.</li><li>Sort recycling with an adult.</li><li>Offer to water plants with a parent’s help.</li></ul>') +
+      panel('Recent deposits', activity(transactions().filter(row => row.cents > 0).slice(0, 10)));
   } else {
-    html = `<h1>Details</h1><div class="grid">${accounts.map(account => panel(labels[account],
-      `<p class="money">${money(bank[account])}</p><small>${escape(state.accounts?.[account] || 'Ledger balance')}</small>`)).join('')}</div>
-      <div class="actions"><button id="refresh">Refresh from CFO</button></div><br>`;
+    html = '<h1>Details</h1>' + balanceCheck(state, bank, funds) +
+      '<div class="actions"><button id="refresh">Refresh from CFO</button></div><br>';
     html += disclosure('Friday bank check', reconcileForm());
     html += disclosure('Move money between buckets', form('move', `<div class="grid"><label>From<select name="from">${choices(activeBuckets(snapshot.state),'unallocated')}</select></label>
       <label>To<select name="to">${choices(activeBuckets(state),'fun')}</select></label></div>${moneyInput('Amount ($)')}`, 'Move money'));
@@ -346,10 +372,8 @@ function render() {
   }
   $('screen').innerHTML = html;
   if ($('pie')) chart(bank, funds);
-  if (section === 'Home') {
-    paintSplit($('allowance-split'));
-    paintSplit($('one-time-split'));
-  }
+  if ($('allowance-split')) paintSplit($('allowance-split'));
+  if ($('one-time-split')) paintSplit($('one-time-split'));
 }
 const importPrompt = 'Convert the supplied bank activity to a JSON array with date (YYYY-MM-DD), name and signed integer cents (debits negative). Do not invent dates or amounts. Omit lines that are not transactions. Return only the JSON array.';
 
@@ -651,7 +675,7 @@ $('screen').addEventListener('submit', event => {
     if (kind === 'rules') fields.rules = selectedRules(data);
     if (kind === 'one-time-split') {
       kind = 'earn';
-      fields.split = selectedRules(data);
+      fields.split = selectedRules(data, depositBuckets(snapshot.state));
     }
     if (current.id === 'waterfall') {
       fields.order = data.getAll('order');

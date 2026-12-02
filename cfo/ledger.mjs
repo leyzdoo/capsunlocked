@@ -79,17 +79,16 @@ export function shortage(state, difference, day) {
   return { split, remaining };
 }
 
-function allocationRules(values) {
+function allocationRules(values, keys = buckets.slice(0, -1)) {
   if (!values || typeof values !== 'object') throw Error('Enter a percentage for each bucket.');
-  const rules = Object.fromEntries(buckets.slice(0, -1).map(key => [key, amount(values[key])]));
+  const rules = Object.fromEntries(keys.map(key => [key, amount(values[key] ?? 0)]));
   if (Object.values(rules).reduce((a, b) => a + b, 0) > 100) throw Error('Allocations can total up to 100%.');
   return rules;
 }
 
-export function allocation(rules, cents) {
+export function allocation(rules, cents, named = buckets.slice(0, -1)) {
   const split = {};
   let remaining = cents;
-  const named = buckets.slice(0, -1);
   for (const key of named) {
     split[key] = Math.floor(cents * (rules[key] || 0) / 100);
     remaining -= split[key];
@@ -179,7 +178,11 @@ export function change(state, input, day) {
     let split;
     if (bucket) split = { [bucket]: -cents };
     else if (depositBucket) split = { [depositBucket]: cents };
-    else split = allocation(input.split === undefined ? next.rules : allocationRules(input.split), cents);
+    else if (input.split === undefined) split = allocation(next.rules, cents);
+    else {
+      const keys = availableBuckets.filter(key => key !== 'unallocated');
+      split = allocation(allocationRules(input.split, keys), cents, keys);
+    }
     append({ date: activityDate, name: name(input.name), account, cents: bucket ? -cents : cents,
       split });
   } else if (kind === 'move') {

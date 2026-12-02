@@ -109,3 +109,15 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12p
 .plan-impact dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .plan-impact p:last-child{margin-bottom:0}
 .plan-warnings{padding:8px 12px 8px 28px;margin:6px 0 0;border-radius:9px}
+.account-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
+.account-balances dt{font-size:.9rem;color:var(--muted)}
+.account-balances dd{margin:0;font-size:1.1rem}
+.home-accounts{padding-block:10px}
+.balance-check{border-left-width:5px}
+.balance-match{border-left-color:#2e8057}
+.balance-mismatch{border-left-color:#b34a4f}
+.balance-result{display:inline-block;padding:4px 9px;border-radius:9px;font-weight:750}
+.balance-match .balance-result{color:#20583a;background:#dff2e5}
+.balance-mismatch .balance-result{color:#922c31;background:#fae4e6}
+.balance-check .muted{margin:8px 0}
+.swatch.tone-6{--bucket-color:#287e75}
