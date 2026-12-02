@@ -89,9 +89,15 @@ function allocationRules(values) {
 export function allocation(rules, cents) {
   const split = {};
   let remaining = cents;
-  for (const key of buckets.slice(0, -1)) {
+  const named = buckets.slice(0, -1);
+  for (const key of named) {
     split[key] = Math.floor(cents * (rules[key] || 0) / 100);
     remaining -= split[key];
+  }
+  if (remaining && named.reduce((sum, key) => sum + (rules[key] || 0), 0) === 100) {
+    const order = named.filter(key => rules[key]).sort((a, b) => cents * rules[b] % 100 - cents * rules[a] % 100);
+    for (const key of order.slice(0, remaining)) split[key]++;
+    remaining = 0;
   }
   return { ...split, unallocated: remaining };
 }
@@ -100,18 +106,31 @@ export function weeklySavings(state) {
   return allocation(state.allowanceRules ?? state.rules, 1000);
 }
 
-export function forecast(goal, balance, weekly, day) {
-  if (balance >= goal.cents) return { status: 'on-track', projected: balance };
-  if (!goal.target) return { status: 'questionable', projected: null };
+function remainingFridays(targetDate, day) {
+  if (!targetDate) return 0;
   const now = new Date(day);
   const firstFriday = Math.max(Date.parse('2026-12-04'),
     now.getTime() + ((5 - now.getUTCDay() + 7) % 7 || 7) * 86400000);
-  const target = Date.parse(goal.target);
-  const weeks = target < firstFriday ? 0 : Math.floor((target - firstFriday) / 604800000) + 1;
+  const target = Date.parse(targetDate);
+  return target < firstFriday ? 0 : Math.floor((target - firstFriday) / 604800000) + 1;
+}
+
+export function forecast(goal, balance, weekly, day) {
+  if (!goal.target) return { status: balance >= goal.cents ? 'on-track' : 'questionable', projected: null };
+  const weeks = remainingFridays(goal.target, day);
   const projected = balance + weeks * weekly;
   if (projected >= goal.cents) return { status: 'on-track', projected };
   const close = weeks > 0 && weekly > 0 && projected + weekly >= goal.cents;
   return { status: close ? 'questionable' : 'short', projected };
+}
+
+export function safeToSpend(state, key, balance, weekly, day) {
+  if (state.protected.includes(key)) return 0;
+  const goal = state.goals[key];
+  if (!goal) return Math.max(0, balance);
+  const reserved = balance >= goal.cents ? goal.cents
+    : Math.max(0, goal.cents - remainingFridays(goal.target, day) * weekly);
+  return Math.max(0, balance - reserved);
 }
 
 export function purchaseAlerts(state, bucket, cost, day) {

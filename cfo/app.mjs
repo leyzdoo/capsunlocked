@@ -1,4 +1,4 @@
-import { buckets, accounts, labels, activeBuckets, allocation, balances, bucketLabel, change, forecast, matches, purchaseAlerts, weeklySavings } from './ledger.mjs';
+import { buckets, accounts, labels, activeBuckets, allocation, balances, bucketLabel, change, forecast, matches, purchaseAlerts, safeToSpend, weeklySavings } from './ledger.mjs';
 
 const $ = id => document.getElementById(id);
 const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -124,7 +124,7 @@ function splitFields(rules) {
 }
 
 function splitPreview() {
-  return '<div class="split-preview"><canvas width="170" height="170" aria-hidden="true"></canvas><div data-split-values aria-live="polite"></div></div>';
+  return '<p class="split-status" data-split-status role="status"></p><div class="split-preview"><canvas width="170" height="170" aria-hidden="true"></canvas><div data-split-values aria-live="polite"></div></div>';
 }
 
 function selectedRules(data) {
@@ -135,24 +135,26 @@ function paintSplit(current) {
   const data = new FormData(current);
   const rules = selectedRules(data);
   const total = Object.values(rules).reduce((sum, value) => sum + value, 0);
-  const valid = goalBuckets.every(key => {
-    const input = current.elements[key];
-    return input.validity.valid;
-  }) && total <= 100;
+  const valid = goalBuckets.every(key => current.elements[key].validity.valid);
   const context = current.querySelector('canvas').getContext('2d');
   const values = current.querySelector('[data-split-values]');
+  const guidance = current.querySelector('[data-split-status]');
+  const submit = current.querySelector('button[type="submit"], button.primary');
   context.clearRect(0, 0, 170, 170);
-  if (!valid) {
-    values.textContent = 'Enter whole percentages that add up to 100% or less.';
+  guidance.classList.toggle('split-over', total > 100);
+  submit.disabled = !valid || total > 100;
+  if (total > 100 || !valid) {
+    values.replaceChildren();
+    guidance.textContent = total > 100
+      ? `Over by ${total - 100} percentage points. Lower the split to 100% before saving.`
+      : 'Enter a whole percentage from 0 to 100 for each bucket.';
     return;
   }
   rules.unallocated = 100 - total;
-  let deposit = 1000;
-  if (current.id === 'one-time-split') {
-    const field = current.elements.amount;
-    deposit = field.validity.valid && /^\d+(\.\d{1,2})?$/.test(field.value) ? cents(field.value) : null;
-  }
+  const deposit = current.id === 'one-time-split' ? readAmount(current.elements.amount) : 1000;
   const parts = deposit === null ? null : allocation(rules, deposit);
+  guidance.textContent = total === 100 ? '100% allocated. Your split is ready.'
+    : `${total}% allocated. ${parts ? money(parts.unallocated) + ' remains unallocated' : 'Enter a deposit amount to see unallocated dollars'}. Add ${100 - total} percentage points to reach 100%.`;
   let angle = -Math.PI / 2;
   for (const [index, key] of buckets.entries()) {
     if (!rules[key]) continue;
@@ -167,6 +169,10 @@ function paintSplit(current) {
     `<li><span class="swatch tone-${index}" aria-hidden="true"></span><span>${labels[key]}</span>
       <span>${rules[key]}%</span>${parts ? `<strong>${money(parts[key])}</strong>` : ''}</li>`
   ).join('') + '</ul>';
+}
+
+function readAmount(field) {
+  return field.validity.valid && /^\d+(\.\d{1,2})?$/.test(field.value) ? cents(field.value) : null;
 }
 
 function forecastText(goal, balance, weekly) {
@@ -201,7 +207,8 @@ function bucketCard(key, index, balance, goal, weekly) {
       <label>To<select name="to">${choices(activeBuckets(snapshot.state), unallocated ? 'long' : key)}</select></label></div>${moneyInput('Amount to move ($)')}`,
     'Move money');
   const gap = goal ? Math.max(0, goal.cents - balance) : 0;
-  const reached = goal && weekly !== undefined && attainment(key, goal.cents);
+  const reached = goal && attainment(key, goal.cents);
+  const available = safeToSpend(snapshot.state, key, balance, weekly, snapshot.day);
   const goalProgress = goal ? `<progress class="bucket-progress" aria-label="${labels[key]} progress toward goal"
       max="${goal.cents}" value="${Math.max(0, Math.min(balance, goal.cents))}"></progress>` : '';
   return `<details id="bucket-${key}" class="bucket-card tone-${index}">
@@ -212,9 +219,10 @@ function bucketCard(key, index, balance, goal, weekly) {
         <span>of ${money(goal.cents)} goal</span></span>${goalProgress}<span class="bucket-note">${escape(goal.name)}</span>`
         : `<span class="bucket-note">${unallocated ? 'Ready to move into buckets' : 'Set a savings goal'}</span>
           ${unallocated ? '' : '<span class="bucket-track-empty" aria-hidden="true"></span>'}`}
-      ${weekly === undefined ? '' : `<span class="bucket-weekly">${money(weekly)} each Friday</span>
-        ${goal ? forecastText(goal, balance, weekly) : ''}
-        ${reached ? `<span class="bucket-note">First reached ${escape(reached)}</span>` : ''}`}
+      <span class="bucket-weekly">${money(weekly)} each Friday</span>
+      <span class="bucket-available"><strong>${money(available)}</strong> available to spend</span>
+      ${goal ? forecastText(goal, balance, weekly) : ''}
+      ${reached ? `<span class="bucket-note">First reached ${escape(reached)}</span>` : ''}
     </summary>
     <div class="bucket-editor${unallocated ? '' : ' grid'}">
       <div><h3>Move money</h3>${transfer}</div>
@@ -260,6 +268,12 @@ function activityBucketsPanel(state, funds) {
     </div>${cards.join('')}${add}</section>`;
 }
 
+function savingsCards(state, funds) {
+  const weekly = weeklySavings(state);
+  return `<div class="savings-grid">${buckets.map((key, index) =>
+    bucketCard(key, index, funds[key], state.goals[key], weekly[key])).join('')}</div>`;
+}
+
 function home(state, funds) {
   const totalSavings = goalBuckets.reduce((total, key) => total + funds[key], 0);
   const totalGoals = goalBuckets.reduce((total, key) => total + (state.goals[key]?.cents || 0), 0);
@@ -267,7 +281,7 @@ function home(state, funds) {
     <button data-section="Spend">Log a purchase</button></article>
     <section aria-labelledby="bucket-heading"><div class="bucket-heading"><h2 id="bucket-heading">Savings buckets</h2>
     <span>${money(totalGoals)} in goals</span></div>
-    ${buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key])).join('')}</section>
+    ${savingsCards(state, funds)}</section>
     ${activityBucketsPanel(state, funds)}
     ${panel('Split new money',
       '<h3>Friday allowance</h3><p>Choose where each confirmed $10 allowance goes. Any amount left goes to Unallocated.</p>' +
@@ -288,7 +302,7 @@ function render() {
     html = home(state, funds);
   } else if (section === 'Spend' || section === 'Earn') {
     const spend = section === 'Spend';
-    html = `<h1>${section}</h1>` + panel(spend ? 'Log a purchase' : 'Log money received',
+    const entry = (spend ? disclosure : panel)(spend ? 'Log a purchase' : 'Log money received',
       (spend ? `<p>Fun Money <strong>${money(funds.fun)}</strong></p>` : '') +
       form(spend ? 'spend' : 'earn',
         `<label>${spend ? 'What did you buy?' : 'How did you earn it?'}<input name="name" maxlength="120" required></label>
@@ -296,6 +310,7 @@ function render() {
         ${spend ? `<label>Pay from<select name="bucket">${choices(activeBuckets(state), spendBucket)}</select></label>
           <div id="purchase-warnings" aria-live="polite"></div>` : ''}`,
         spend ? 'Save purchase' : 'Save earnings'));
+    html = `<h1>${section}</h1>` + (spend ? purchasePlanner(state) : '') + entry;
     if (!spend) {
       html += panel('Friday allowance', `<p>$10 expected every Friday.</p>
         ${snapshot.due.length ? `<p>${snapshot.due.length} awaiting bank confirmation. <button data-section="Details">Reconcile</button></p>` : '<p>No allowance deposits to confirm yet.</p>'}`);
@@ -309,7 +324,7 @@ function render() {
         ${money(weekly.unallocated)} stays Unallocated.</p>
         <p class="muted">Goal forecasts use future Friday allowances and your current balances.</p>
         <button id="edit-split">Edit Friday split</button>`) +
-      buckets.map((key, index) => bucketCard(key, index, funds[key], state.goals[key], weekly[key])).join('') + activityBucketsPanel(state, funds);
+      savingsCards(state, funds) + activityBucketsPanel(state, funds);
     html += panel('Giving ideas', '<ul><li>Your local food bank</li><li>An animal shelter</li><li>A library’s Friends group</li></ul>');
   } else {
     html = `<h1>Details</h1><div class="grid">${accounts.map(account => panel(labels[account],
@@ -527,9 +542,60 @@ $('workspace').addEventListener('click', event => {
   }, button);
 });
 
+function purchasePlanner(state) {
+  return panel('Plan a purchase', `<form id="purchase-plan">
+    <label>What do you want to buy?<input name="name" maxlength="120" required></label>
+    <div class="grid"><label>Which bucket?<select name="bucket">${choices(activeBuckets(state), spendBucket)}</select></label>
+    ${moneyInput('Price ($)')}</div>
+    <div id="plan-impact" class="plan-impact" aria-live="polite">Choose a bucket and enter the price to see what would happen.</div>
+    <div><button type="submit" id="use-purchase-plan" disabled>I bought it · Open purchase log</button></div>
+  </form>`);
+}
+
+function showPurchasePlan(current) {
+  const cost = readAmount(current.elements.amount);
+  const name = current.elements.name.value.trim();
+  $('use-purchase-plan').disabled = !cost || !name;
+  if (!cost) {
+    $('plan-impact').textContent = 'Choose a bucket and enter the price to see what would happen.';
+    return;
+  }
+  const { state, day } = snapshot;
+  const key = current.elements.bucket.value;
+  const { funds } = balances(state);
+  const before = funds[key];
+  const after = before - cost;
+  const weekly = weeklySavings(state)[key] ?? 0;
+  const available = safeToSpend(state, key, before, weekly, day);
+  const goal = state.goals[key];
+  const alerts = purchaseAlerts(state, key, cost, day);
+  const verdict = after < 0 ? 'This bucket doesn’t have enough.'
+    : cost > available || alerts.length ? 'You have enough in the bucket, but check the impact below.'
+    : 'You have enough in this bucket.';
+  const projected = goal ? forecast(goal, after, weekly, day) : null;
+  const gap = goal ? Math.max(0, goal.cents - after) : 0;
+  const shortfall = projected?.projected == null ? 0 : Math.max(0, goal.cents - projected.projected);
+  const projection = projected?.projected == null ? ''
+    : `<p>By ${escape(goal.target)}, you’re projected to have <strong>${money(projected.projected)}</strong>${shortfall ? `, ${money(shortfall)} short` : ''}.</p>`;
+  $('plan-impact').innerHTML = `<strong>${verdict}</strong>
+    <dl><div><dt>In this bucket now</dt><dd>${money(before)}</dd></div>
+    <div><dt>After buying</dt><dd>${money(after)}</dd></div>
+    <div><dt>Available to spend now</dt><dd>${money(available)}</dd></div></dl>
+    ${goal ? `<p>${escape(goal.name)} goal · ${money(gap)} left to save after buying.</p>${projection}` : ''}
+    ${alerts.length ? `<ul class="plan-warnings">${alerts.map(alert => `<li>${escape(alert)}</li>`).join('')}</ul>` : ''}`;
+}
+
+function openPurchaseLog(plan) {
+  const log = $('spend');
+  log.closest('details').open = true;
+  for (const key of ['name', 'amount', 'bucket']) log.elements[key].value = plan.elements[key].value;
+  showPurchaseWarnings(log);
+  log.elements.name.focus();
+}
+
 function showPurchaseWarnings(current) {
   const field = current.elements.amount;
-  const amount = field.validity.valid && /^\d+(\.\d{1,2})?$/.test(field.value) ? cents(field.value) : 0;
+  const amount = readAmount(field);
   const alerts = amount ? purchaseAlerts(snapshot.state, current.elements.bucket.value, amount, snapshot.day) : [];
   $('purchase-warnings').innerHTML = alerts.length ? `<div class="purchase-warning"><strong>Check this purchase</strong>
     <ul>${alerts.map(alert => `<li>${escape(alert)}</li>`).join('')}</ul>
@@ -540,6 +606,8 @@ $('screen').addEventListener('input', event => {
   if (event.target.closest('#reconcile')) $('preview').replaceChildren();
   const split = event.target.closest('#allowance-split, #one-time-split');
   if (split) paintSplit(split);
+  const plan = event.target.closest('#purchase-plan');
+  if (plan) showPurchasePlan(plan);
   const purchase = event.target.closest('#spend');
   if (purchase && ['amount', 'bucket'].includes(event.target.name)) showPurchaseWarnings(purchase);
 });
@@ -562,6 +630,7 @@ $('screen').addEventListener('change', event => {
 $('screen').addEventListener('submit', event => {
   event.preventDefault();
   const current = event.target;
+  if (current.id === 'purchase-plan') return openPurchaseLog(current);
   act(async () => {
     const data = new FormData(current);
     const fields = Object.fromEntries(data);

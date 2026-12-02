@@ -97,3 +97,15 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12p
 .purchase-warning ul{margin:4px 0 8px;padding-left:21px}
 .activity-bucket{--bucket-color:#287e75}
 .chart-key.tone-6{border-left-color:#287e75}
+.savings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin-bottom:14px;align-items:start}
+.savings-grid>.bucket-card{margin:0}
+.savings-grid>.bucket-card[open]{grid-column:1/-1}
+.bucket-available{grid-column:1/-1;font-size:.9rem;color:var(--green)}
+.split-status{margin:0;padding:9px 12px;border-radius:9px;background:var(--soft);color:var(--green);font-weight:650}
+.split-status.split-over,.plan-warnings{background:#fae4e6;color:#922c31}
+.plan-impact{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.plan-impact dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin:8px 0}
+.plan-impact dt{color:var(--muted);font-size:.88rem}
+.plan-impact dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
+.plan-impact p:last-child{margin-bottom:0}
+.plan-warnings{padding:8px 12px 8px 28px;margin:6px 0 0;border-radius:9px}
