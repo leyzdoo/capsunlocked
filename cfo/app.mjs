@@ -279,6 +279,55 @@ function activityBucketsPanel(state, funds) {
     </div>${cards.join('')}${add}</section>`;
 }
 
+function goalChart(state, funds) {
+  return `<div class="goal-chart">
+    <div class="goal-chart-key"><span>Saved</span><span>Left to reach target</span><span>Target marker</span></div>
+    <div class="goal-chart-row">${goalBuckets.map(key => {
+      const actual = funds[key];
+      const target = state.goals[key]?.cents;
+      const difference = target === undefined ? 'No target set'
+        : actual === target ? 'Target met · $0.00 difference'
+        : `${money(Math.abs(target - actual))} ${actual < target ? 'left to save' : 'above target'}`;
+      const label = `${labels[key]}, saved ${money(actual)}, ${target === undefined ? 'no target set' : 'target ' + money(target) + ', ' + difference}`;
+      return `<details class="goal-chart-column">
+        <summary aria-label="${escape(label)}">
+          <canvas width="128" height="144" data-goal-bar="${key}" aria-hidden="true"></canvas>
+          <span class="goal-chart-name">${labels[key]}</span>
+          <span class="goal-chart-tip" aria-hidden="true">
+            <span>Saved <strong>${money(actual)}</strong></span>
+            <span>Target <strong>${target === undefined ? '—' : money(target)}</strong></span>
+            <strong>${difference}</strong>
+          </span>
+        </summary>
+      </details>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+function paintGoalChart(state, funds) {
+  const high = Math.max(1, ...goalBuckets.map(key => Math.max(funds[key], state.goals[key]?.cents ?? 0)));
+  const low = Math.min(0, ...goalBuckets.map(key => funds[key]));
+  const y = value => 132 - (value - low) / (high - low) * 120;
+  for (const canvas of $('screen').querySelectorAll('[data-goal-bar]')) {
+    const key = canvas.dataset.goalBar;
+    const actual = funds[key];
+    const target = state.goals[key]?.cents;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#b5c7ba';
+    ctx.fillRect(12, y(0), 104, 1);
+    if (target !== undefined && target > Math.max(0, actual)) {
+      ctx.fillStyle = '#cfe6d7';
+      ctx.fillRect(41, y(target), 46, y(Math.max(0, actual)) - y(target));
+    }
+    ctx.fillStyle = actual < 0 ? '#a63d45' : '#225c3f';
+    ctx.fillRect(41, Math.min(y(0), y(actual)), 46, Math.abs(y(0) - y(actual)));
+    if (target !== undefined) {
+      ctx.fillStyle = '#172c21';
+      ctx.fillRect(36, y(target) - 1, 56, 2);
+    }
+  }
+}
+
 function savingsCards(state, funds) {
   const weekly = weeklySavings(state);
   return `<div class="savings-grid">${buckets.map((key, index) =>
@@ -321,7 +370,7 @@ function home(state, bank, funds) {
     <div class="home-accounts">${accountBalances(state, bank)}</div></article>
     <section aria-labelledby="bucket-heading"><div class="bucket-heading"><h2 id="bucket-heading">Savings buckets</h2>
     <span>${money(totalGoals)} in goals</span></div>
-    ${savingsCards(state, funds)}</section>
+    ${goalChart(state, funds)}${savingsCards(state, funds)}</section>
     ${activityBucketsPanel(state, funds)}
     ${panel('Split new money',
       '<h3>Friday allowance</h3><p>Choose where each confirmed $10 allowance goes. Anything left stays Unallocated.</p>' +
@@ -373,6 +422,7 @@ function render() {
   }
   $('screen').innerHTML = html;
   if ($('pie')) chart(bank, funds);
+  if (section === 'Home') paintGoalChart(state, funds);
   if ($('allowance-split')) paintSplit($('allowance-split'));
   if ($('one-time-split')) paintSplit($('one-time-split'));
 }

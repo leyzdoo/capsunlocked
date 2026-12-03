@@ -125,3 +125,18 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12p
 .balance-mismatch .balance-result{color:#922c31;background:#fae4e6}
 .balance-check .muted{margin:8px 0}
 .swatch.tone-6{--bucket-color:#287e75}
+.goal-chart{background:white;border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:12px}
+.goal-chart-key{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:.8rem}
+.goal-chart-key span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;background:#225c3f;border-radius:2px}
+.goal-chart-key span:nth-child(2)::before{background:#cfe6d7}
+.goal-chart-key span:nth-child(3)::before{height:2px;vertical-align:middle;background:#172c21}
+.goal-chart-row{display:grid;grid-template-columns:repeat(5,minmax(108px,1fr));overflow-x:auto;gap:4px}
+.goal-chart-column{padding:0;margin:0;border:0;background:transparent;min-width:0}
+.goal-chart-column summary{display:grid;justify-items:center;gap:0;position:relative;margin:0;padding:2px 3px 5px;list-style:none;text-align:center}
+.goal-chart-column summary::-webkit-details-marker{display:none}
+.goal-chart-column summary:focus-visible{outline-offset:-3px}
+.goal-chart-column canvas{width:100%;height:120px;max-width:128px}
+.goal-chart-name{font-size:.85rem}
+.goal-chart-tip{display:none;position:absolute;inset:auto 3px 28px;padding:5px;background:#172c21;color:white;border-radius:7px;font-size:.72rem;font-weight:500;line-height:1.35}
+.goal-chart-tip>span{display:block}
+.goal-chart-column summary:hover .goal-chart-tip,.goal-chart-column summary:focus-visible .goal-chart-tip,.goal-chart-column[open] .goal-chart-tip{display:block}
