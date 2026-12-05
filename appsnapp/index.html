@@ -14,7 +14,7 @@
   #cross:before, #cross:after { content: ''; position: absolute; background: rgba(255,255,255,0.85); }
   #cross:before { left: 8px; top: 0; width: 2px; height: 18px; }
   #cross:after { top: 8px; left: 0; height: 2px; width: 18px; }
-  #hud { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 220px); pointer-events: none; }
+  #hud { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 340px); pointer-events: none; }
   .pill { background: rgba(255,255,255,0.92); border: 1px solid #B4B2A9; border-radius: 10px; padding: 7px 11px; font-size: 15px; display: flex; align-items: center; gap: 7px; }
   .pill b { font-weight: 600; }
   #hungerBar { width: 100px; height: 11px; background: #F1EFE8; border: 1px solid #B4B2A9; border-radius: 6px; overflow: hidden; }
@@ -61,6 +61,48 @@
   .appcard .name { font-weight: 600; font-size: 16px; }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
   #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #8EC5FF; font-size: 20px; color: #042C53; }
+  /* ---------- Profile ---------- */
+  #profBtn { display: flex; align-items: center; gap: 6px; }
+  #profBtn .av { font-size: 18px; line-height: 1; }
+  .avatars { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .avatars .btn { font-size: 24px; padding: 6px 10px; }
+  .profhead { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .profpic { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fff; flex: 0 0 auto; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .stat { background: #F1EFE8; border-radius: 10px; padding: 9px 11px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 12px; color: #5F5E5A; }
+  /* ---------- Mac-style Finder (My stuff) ---------- */
+  #modal.finder { max-width: 720px; padding: 0; overflow: hidden; border-radius: 12px; background: #ECECEC; border: 1px solid #A9A9A9; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+  .fbar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: linear-gradient(#EBEBEB, #D9D9D9); border-bottom: 1px solid #BDBDBD; }
+  .lights { display: flex; gap: 7px; }
+  .lights span { width: 12px; height: 12px; border-radius: 50%; display: block; border: 1px solid rgba(0,0,0,0.15); }
+  .lights .r { background: #FF5F57; cursor: pointer; } .lights .y { background: #FEBC2E; } .lights .g { background: #28C840; }
+  .fnav { display: flex; gap: 2px; }
+  .fnav button { border: none; background: transparent; font-size: 17px; width: 26px; height: 24px; border-radius: 5px; color: #4A4A4A; cursor: pointer; font-family: inherit; }
+  .fnav button:disabled { color: #B9B9B9; cursor: default; }
+  .fnav button:not(:disabled):hover { background: rgba(0,0,0,0.08); }
+  .ftitle { font-weight: 600; font-size: 14px; color: #333; flex: 1; }
+  .fbody { display: flex; height: min(440px, 62vh); background: #fff; }
+  .fside { width: 168px; flex: 0 0 auto; background: rgba(232,232,236,0.95); border-right: 1px solid #D6D6D6; padding: 10px 8px; overflow-y: auto; font-size: 13px; }
+  .fside .lbl { font-size: 11px; font-weight: 600; color: #8A8A8E; margin: 4px 8px 4px; }
+  .fside button { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; border: none; background: transparent; padding: 5px 8px; border-radius: 6px; font-size: 13px; color: #222; cursor: pointer; font-family: inherit; }
+  .fside button.on { background: #DADAE0; }
+  .fside button:focus-visible { outline: 2px solid #2F7CF6; }
+  .fside .ic { color: #2F7CF6; width: 16px; text-align: center; }
+  .fmain { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
+  .fitem { width: 104px; border: none; background: transparent; padding: 6px 4px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; }
+  .fitem .nm { font-size: 12px; color: #222; text-align: center; line-height: 1.25; padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+  .fitem .sub { font-size: 11px; color: #8A8A8E; text-align: center; }
+  .fitem.sel .ico { background: rgba(0,0,0,0.08); border-radius: 6px; }
+  .fitem.sel .nm { background: #2F7CF6; color: #fff; }
+  .fitem:focus { outline: none; }
+  .ico { width: 64px; height: 56px; display: flex; align-items: center; justify-content: center; }
+  .appico { width: 50px; height: 50px; border-radius: 12px; color: #fff; font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.35); }
+  .docico { width: 40px; height: 50px; background: #fff; border: 1px solid #C9C9C9; border-radius: 3px 12px 3px 3px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+  .finfo { width: 100%; padding: 4px 6px; }
+  .fstatus { font-size: 12px; color: #6E6E73; text-align: center; padding: 6px; background: #F6F6F6; border-top: 1px solid #DDD; }
+  @media (max-width: 560px) { .fside { width: 112px; } .fitem { width: 84px; } }
   kbd { background: #F1EFE8; border: 1px solid #D3D1C7; border-radius: 5px; padding: 1px 6px; font-family: inherit; font-size: 13px; }
 </style>
 </head>
@@ -76,6 +118,7 @@
 </div>
 <div id="hudR">
   <button class="hbtn" id="homeBtn">Home</button>
+  <button class="hbtn" id="profBtn"><span class="av" id="profAv">🙂</span><span id="profName">Profile</span></button>
   <button class="hbtn" id="bagBtn">My stuff</button>
 </div>
 <button class="hbtn" id="eatBtn">Eat meat</button>
@@ -165,7 +208,7 @@ function freshState() {
   return { v: 2, tokens: 0, hunger: 100, lives: MAX_LIVES, land: [], houses: {},
     mat: { wood: 0, stone: 0, glass: 0, roof: 0, door: 0 }, bow: true, meat: 0,
     furn: { table: 0, chair: 0, couch: 0, lamp: 0, shelf: 0, tv: 0, plant: 0, rug: 0 }, car: false, boat: false,
-    apps: [], robotLots: [], clock: 15, day: 1, x: 0, z: -1.5, yaw: 0, started: false };
+    apps: [], robotLots: [], profile: null, clock: 15, day: 1, x: 0, z: -1.5, yaw: 0, started: false };
 }
 var state = freshState();
 
@@ -1071,7 +1114,7 @@ var joyX = 0, joyY = 0, joyId = null, lookId = null, lookX = 0, lookY = 0;
 var modalOpen = false;
 
 window.addEventListener('keydown', function (e) {
-  if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
+  if (modalOpen) { if (finderKey(e)) return; if (e.key === 'Escape') closeModal(); return; }
   var k = e.key.toLowerCase();
   keys[k] = true;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) !== -1) e.preventDefault();
@@ -1085,6 +1128,8 @@ window.addEventListener('keydown', function (e) {
   if (k === 'v') toggleRide();
   if (k === 'q') eatMeat();
   if (k === 'h') goHome();
+  if (k === 'p') openProfile();
+  if (k === 'm') openBag();
 });
 window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
 window.addEventListener('blur', function () { keys = {}; });
@@ -1480,7 +1525,8 @@ function loseLife(why) {
       animals.forEach(function (a) { scene.remove(a.mesh); }); animals = [];
       state.land.forEach(function (k) { plotVox[k] = new Map(); dirtyPlots[k] = true; if (blockGroups[k]) scene.remove(blockGroups[k]); });
       voxels.clear(); blockGroups = {};
-      state = freshState(); state.started = true;
+      var keepProfile = state.profile;
+      state = freshState(); state.started = true; state.profile = keepProfile;
       for (var k in chunks) removeChunk(k);
       player.x = 0; player.z = -1.5; player.yaw = 0;
       updateChunks(true); saveNow(); closeModal();
@@ -1673,7 +1719,8 @@ function updateHud() {
 }
 document.getElementById('eatBtn').onclick = eatMeat;
 document.getElementById('homeBtn').onclick = goHome;
-document.getElementById('bagBtn').onclick = openBag;
+document.getElementById('bagBtn').onclick = function () { openBag(); };
+document.getElementById('profBtn').onclick = function () { openProfile(); };
 function eatMeat() {
   if (modalOpen || state.meat <= 0) return;
   if (state.hunger >= 100) { toast("You're already full."); return; }
@@ -1693,12 +1740,13 @@ function toast(msg) {
 // Pop-up windows
 // =====================================================================
 var overlay = document.getElementById('overlay'), modal = document.getElementById('modal');
-function openModal(html) {
+function openModal(html, cls) {
+  modal.className = cls || ''; if (!cls) finder = null;
   modal.innerHTML = html; overlay.style.display = 'flex'; modalOpen = true; keys = {}; dragging = false;
   joyX = joyY = 0; setKnob();
   if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
 }
-function closeModal() { overlay.style.display = 'none'; modal.innerHTML = ''; modalOpen = false; lastPromptKey = ''; }
+function closeModal() { overlay.style.display = 'none'; modal.innerHTML = ''; modal.className = ''; finder = null; modalOpen = false; lastPromptKey = ''; }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 }
@@ -1876,25 +1924,184 @@ function openRelax() {
   bind('leave', closeModal);
 }
 
-// ---------- My stuff ----------
-function openBag() {
-  if (modalOpen) return;
-  var mats = MAT_ORDER.map(function (m) { return MATS[m].name + ': <b>' + fmt(state.mat[m]) + '</b>'; }).join(' · ');
-  var props = state.land.length ? state.land.map(function (k) { var n = plotVox[k] ? plotVox[k].size : 0; return '<li>Land with ' + fmt(n) + ' blocks placed</li>'; }).join('') : '<li>None yet</li>';
-  var extra = Math.max(0, state.land.length - 2);
-  var apps = state.apps.length ? state.apps.slice().reverse().map(appCard).join('') : '<p class="small">No apps yet. Go to the Workshop!</p>';
-  openModal('<h2>My stuff</h2><p>Day ' + state.day + ' · Tokens: <b>' + fmt(state.tokens) + '</b> · Lives: <b>' + state.lives + '</b></p>' +
-    '<h3>Supplies</h3><p class="small">' + mats + '</p>' +
-    '<h3>Furniture</h3><p class="small">' + FURN_ORDER.map(function (k) { return FURN[k].name + ': <b>' + state.furn[k] + '</b>'; }).join(' · ') + '</p>' +
-    '<h3>Rides</h3><p class="small">Car: <b>' + (state.car ? 'Yes' : 'No') + '</b> · Boat: <b>' + (state.boat ? 'Yes' : 'No') + '</b></p>' +
-    '<h3>Food</h3><p class="small">Meat: <b>' + state.meat + ' / ' + carryLimit() + '</b> (how much you can carry)</p>' +
-    '<h3>My properties</h3><ul class="small">' + props + '</ul>' +
-    (extra ? '<p class="small">Rent: ' + fmt(extra * RENT) + ' tokens every morning</p>' : '') +
-    '<h3>My apps (' + (state.appsMade || state.apps.length) + ' built)</h3>' + apps +
-    '<h3>Controls</h3><p class="small">' + controlsText() + '</p>' +
-    '<div class="row"><button class="btn main" id="leave">Close</button></div>');
-  bind('leave', closeModal);
+// ---------- Profile ----------
+var AVATARS = ['🙂', '😎', '🤖', '🦊', '🐶', '🐱', '🦁', '🐸', '👾', '🚀', '⚽', '🏀'];
+function updateProfileBtn() {
+  var P = state.profile;
+  document.getElementById('profAv').textContent = P ? P.avatar : '🙂';
+  document.getElementById('profName').textContent = P ? P.name : 'Profile';
 }
+function profileStats() {
+  return '<div class="stats">' +
+    '<div class="stat"><b>' + (state.appsMade || state.apps.length) + '</b><span>Apps built</span></div>' +
+    '<div class="stat"><b>' + fmt(state.tokens) + '</b><span>Tokens</span></div>' +
+    '<div class="stat"><b>' + state.land.length + '</b><span>Properties</span></div>' +
+    '<div class="stat"><b>' + state.day + '</b><span>Day</span></div>' +
+    '<div class="stat"><b>' + state.lives + ' / ' + MAX_LIVES + '</b><span>Lives</span></div>' +
+    '<div class="stat"><b>' + (state.car && state.boat ? 'Car + boat' : state.car ? 'Car' : state.boat ? 'Boat' : 'None') + '</b><span>Rides</span></div>' +
+    '</div>';
+}
+function profileHead(P) {
+  return '<div class="profhead"><div class="profpic" style="background:' + (COLORS[P.color] || '#534AB7') + '">' + P.avatar + '</div>' +
+    '<div><h2 style="margin:0">' + esc(P.name) + '</h2><div class="small">App builder since ' + esc(P.since) + '</div>' +
+    '<div class="small">Favorite color: <span class="swatch" style="background:' + (COLORS[P.color] || '#888') + '"></span>' + esc(P.color) + '</div></div></div>';
+}
+function openProfile(firstTime) {
+  var P = state.profile;
+  if (P && !firstTime) {
+    openModal('<h2>My profile</h2>' + profileHead(P) + profileStats() +
+      '<div class="row"><button class="btn main" id="leave">Close</button><button class="btn" id="edit">Edit profile</button><button class="btn" id="files">My stuff</button></div>');
+    bind('leave', closeModal); bind('edit', function () { editProfile(false); }); bind('files', function () { openBag('Profile'); });
+    return;
+  }
+  editProfile(firstTime);
+}
+function editProfile(firstTime) {
+  var P = state.profile || {};
+  var pick = { avatar: P.avatar || AVATARS[0], color: P.color || 'Blue' };
+  var html = '<h2>' + (state.profile ? 'Edit your profile' : 'Make your profile') + '</h2>' +
+    '<p class="small">This is you in Appsnapp. It stays even if you start a new game.</p>' +
+    '<h3>Your name</h3><input id="pname" maxlength="20" placeholder="Camilo" value="' + esc(P.name || '') + '">' +
+    '<h3>Pick a face</h3><div class="avatars" id="avs">' +
+    AVATARS.map(function (a) { return '<button class="btn" data-a="' + a + '">' + a + '</button>'; }).join('') + '</div>' +
+    '<h3>Favorite color</h3><div class="row" id="pcols" style="margin-top:6px">' +
+    Object.keys(COLORS).map(function (c) { return '<button class="btn" data-c="' + c + '"><span class="swatch" style="background:' + COLORS[c] + '"></span>' + c + '</button>'; }).join('') + '</div>' +
+    '<div class="err" id="err"></div><div class="row"><button class="btn main" id="psave">Save profile</button><button class="btn" id="leave">' + (firstTime ? 'Later' : 'Cancel') + '</button></div>';
+  openModal(html);
+  function mark(sel, attr, val) { modal.querySelectorAll(sel).forEach(function (b) { b.classList.toggle('picked', b.getAttribute(attr) === val); }); }
+  mark('#avs .btn', 'data-a', pick.avatar); mark('#pcols .btn', 'data-c', pick.color);
+  modal.querySelectorAll('#avs .btn').forEach(function (b) { b.onclick = function () { pick.avatar = b.getAttribute('data-a'); mark('#avs .btn', 'data-a', pick.avatar); }; });
+  modal.querySelectorAll('#pcols .btn').forEach(function (b) { b.onclick = function () { pick.color = b.getAttribute('data-c'); mark('#pcols .btn', 'data-c', pick.color); }; });
+  var input = document.getElementById('pname');
+  setTimeout(function () { input.focus(); }, 50);
+  input.onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter') document.getElementById('psave').click(); if (e.key === 'Escape') closeModal(); };
+  input.onkeyup = function (e) { e.stopPropagation(); };
+  bind('psave', function () {
+    var name = input.value.trim();
+    if (!name) { document.getElementById('err').textContent = 'Type your name first'; return; }
+    state.profile = { name: name, avatar: pick.avatar, color: pick.color, since: P.since || new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) };
+    saveNow(); updateProfileBtn(); openProfile();
+    toast('Profile saved. Hi, ' + name + '!');
+  });
+  bind('leave', function () { if (state.profile) openProfile(); else closeModal(); });
+}
+
+// ---------- My stuff (a Mac-style Finder with blue folders) ----------
+var finder = null;
+var FOLDER_SVG = '<svg width="62" height="50" viewBox="0 0 62 50" aria-hidden="true">' +
+  '<path d="M3 6.5A4.5 4.5 0 0 1 7.5 2h14.2c1.2 0 2.3.5 3.1 1.3L28.6 7H54.5A4.5 4.5 0 0 1 59 11.5V16H3z" fill="#4C9BE8"/>' +
+  '<rect x="1.5" y="11" width="59" height="37.5" rx="4.5" fill="#7DBDF6"/>' +
+  '<rect x="1.5" y="11" width="59" height="3" rx="1.5" fill="#A9D4FA"/>' +
+  '<rect x="1.5" y="45" width="59" height="3.5" rx="1.5" fill="#62AAEE"/></svg>';
+var FOLDERS = [
+  { id: 'Profile', icon: '👤' }, { id: 'Apps', icon: '▦' }, { id: 'Supplies', icon: '▣' }, { id: 'Furniture', icon: '⌂' },
+  { id: 'Rides', icon: '➤' }, { id: 'Food', icon: '●' }, { id: 'Properties', icon: '⌖' }, { id: 'Controls', icon: '⌘' }
+];
+var FURN_EMOJI = { table: '🪵', chair: '🪑', couch: '🛋️', lamp: '💡', shelf: '📚', tv: '📺', plant: '🪴', rug: '🟫' };
+var MAT_EMOJI = { wood: '🪵', stone: '🪨', glass: '🪟', roof: '🧱', door: '🚪' };
+
+function folderItems(where) {
+  var out = [];
+  if (where === 'Home') FOLDERS.forEach(function (f) { out.push({ kind: 'folder', name: f.id, go: f.id }); });
+  else if (where === 'Apps') state.apps.slice().reverse().forEach(function (a, i) { out.push({ kind: 'app', name: a.name, app: a, go: 'App:' + (state.apps.length - 1 - i) }); });
+  else if (where === 'Supplies') MAT_ORDER.forEach(function (m) { out.push({ kind: 'doc', name: MATS[m].name, sub: fmt(state.mat[m]), emoji: MAT_EMOJI[m] || '📦' }); });
+  else if (where === 'Furniture') FURN_ORDER.forEach(function (k) { out.push({ kind: 'doc', name: FURN[k].name, sub: 'x ' + state.furn[k], emoji: FURN_EMOJI[k] || '📦' }); });
+  else if (where === 'Rides') { out.push({ kind: 'doc', name: 'Car', sub: state.car ? 'Yours!' : 'Not yet', emoji: '🚗' }); out.push({ kind: 'doc', name: 'Boat', sub: state.boat ? 'Yours!' : 'Not yet', emoji: '⛵' }); out.push({ kind: 'doc', name: 'Bow', sub: 'Free', emoji: '🏹' }); }
+  else if (where === 'Food') out.push({ kind: 'doc', name: 'Meat', sub: state.meat + ' / ' + carryLimit(), emoji: '🍖' });
+  else if (where === 'Properties') state.land.forEach(function (k, i) {
+    var n = plotVox[k] ? plotVox[k].size : 0;
+    out.push({ kind: 'folder', name: 'Land ' + (i + 1), sub: fmt(n) + ' blocks' + (i >= 2 ? ' · rent' : '') });
+  });
+  return out;
+}
+function itemHtml(it, i) {
+  var ico = it.kind === 'folder' ? FOLDER_SVG :
+    it.kind === 'app' ? '<div class="appico" style="background:' + (COLORS[it.app.color] || '#888') + '">' + esc((it.app.name || '?').charAt(0).toUpperCase()) + '</div>' :
+    '<div class="docico">' + it.emoji + '</div>';
+  return '<button class="fitem' + (finder.sel === i ? ' sel' : '') + '" data-i="' + i + '"><div class="ico">' + ico + '</div><div class="nm">' + esc(it.name) + '</div>' +
+    (it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + '</button>';
+}
+function finderMain(where) {
+  if (where === 'Profile') {
+    var P = state.profile;
+    return '<div class="finfo">' + (P ? profileHead(P) : '<h2 style="margin:0 0 6px">No profile yet</h2><p class="small">Make one so everyone knows who built these apps.</p>') +
+      profileStats() + '<div class="row"><button class="btn main" id="fprof">' + (P ? 'Edit profile' : 'Make my profile') + '</button></div></div>';
+  }
+  if (where === 'Controls') return '<div class="finfo"><h3 style="margin-top:0">Controls</h3><p class="small">' + controlsText() + '<br><kbd>P</kbd> opens your profile, <kbd>M</kbd> opens My stuff.</p></div>';
+  if (where.indexOf('App:') === 0) {
+    var a = state.apps[+where.slice(4)];
+    return '<div class="finfo">' + (a ? appCard(a) + '<p class="small">Color: ' + esc(a.color) + (state.profile ? ' · Built by ' + esc(state.profile.name) : '') + '</p>' : '<p>App not found.</p>') + '</div>';
+  }
+  var items = folderItems(where);
+  if (!items.length) return '<p class="small" style="margin:auto;color:#8A8A8E">' + (where === 'Apps' ? 'No apps yet. Go to the Workshop!' : where === 'Properties' ? 'No land yet. Buy some in town!' : 'This folder is empty') + '</p>';
+  return items.map(itemHtml).join('');
+}
+function finderTitle(where) {
+  if (where.indexOf('App:') === 0) { var a = state.apps[+where.slice(4)]; return 'Apps › ' + (a ? esc(a.name) : ''); }
+  return where === 'Home' ? 'My stuff' : esc(where);
+}
+function renderFinder() {
+  var where = finder.hist[finder.pos];
+  var items = (where.indexOf('App:') === 0 || where === 'Profile' || where === 'Controls') ? [] : folderItems(where);
+  finder.items = items;
+  var who = state.profile ? state.profile.avatar + ' ' + esc(state.profile.name) : 'Me';
+  var side = '<div class="lbl">Favorites</div>' +
+    '<button data-go="Home" class="' + (where === 'Home' ? 'on' : '') + '"><span class="ic">⌂</span>' + who + '</button>' +
+    FOLDERS.map(function (f) {
+      var on = where === f.id || (f.id === 'Apps' && where.indexOf('App:') === 0);
+      return '<button data-go="' + f.id + '" class="' + (on ? 'on' : '') + '"><span class="ic">' + f.icon + '</span>' + f.id + '</button>';
+    }).join('');
+  var status = items.length ? items.length + (items.length === 1 ? ' item' : ' items') : '';
+  if (where === 'Home') status = 'Day ' + state.day + ' · ' + fmt(state.tokens) + ' tokens · ' + state.lives + ' lives';
+  openModal('<div class="fbar"><div class="lights"><span class="r" id="fclose" title="Close"></span><span class="y"></span><span class="g"></span></div>' +
+    '<div class="fnav"><button id="fback"' + (finder.pos > 0 ? '' : ' disabled') + '>‹</button><button id="ffwd"' + (finder.pos < finder.hist.length - 1 ? '' : ' disabled') + '>›</button></div>' +
+    '<div class="ftitle">' + finderTitle(where) + '</div></div>' +
+    '<div class="fbody"><div class="fside">' + side + '</div><div class="fmain" id="fmain">' + finderMain(where) + '</div></div>' +
+    '<div class="fstatus">' + (status || '&nbsp;') + '</div>', 'finder');
+  bind('fclose', closeModal);
+  bind('fback', function () { if (finder.pos > 0) { finder.pos--; finder.sel = -1; renderFinder(); } });
+  bind('ffwd', function () { if (finder.pos < finder.hist.length - 1) { finder.pos++; finder.sel = -1; renderFinder(); } });
+  bind('fprof', function () { editProfile(false); });
+  modal.querySelectorAll('.fside [data-go]').forEach(function (b) { b.onclick = function () { finderGo(b.getAttribute('data-go')); }; });
+  modal.querySelectorAll('.fitem').forEach(function (b) {
+    var i = +b.getAttribute('data-i');
+    b.onclick = function () { if (isTouch || finder.sel === i) finderOpen(i); else finderSelect(i); };
+    b.ondblclick = function () { finderOpen(i); };
+  });
+  var cur = modal.querySelector('.fitem.sel'); if (cur) cur.focus();
+}
+function finderGo(where) {
+  if (finder.hist[finder.pos] === where) return;
+  finder.hist = finder.hist.slice(0, finder.pos + 1); finder.hist.push(where); finder.pos++; finder.sel = -1;
+  renderFinder();
+}
+function finderSelect(i) {
+  finder.sel = i;
+  modal.querySelectorAll('.fitem').forEach(function (b) { b.classList.toggle('sel', +b.getAttribute('data-i') === i); });
+  var cur = modal.querySelector('.fitem.sel'); if (cur) cur.focus();
+}
+function finderOpen(i) { var it = finder.items[i]; if (it && it.go) finderGo(it.go); else finderSelect(i); }
+function finderKey(e) {
+  if (!finder || !modal.classList.contains('finder')) return false;
+  var n = finder.items.length, k = e.key;
+  var perRow = Math.max(1, Math.floor((document.getElementById('fmain') || modal).clientWidth / 110));
+  if (k === 'Backspace' || (k === 'ArrowLeft' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); if (finder.pos > 0) { finder.pos--; finder.sel = -1; renderFinder(); } return true; }
+  if (!n) return false;
+  var s = finder.sel < 0 ? -1 : finder.sel;
+  if (k === 'ArrowRight') s = Math.min(n - 1, s + 1);
+  else if (k === 'ArrowLeft') s = Math.max(0, s - 1);
+  else if (k === 'ArrowDown') s = s < 0 ? 0 : Math.min(n - 1, s + perRow);
+  else if (k === 'ArrowUp') s = Math.max(0, s - perRow);
+  else if (k === 'Enter') { e.preventDefault(); if (s >= 0) finderOpen(s); return true; }
+  else return false;
+  e.preventDefault(); finderSelect(s); return true;
+}
+function openBag(where) {
+  finder = { hist: ['Home'], pos: 0, sel: -1, items: [] };
+  if (where && where !== 'Home') { finder.hist.push(where); finder.pos = 1; }
+  renderFinder();
+}
+
 function controlsText() {
   return isTouch ? 'Move with the joystick and drag the screen to look around. Pick a block or furniture at the bottom, aim at your land, and tap Place or Break. Tap Drive to use your car or boat. The purple button uses things.' :
     '<b>No mouse needed:</b> <kbd>W</kbd><kbd>S</kbd> or up/down arrows walk, left/right arrows turn, <kbd>A</kbd><kbd>D</kbd> step sideways, <kbd>I</kbd> looks up, <kbd>K</kbd> looks down. <kbd>R</kbd> places a block, <kbd>X</kbd> breaks one. Hold <kbd>Shift</kbd> to run, <kbd>Space</kbd> to jump. ' +
@@ -2043,9 +2250,12 @@ function start() {
       '<p>Buy land, then build your house yourself, block by block, and fill it with furniture. Explore mountains, deserts, lakes and the ocean. A car or boat gets you there faster. The town is always safe. The forest behind you has animals to hunt, but shadow wolves hunt <i>you</i>, especially at night. You have 4 lives.</p>' +
       '<p class="small">' + controlsText() + '</p>' +
       '<div class="row"><button class="btn main" id="go">Let\'s go!</button></div>');
-    bind('go', closeModal);
+    bind('go', function () { openProfile(true); });
     saveNow();
+  } else if (!state.profile) {
+    toast('New! Make your profile: tap the Profile button or press P');
   }
+  updateProfileBtn();
   lastT = performance.now();
   requestAnimationFrame(loop);
 }
