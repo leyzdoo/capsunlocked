@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Squash Lab · Caps Unlocked</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#173f34;font:16px/1.5 system-ui,sans-serif}main,header{width:min(1090px,92%);margin:auto}header,.row,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:72px;border-bottom:1px solid #b6c2b5}a{color:inherit;text-decoration:none}header a{font-weight:850;letter-spacing:-.6px}header a:before{content:'⇪';display:inline-block;background:#173f34;color:white;padding:1px 7px;border-radius:7px;margin-right:9px}button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:0;padding:9px 12px;font-size:14px;font-weight:650;border-radius:9px}button:hover{background:#163e3210}.primary{background:#154c39;color:white;padding:13px 21px;border-radius:100px}.primary:hover{background:#26684c}.hero{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;padding:22px 0 26px}.eyebrow,small{font:bold 12px/1.6 monospace;letter-spacing:1.45px;text-transform:uppercase}.eyebrow{color:#98502a}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;line-height:1.06;letter-spacing:-.04em}h1{font-size:clamp(60px,8vw,106px);margin:6px 0 12px}h1 em{color:#be4a21;font-weight:400}.hero p{max-width:470px;font-size:18px;margin-bottom:22px}.hero svg{width:100%;max-height:300px}nav{justify-content:flex-start;border-bottom:1px solid #b6c2b5;gap:24px}nav button{border-radius:0;padding:12px 0;border-bottom:3px solid transparent;color:#556c62}nav .active{color:#153e34;border-bottom-color:#c65122}.section{margin:29px 0 18px}h2{font-size:32px}h3{font-size:25px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.card,.panel{background:#fffefa;border:1px solid #d1d5c9;border-radius:17px;overflow:hidden}.top{padding:20px;position:relative;min-height:119px;background:var(--t)}.top svg{position:absolute;width:31%;right:4%;top:10%;height:80%}.top h3{margin-top:12px}.bottom,.panel{padding:20px}.bottom p,.muted,footer{font-size:14px;color:#51685e}.pots{display:flex;gap:7px;margin:16px 0 0}.pots button{flex:1;border:1px solid #c9d1c5;background:#fffefa;padding:10px 2px}.pots button:hover,.pots button.done{background:#e4efdc}.panel{margin:16px 0}.panel p{margin:8px 0}.line{border-top:1px solid #d1d5c9;padding:13px 0}.line img{width:90px;max-height:110px;object-fit:cover;border-radius:8px}.line p{white-space:pre-wrap;overflow-wrap:anywhere}.fill{flex:1;min-width:0}.pill{border:1px solid #b8c7b9;border-radius:40px}.actions{justify-content:flex-start;flex-wrap:wrap}footer{border-top:1px solid #b6c2b5;margin:40px 0;padding:18px 0}dialog{background:#faf8ef;color:inherit;width:min(510px,96%);border:none;border-radius:20px;padding:24px;max-height:94dvh}dialog::backdrop{background:#0b2a21a6}label{display:block;font-size:14px;font-weight:600;margin:12px 0;flex:1;min-width:0}input,textarea,select{background:white;border:1px solid #bbc7bc;padding:10px;border-radius:8px;width:100%;min-width:0;margin-top:4px;font-weight:400;font-size:16px}input[type=file]{font-size:13px}.danger{color:#9a3017}#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#153e34;color:white;border-radius:14px;padding:12px;z-index:4}#notice:empty{display:none}svg{display:block}summary{cursor:pointer;font-weight:bold}button:disabled{opacity:.6}#plot{width:100%;max-width:760px;margin:auto}strong{font-weight:700}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.hero{position:relative;display:block;padding:30px 0 20px}.hero svg{position:absolute;width:35%;right:-2%;top:39px}.hero h1{font-size:clamp(39px,10vw,68px);margin:15px 0 30px}.hero p{font-size:16px;max-width:100%}.hero .eyebrow{font-size:10px}.top{min-height:104px}nav{gap:17px}nav button{font-size:13px}.section h2{font-size:26px}.section .muted{font-size:12px}.row{gap:7px}.bottom,.top{padding:16px}header{height:60px}dialog{padding:17px}.actions{gap:5px}.hero .primary{width:100%}.section{margin:21px 0 15px}small{letter-spacing:1px}.line{flex-wrap:wrap}.line img{width:64px}}
+</style>
+<header><a href="/">Caps Unlocked</a><button class="pill" onclick="backup()">Journal files ↗</button></header>
+<main><section class="hero"><div><div class="eyebrow">Bethany, Oregon &nbsp; / &nbsp; 2026–27</div><h1>Squash <em>Lab</em></h1><p>Can a sunny window keep up with a grow light? Follow eight turban squash seedlings from seed to harvest.</p><button class="primary" onclick="entry()">＋ &nbsp; Log observation</button></div>
+<svg viewBox="0 0 440 300" role="img" aria-label="Illustrated striped turban squash and vine">
+<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle r=".8" fill="#411f14" opacity=".27" cx="2" cy="2"/></pattern><g id="leaf"><path fill="#397354" d="M0 0Q-46 8 -61 -24L-43 -23 -59 -54 -30 -42 -25 -77 -7 -55 14 -61 9 -33 25 -34Q29 -13 0 0"/><path stroke="#b8ca88" stroke-width="2" fill="none" d="M0 0L-24 -62M-8 -21L-41 -37M-11 -30L5 -48"/></g></defs>
+<circle cx="225" cy="151" r="140" fill="#f2e8c7"/><ellipse cx="220" cy="262" rx="164" ry="13" fill="#d7d7b8"/>
+<path d="M248 135Q336 45 378 136T404 222Q368 239 378 209T396 214M212 146Q161 76 84 133T26 201Q57 223 59 194T37 195" stroke="#386249" stroke-width="4" fill="none"/>
+<use href="#leaf" transform="translate(340 105) rotate(55) scale(1.26)"/><use href="#leaf" transform="translate(378 136) rotate(100) scale(.78)"/><use href="#leaf" transform="translate(97 124) rotate(-35) scale(1.17)"/><use href="#leaf" transform="translate(66 151) rotate(-100) scale(.72)"/>
+<g transform="rotate(-9 220 171)" stroke-linejoin="round"><path fill="#546037" d="M199 75Q224 43 203 19L223 12Q241 36 237 74Z"/><path fill="#ed812d" d="M130 127C116 81 155 56 177 59Q213 30 249 56Q307 48 307 123Z"/>
+<path fill="#fbe4ab" d="M144 128Q130 79 179 59Q152 86 168 127M191 125Q176 69 208 48Q194 75 220 129M236 126Q252 72 227 49Q272 62 262 132M278 133Q299 87 250 56Q311 70 298 125"/>
+<path fill="#285c41" d="M157 126Q139 85 176 66Q149 88 165 126M205 128Q181 73 207 50Q192 79 217 128M244 122Q257 71 233 51Q266 70 256 126M290 129Q302 87 260 60Q310 74 297 129"/>
+<path id="base" fill="#ba421d" d="M71 165Q64 116 124 108Q146 95 174 109Q199 97 232 108Q276 90 305 108Q377 110 367 174Q353 254 278 254Q230 277 182 259Q98 257 71 165"/>
+<path fill="#e75a1d" d="M124 108Q48 141 110 214Q64 134 139 110M174 109Q99 170 177 256Q79 201 136 119Q145 108 174 109M184 114Q137 173 189 257Q222 273 257 260Q284 187 231 115Q212 103 184 114M241 111Q292 165 271 254Q348 221 302 114Q287 98 241 111M311 112Q362 174 308 243Q402 168 337 122"/>
+<path fill="#ffad42" d="M194 116Q154 168 197 248Q170 160 207 113M154 118Q105 152 149 225Q121 155 164 116M261 111Q308 153 290 219Q319 154 276 110M321 119Q356 164 334 202Q368 150 321 119"/>
+<use href="#base" fill="url(#dots)" style="opacity:.04"/><ellipse cx="220" cy="184" rx="142" ry="68" fill="url(#dots)"/></g>
+</svg></section>
+<nav id="tabs"></nav><section id="view"></section><footer>Turban squash · Edna farmstand, Washington<br>Saved in this browser only. Use Journal files to back up or transfer your observations.</footer></main>
+<dialog id="modal"></dialog><div id="notice" role="status"></div>
+<script>
+const $=id=>document.getElementById(id), modal=$('modal'), view=$('view')
+const groups=['Grow light','Window','Spring reserve'],colors=['#f9dda5','#cfe3e6','#dbe6be'],ids='ABC',metrics=['Height (cm)','True leaves','Leaf width (cm)'],keys=['height','leaves','width']
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const day=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+let db,logs=[],tab=0,metric=0,filter='',timer
+const pots=[...Array.from('AB').flatMap(c=>[1,2,3,4].map(n=>c+n)),'C','C1','C2','C3','C4']
+function toast(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',4500)}
+const openDB=indexedDB.open('squash-lab',1)
+openDB.onupgradeneeded=()=>openDB.result.createObjectStore('logs',{keyPath:'id'})
+openDB.onerror=()=>alert('Browser storage unavailable. Enable site data before logging.')
+openDB.onsuccess=()=>{db=openDB.result;refresh()}
+function refresh(){if(!db)return;const q=db.transaction('logs').objectStore('logs').getAll();q.onsuccess=()=>{logs=q.result.sort((a,b)=>b.date.localeCompare(a.date)||b.time-a.time);render()}}
+window.addEventListener('focus',refresh)
+function write(rows,remove=false){
+ const t=db.transaction('logs','readwrite'),s=t.objectStore('logs')
+ rows.forEach(r=>remove?s.delete(r.id):s.put(r))
+ t.oncomplete=()=>{modal.close();refresh();toast(remove?'Observation deleted':'Journal saved on this device')}
+ t.onabort=()=>alert('Could not save. Check available browser storage.')
+}
+function icon(i){return '<svg viewBox="0 0 110 95" fill="none" stroke="#214d3b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+[
+'<path fill="#fff9db" d="M45 3H65L86 25H24Z"/><path d="M32 33L22 49M55 34V42M78 33L88 49"/>',
+'<rect x="21" y="6" width="68" height="66" fill="#fffdf2"/><path d="M55 6V72M21 39H89M14 73H96"/><circle cx="72" cy="22" r="8" fill="#f5bb46" stroke="none"/>',
+'<g transform="rotate(12 55 48)"><rect x="26" y="6" width="58" height="81" rx="3" fill="#fffae6"/><path d="M26 19H84M36 71H74"/><path d="M56 29Q29 52 55 59Q80 55 56 29" fill="#f1bb61"/><path d="M56 39L52 52"/></g>'][i]+(i<2?'<path fill="#dd7848" d="M36 62H74L68 89H42Z"/><path fill="#44885b" d="M55 62Q54 39 30 40Q32 58 55 55Q58 31 80 35Q78 54 56 52Z"/>':'')+'</svg>'}
+function render(){
+ $('tabs').innerHTML=['Experiment','Growth','Journal','Field guide'].map((v,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="tab='+i+';render()">'+v+'</button>').join('')
+ if(tab===1)return chart()
+ if(tab===2)return journal()
+ if(tab===3)return guide()
+ let date=new Date();date.setDate(date.getDate()+(7-date.getDay())%7)
+ view.innerHTML='<div class="row section"><h2>Growing groups</h2><span class="muted">'+new Set(logs.map(r=>r.pot).filter(p=>p[0]!=='C')).size+' of 8 winter pots logged</span></div><div class="grid">'+groups.map((name,i)=>{
+ let a=logs.filter(r=>r.pot[0]===ids[i])
+ return '<article class="card"><div class="top" style="--t:'+colors[i]+'"><small>Group '+ids[i]+'</small><h3>'+name+'</h3>'+icon(i)+'</div><div class="bottom"><p>'+['4 pots · 14–16 hours of LED light','4 pots · Natural light only','Dry seeds · Start in April'][i]+'</p><div class="pots">'+(i===2?'<button onclick="entry(\'C\')">Log reserve ＋</button>':pots.filter(p=>p[0]===ids[i]).map(p=>{let done=a.some(r=>r.pot===p);return '<button class="'+(done?'done':'')+'" onclick="entry(\''+p+'\')">'+p+(done?' ✓':' +')+'</button>'}).join(''))+'</div><p style="margin-top:12px">'+(a.length?'Last entry · '+fmt(a[0].date):'No observations yet')+'</p></div></article>'}).join('')+'</div><div class="panel"><small>Sunday check-in · '+fmt(day(date))+'</small><p>Measure from soil to growing tip, count true leaves and record the widest leaf. Take a photo from the same angle each week.</p><button class="pill" onclick="tab=3;render()">See the field guide →</button></div>'
+}
+function show(html){modal.innerHTML='<div class="row"><small>Squash Lab</small><button aria-label="Close" onclick="modal.close()">✕</button></div>'+html;modal.showModal();modal.scrollTop=0}
+function options(p){return pots.map(v=>'<option '+(p===v?'selected':'')+' value="'+v+'">'+v+' · '+groups[ids.indexOf(v[0])]+'</option>').join('')}
+async function photo(file){
+ const img=new Image(),url=URL.createObjectURL(file)
+ try{img.src=url;await img.decode();let c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.81)}finally{URL.revokeObjectURL(url)}
+}
+function entry(p='A1',index=-1){
+ const r=logs[index]||{},val=k=>esc(r[k])
+ show('<h2>'+(r.id?'Edit observation':'Log observation')+'</h2><form id="form"><div class="row"><label>Pot or batch<select name="pot">'+options(r.pot||p)+'</select></label><label>Date<input name="date" type="date" required max="'+day()+'" value="'+(r.date||day())+'"></label></div><div class="row">'+keys.map((k,i)=>'<label>'+metrics[i]+'<input type="number" min="0" max="10000" name="'+k+'" inputmode="'+(i===1?'numeric':'decimal')+'" step="'+(i===1?1:.1)+'" value="'+val(k)+'"></label>').join('')+'</div><label>Notes<textarea name="notes" rows="3" maxlength="3000" placeholder="What changed? Watering, light, flowers…">'+val('notes')+'</textarea></label><label>Photo<input id="pic" type="file" accept="image/*"></label>'+(r.photo?'<label><input type="checkbox" id="drop" style="width:auto"> Remove current photo</label>':'')+'<p class="muted">Saved only in this browser. Leave unknown measurements blank.</p><div class="row" style="margin-top:16px"><button class="primary">Save observation</button>'+(r.id?'<button type="button" class="danger" id="delete">Delete</button>':'')+'</div></form>')
+ if(r.id)$('delete').onclick=()=>{if(confirm('Delete this observation and its photo?'))write([r],true)}
+ $('form').onsubmit=async e=>{
+ e.preventDefault();let b=e.target.querySelector('.primary'),data=Object.fromEntries(new FormData(e.target)),file=$('pic').files[0]
+ b.disabled=true
+ try{
+ data.photo=file?await photo(file):$('drop')?.checked?'':r.photo||''
+ if(!data.notes.trim()&&!data.photo&&!keys.some(k=>data[k]!=='')){alert('Add a measurement, note or photo first.');return}
+ data.id=r.id||crypto.randomUUID();data.time=Date.now();write([data])
+ }catch{alert('Could not save. Check browser storage or try a JPEG photo.')}finally{b.disabled=false}
+ }
+}
+function journal(){
+ view.innerHTML='<div class="section row"><h2>Journal</h2><select aria-label="Filter by pot" style="width:170px" onchange="filter=this.value;journal()"><option value="">All entries</option>'+options(filter)+'</select></div><div class="panel">'+(logs.map((r,i)=>filter&&r.pot!==filter?'':'<div class="line row">'+(r.photo?'<button onclick="zoom('+i+')" aria-label="Expand photo"><img src="'+r.photo+'" alt="Plant observation"></button>':'')+'<div class="fill"><strong>'+r.pot+' · '+fmt(r.date)+'</strong><p>'+keys.map((k,j)=>r[k]!==''?r[k]+[' cm tall',' true leaves',' cm wide'][j]:'').filter(Boolean).join(' · ')+'</p><p>'+esc(r.notes)+'</p></div><button class="pill" onclick="entry(null,'+i+')">Edit</button></div>').join('')||'No entries here yet. Log your first observation above.')+'</div>'
+}
+function zoom(i){show('<img alt="Plant photo" style="width:100%" src="'+logs[i].photo+'">')}
+function chart(){
+ const k=keys[metric],data=new Map()
+ for(const r of logs)if(r[k]!==''&&r.pot!=='C'&&!data.has(r.date+r.pot))data.set(r.date+r.pot,r)
+ const rows=[...data.values()],dates=[...new Set(rows.map(r=>r.date))].sort()
+ view.innerHTML='<div class="section row"><h2>Growth</h2><select aria-label="Measurement" style="width:160px" onchange="metric=+this.value;chart()">'+metrics.map((m,i)=>'<option value="'+i+'" '+(metric===i?'selected':'')+'>'+m+'</option>').join('')+'</select></div><div class="panel" id="graph"><strong>Group averages by date</strong><p class="muted">Each pot contributes its latest reading for that day. Measure both groups on the same day to compare.</p></div>'
+ if(!rows.length){$('graph').innerHTML+='<p>Log '+metrics[metric].toLowerCase()+' for a numbered pot to start the chart.</p>';return}
+ let hi=Math.ceil(Math.max(1,...rows.map(r=>+r[k]))),x=d=>dates.length===1?270:42+462*(Date.parse(d)-Date.parse(dates[0]))/(Date.parse(dates.at(-1))-Date.parse(dates[0])),y=v=>196-170*v/hi
+ let svg='<svg id="plot" viewBox="0 0 540 240" role="img" aria-label="Growth chart, values below">'
+ for(let i=0;i<=4;i++){let v=hi*i/4;svg+='<path d="M42 '+y(v)+'H510" stroke="#ddd"/><text x="38" text-anchor="end" y="'+(y(v)+5)+'">'+(+v.toFixed(1))+'</text>'}
+ let table='<table style="width:100%;text-align:left"><tr><th>Date</th><th>A ●</th><th>B ■</th><th>C ▲</th></tr>'
+ let pts=[[],[],[]]
+ dates.forEach((d,j)=>{
+ table+='<tr><td>'+fmt(d)+'</td>'
+ if(!j||j===dates.length-1)svg+='<text text-anchor="middle" x="'+x(d)+'" y="225">'+d.slice(5)+'</text>'
+ for(let i=0;i<3;i++){let a=rows.filter(r=>r.date===d&&r.pot[0]===ids[i]),v=a.reduce((s,r)=>s+Number(r[k]),0)/a.length
+ if(a.length)pts[i].push([x(d),y(v)])
+ table+='<td>'+(a.length?+v.toFixed(2):'—')+'</td>'}
+ table+='</tr>'})
+ pts.forEach((a,i)=>{let color=['#be4a21','#245790','#386140'][i];svg+='<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+['none','8 4','3 4'][i]+'" points="'+a.join(' ')+'"/>'+a.map(([u,v])=>'<g transform="translate('+u+' '+v+')" fill="'+color+'">'+['<circle r="6"/>','<rect x="-5" y="-5" width="10" height="10"/>','<path d="M0 -7L7 5H-7Z"/>'][i]+'</g>').join('')})
+ $('graph').innerHTML+='<p>● A Grow light &nbsp; ■ B Window &nbsp; ▲ C Spring</p>'+svg+'</svg>'+table+'</table>'
+}
+function guide(){
+ view.innerHTML='<h2 class="section">Field guide</h2>'+[
+ ['December · The accidental start','A turban squash from the Edna farmstand in Washington left us with two-thirds of a cup of seeds. By December 16, white roots were showing. Our question is how light affects early growth.'],
+ ['01 · Label the pots','Pick eight similar sprouts. Randomly assign four to A1–A4 and four to B1–B4. Give each its own draining pot and moist mix. Handle the shell, protect the root and plant root down about an inch deep.'],
+ ['02 · Change one thing','Give A 14–16 hours under a grow light and B natural window light only. Keep pot size, soil, temperature and moisture similar. Record changes, including moving a struggling plant.'],
+ ['03 · Every Sunday','Use centimeters. Measure from the soil to the growing tip. Skip the first two smooth seed leaves when counting true leaves. Measure across the widest true leaf. Record zero if there are none, or leave a measurement blank if unknown. Photograph each pot from the same spot with its label visible. Tall, thin stems can signal too little light.'],
+ ['04 · April and May','Only save unsprouted, fully dry seeds for C. Start C1–C4 about four weeks before May planting. Record the reserve separately because it starts later. Give plants time to adjust outdoors before transplanting after frost in warm soil. Winter vines may outgrow the room well before May.'],
+ ['05 · Harvest','Note flowers, fruit count, harvest date, weight and flavor in the journal. Compare A and B at the same age. What would you change next year?']
+ ].map(([h,p])=>'<article class="panel"><h3>'+h+'</h3><p>'+p+'</p></article>').join('')
+}
+function backup(){
+ show('<h2>Journal files</h2><p style="margin:16px 0">This browser holds '+logs.length+' entries. Clearing site data removes them. Download a backup with photos before switching devices. Keep the file private.</p><div class="actions"><button class="primary" id="save">Download backup</button><button class="pill" id="csv">Export CSV</button></div><label>Import backup<input id="load" type="file" accept=".json,application/json"></label><p class="muted">Imports add new entries and keep the most recently saved version of each matching entry.</p>')
+ function download(content,ext){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:ext==='json'?'application/json':'text/csv'}));a.download='squash-'+day()+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ $('save').onclick=()=>download(JSON.stringify({squash:1,logs}),'json')
+ $('csv').onclick=()=>download(['date,pot,height_cm,true_leaves,width_cm,notes',...logs.map(r=>['date','pot',...keys,'notes'].map(k=>'"'+r[k].replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"').join(','))].join('\r\n'),'csv')
+ $('load').onchange=async e=>{
+ try{let a=JSON.parse(await e.target.files[0].text())
+ if(a.squash!==1||!Array.isArray(a.logs)||!a.logs.every(r=>typeof r.id==='string'&&Number.isFinite(r.time)&&pots.includes(r.pot)&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&typeof r.notes==='string'&&typeof r.photo==='string'&&(!r.photo||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(r.photo))&&keys.every(k=>typeof r[k]==='string'&&/^([0-9]+(\.[0-9]+)?)?$/.test(r[k]))))throw Error()
+ let changes=a.logs.filter(r=>!logs.some(l=>l.id===r.id&&l.time>=r.time))
+ if(!changes.length)return alert('No new or updated entries.')
+ if(confirm('Import '+changes.length+' new or updated observations?'))write(changes)
+ }catch{alert('Choose a valid Squash Lab JSON backup.')}}
+}
+render()
+</script></html>
