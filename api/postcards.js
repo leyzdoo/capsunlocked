@@ -387,6 +387,21 @@ function addSpiderMonkey(html, payload) {
   return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
 }
 
+function addTimberline(html) {
+  const secret = process.env.TIMBERLINE_POSTCARD_KEY;
+  if (!secret) return html;
+  try {
+    const bytes = readFileSync(join(process.cwd(), 'postcards-data', 'timberline.aes'));
+    const reader = createDecipheriv('aes-256-gcm', Buffer.from(secret, 'base64'), bytes.subarray(0, 12));
+    reader.setAuthTag(bytes.subarray(12, 28));
+    const item = JSON.parse(Buffer.concat([reader.update(bytes.subarray(28)), reader.final()]).toString());
+    return html.replace('    const mail = [', () => '    const mail = [\n      ' + JSON.stringify(item) + ',');
+  } catch {
+    console.error('Timberline postcard unavailable.');
+    return html;
+  }
+}
+
 function withTableControls(html) {
   const start = html.indexOf("    const stage = document.querySelector('.stage');");
   const end = html.indexOf('</script>', start);
@@ -531,7 +546,7 @@ ${invalid ? '<p role="alert">That password didn’t match. Try again.</p>' : ''}
 module.exports = async function postcards(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('X-Postcards-Revision', 'spider-monkey-private-postcard');
+  res.setHeader('X-Postcards-Revision', 'timberline-private-postcard');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
@@ -615,7 +630,7 @@ module.exports = async function postcards(req, res) {
     const withTravelRanking = addTravelRanking(addHuntRetreat(withTaiwanTravelogue, huntRetreat), travelRanking);
     const throughBirdhouseRow = addBirdhouseRow(addThankfulForYou(withTravelRanking, thankfulForYou), birdhouseRow);
     const throughBaselineToTheKitchen = addBaselineToTheKitchen(throughBirdhouseRow, baselineToTheKitchen);
-    const completeMail = addSpiderMonkey(throughBaselineToTheKitchen, spiderMonkey);
+    const completeMail = addTimberline(addSpiderMonkey(throughBaselineToTheKitchen, spiderMonkey));
     const page = withTableControls(completeMail);
     const settings = liveStore ? receiptConfig(completeMail, key, recipient) : '';
     return res.status(200).send(page.replace('<script src="/postcards-runtime/table.js"', settings + '<script src="/postcards-runtime/table.js"'));

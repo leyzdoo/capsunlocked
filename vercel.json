@@ -15,7 +15,7 @@
   ],
   "functions": {
     "api/postcards.js": {
-      "includeFiles": "postcards-data/postcards.aes"
+      "includeFiles": "postcards-data/*.aes"
     }
   },
   "rewrites": [
