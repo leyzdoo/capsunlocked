@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>Kitchen | Caps Unlocked</title>
+<style>
+:root{color-scheme:dark;--bg:#121212;--ink:#332b24;--paper:#f5ebd5;--rule:#10709435;--muted:#b8aa97;--brass:#c4a77b;--edge:#554638}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 28%,#24211e 0%,#121212 64%);color:#eee5d7;min-height:100vh;font-family:Georgia,'Times New Roman',serif}
+button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #e8c58c;outline-offset:4px}button[hidden],[hidden]{display:none!important}
+.site-header{display:flex;justify-content:space-between;align-items:center;max-width:1300px;margin:auto;padding:28px clamp(18px,4vw,56px);border-bottom:1px solid #3c342b;font:12px 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase}.brand{text-decoration:none;color:var(--muted)}.brand span{color:#d58b71}.site-header .current{color:var(--brass)}
+main{max-width:1240px;margin:auto;padding:clamp(28px,5vw,66px) clamp(18px,4vw,56px) 40px}
+h1{font-weight:normal;font-size:clamp(38px,5vw,60px);letter-spacing:-.043em;line-height:1;margin:0 0 12px}.intro{margin:0;color:var(--muted);font-size:17px;line-height:1.5}
+.workspace{display:grid;grid-template-columns:minmax(245px,330px) minmax(0,1fr);gap:clamp(25px,5vw,70px);align-items:start;margin-top:38px}
+.box-area{padding-top:60px}.recipe-box{position:relative;isolation:isolate;margin-top:15px;padding:30px 14px 0;border:1px solid #835c39;border-radius:7px 7px 12px 12px;background:linear-gradient(95deg,#3e2619,#704a2e 22%,#865d3b 77%,#43291b);box-shadow:0 24px 40px #0008,inset 0 0 0 4px #704c31,inset 0 8px 19px #0009}
+.recipe-box:before{content:"";position:absolute;z-index:-1;inset:-24px 8px auto;height:120px;transform:perspective(500px) rotateX(22deg);transform-origin:bottom;border:1px solid #6d4d34;border-radius:8px 8px 0 0;background:repeating-linear-gradient(93deg,#35241b 0,#36251b 2px,#3b2a1e 11px,#3a281b 24px);box-shadow:inset 0 0 17px #000a}
+.dividers{display:grid;position:relative;gap:0;background:#2d2017;border-radius:3px 3px 0 0;padding:0 8px 2px;box-shadow:inset 0 5px 12px #0008}
+.divider{position:relative;background:#c9b58c;color:#4b3a28;padding:11px 13px 9px;min-height:70px;border:1px solid #a28d66;border-radius:2px 4px 4px 4px;box-shadow:0 -2px 7px #0004;transform:rotate(-1deg);margin-top:-14px}.divider::before{content:"";position:absolute;right:14px;top:-12px;width:88px;height:15px;border-radius:4px 4px 0 0;background:#c9b58c;border:1px solid #a28d66;border-bottom:0}
+.divider.active{background:#e3d2a8;transform:rotate(.8deg);padding-top:16px}.divider.active::before{right:auto;left:14px;background:#e3d2a8}.divider-label{font:700 10px 'Courier New',monospace;letter-spacing:.11em;text-transform:uppercase;position:absolute;top:-9px;left:22px;z-index:1}
+.recipe-tab{display:block;width:100%;border:1px solid #b3a27c;border-radius:2px;text-align:left;padding:15px 12px 12px;background:repeating-linear-gradient(to bottom,#f2e8d0 0,#f2e8d0 24px,#adbdba 25px,#f2e8d0 26px);color:#382d24;box-shadow:0 -2px 5px #392c1b40;transform:rotate(-1.2deg);transition:transform .2s;line-height:1.2}.recipe-tab:hover,.recipe-tab:focus-visible{transform:rotate(0) translateY(-5px)}.recipe-tab[aria-expanded=true]{border-color:#8b583e}.recipe-tab strong{display:block;font-weight:normal;font-size:19px}.recipe-tab small{display:block;font:11px 'Courier New',monospace;color:#675848;margin-top:12px}
+.box-front{position:relative;margin:0 -15px -1px;height:108px;border:1px solid #996d45;border-top:3px solid #a47b50;border-radius:0 0 10px 10px;background:repeating-linear-gradient(1deg,#4f321f 0,#563721 2px,#67452b 6px,#60402a 9px,#5a3922 13px,#69472c 19px);box-shadow:inset 0 5px 8px #e6ac5b16,inset 0 -8px 16px #0004;display:grid;place-items:center}
+.label-plate{background:linear-gradient(110deg,#a98955,#d0b47f 48%,#987744);border:1px solid #463217;box-shadow:0 3px 5px #0009,inset 0 0 0 3px #53432355;border-radius:3px;padding:10px 28px;font:700 13px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.16em;color:#382a19;position:relative}.label-plate:before,.label-plate:after{content:"";position:absolute;top:50%;width:4px;height:4px;border-radius:50%;background:#4e3920;box-shadow:0 1px 1px #fff8}.label-plate:before{left:8px}.label-plate:after{right:8px}
+.box-count{text-align:center;color:var(--muted);font:12px 'Courier New',monospace;margin-top:20px}
+.card-panel{min-width:0}.card-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}.face-label{color:var(--muted);font:12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.07em}.actions{display:flex;gap:8px;flex-wrap:wrap}.action{border:1px solid #766650;color:#eee5d7;background:#302820;border-radius:5px;padding:9px 13px;font:12px 'Courier New',monospace;transition:background .15s}.action:hover{background:#4b3c2c}.primary{background:#5a4430;border-color:#ae8e5c}
+.card-deck{perspective:1100px;position:relative}.recipe-card{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.75,.25,1)}.recipe-card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-height:420px;min-width:0;padding:27px 30px 25px 37px;position:relative;border:1px solid #c4af85;border-radius:4px;background-color:var(--paper);background-image:linear-gradient(90deg,transparent 25px,#bc6e6666 25px,#bc6e6666 26px,transparent 26px),repeating-linear-gradient(to bottom,transparent,transparent 26px,var(--rule) 27px,var(--rule) 28px);color:var(--ink);box-shadow:0 13px 26px #0009,3px 4px 0 #b7a27d,-2px -2px 0 #e7d7b2;overflow-wrap:anywhere}.face.back{transform:rotateY(180deg)}.face-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid #b9695e;padding-bottom:8px;margin-bottom:10px}.face-header h2{font-size:clamp(26px,3.7vw,39px);font-weight:normal;letter-spacing:-.035em;line-height:1.06;margin:0}.face-header span{font:11px 'Courier New',monospace;color:#775148;text-transform:uppercase;white-space:nowrap}.metadata{display:flex;flex-wrap:wrap;gap:5px 20px;margin:0 0 16px;font:12px/1.5 'Courier New',monospace;color:#5e4a39}.metadata b{color:#3f3226}.section-title{font:bold 12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em;color:#8a4a39;margin:8px 0}
+.ingredients{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:0;font:16px/1.76 Georgia,serif}.ingredients li{display:grid;grid-template-columns: minmax(88px,110px) 1fr;gap:8px;align-items:baseline}.qty{font-weight:bold;white-space:nowrap}.hand{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-size:.93em;font-style:italic;color:#405875}.note{font-size:13px;line-height:1.5;margin:10px 0 0}.note b{color:#8a4a39}.source{font:11px/1.45 'Courier New',monospace;color:#5a493a;margin:11px 0 0}.source a{text-decoration:underline;text-underline-offset:2px}.method{margin:0;padding:0 0 0 21px;font:15px/1.49 Georgia,serif}.method li{padding-left:2px;margin-bottom:5px}.method li::marker{font:bold 12px 'Courier New',monospace;color:#8a4a39}.method strong{font-weight:bold}.note-box{border-top:1px solid #ad7569;margin-top:10px;padding-top:7px}.under-card{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 0;color:var(--muted);font:12px 'Courier New',monospace}.text-button{border:0;background:transparent;color:var(--brass);padding:6px 0;text-decoration:underline;text-underline-offset:4px}.empty{border:1px dashed #685641;border-radius:5px;min-height:230px;display:grid;place-items:center;color:var(--muted);font-size:18px;padding:28px;text-align:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:850px){.workspace{grid-template-columns:1fr;gap:30px;margin-top:22px}.box-area{max-width:330px;width:100%;margin:auto;padding-top:42px}.card-panel{width:100%;max-width:700px;margin:auto}.face{min-height:410px}.box-front{height:88px}}
+@media(max-width:440px){.site-header{padding:20px 18px}.face{padding:22px 15px 20px 28px;background-image:linear-gradient(90deg,transparent 18px,#bc6e6666 18px,#bc6e6666 19px,transparent 19px),repeating-linear-gradient(to bottom,transparent,transparent 26px,var(--rule) 27px,var(--rule) 28px)}.face-header{align-items:start;gap:5px}.face-header span{font-size:10px;margin-top:5px}.ingredients{font-size:15.5px}.ingredients li{grid-template-columns:81px minmax(0,1fr);gap:5px}.method{font-size:15px}.actions{gap:5px}.action{padding:9px 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media print{@page{size:6in 4in;margin:0}html,body{background:white!important;color:#332b24;min-height:0;margin:0}main{padding:0!important;max-width:none}.site-header,.page-title,.box-area,.card-toolbar,.under-card,.empty{display:none!important}.workspace,.card-panel,.card-deck,.recipe-card{display:block!important;margin:0!important;transform:none!important;perspective:none!important}.face{display:block!important;transform:none!important;box-shadow:none;border:0;border-radius:0;width:6in;height:4in;min-height:0;padding:.2in .22in .16in .3in;break-after:page;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}.face:last-child{break-after:auto}.face-header{margin-bottom:5px;padding-bottom:5px}.face-header h2{font-size:23pt}.metadata{font-size:8pt;margin-bottom:5px}.section-title{font-size:8pt;margin:4px 0}.ingredients{font-size:11pt;line-height:1.35}.ingredients li{grid-template-columns:1in 1fr}.method{font-size:10pt;line-height:1.26;padding-left:15px}.method li{margin-bottom:3px}.hand{font-size:1em}.note{font-size:8.5pt;margin-top:4px}.note-box{margin-top:4px;padding-top:4px}.source{font-size:7pt;margin-top:5px}}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/">caps<span>unlocked</span></a><span class="current">Kitchen</span></header>
+<main>
+<div class="page-title"><h1>The recipe box.</h1><p class="intro">A place for the recipes we keep coming back to.</p></div>
+<div class="workspace">
+<aside class="box-area" aria-label="Recipe box">
+  <div class="recipe-box">
+    <div class="dividers">
+      <div class="divider" aria-hidden="true"></div>
+      <div class="divider active"><span class="divider-label">Breads</span><button type="button" class="recipe-tab" id="rolls-tab" aria-controls="card-panel" aria-expanded="true"><strong>Dinner Rolls</strong><small>8 ingredients · Yeast bread</small></button></div>
+    </div>
+    <div class="box-front"><span class="label-plate">Recipes</span></div>
+  </div>
+  <p class="box-count">1 recipe in the box</p>
+</aside>
+<section class="card-panel" id="card-panel" aria-label="Dinner rolls recipe">
+  <div class="card-toolbar"><span class="face-label" id="face-label" aria-live="polite">Front / Ingredients</span><div class="actions"><button type="button" class="action" id="print">Print card</button><button type="button" class="action primary" id="flip" aria-pressed="false">Flip to directions ↻</button></div></div>
+  <div class="card-deck">
+    <article class="recipe-card" id="recipe-card">
+      <section class="face front" id="front" aria-label="Ingredients">
+        <div class="face-header"><h2>The Best Dinner Rolls</h2><span>Breads</span></div>
+        <div class="metadata"><span><b>Yield:</b> 24 small rolls*</span><span><b>Rise:</b> 60 min</span><span><b>Bake:</b> 20 min*</span></div>
+        <h3 class="section-title">Ingredients</h3>
+        <ul class="ingredients">
+          <li><span class="qty">4–5 cups</span><span>all-purpose flour <span class="hand">— use bread flour</span></span></li>
+          <li><span class="qty">2 tbsp</span><span>rapid-rise instant yeast <span class="hand">— 2 packages noted*</span></span></li>
+          <li><span class="qty">⅓ cup</span><span>granulated sugar</span></li>
+          <li><span class="qty">1 tsp</span><span>salt</span></li>
+          <li><span class="qty">1½ cups</span><span>warm milk (110°F) <span class="hand">— microwave 1 min 10 sec</span></span></li>
+          <li><span class="qty">5 tbsp</span><span>butter, softened</span></li>
+          <li><span class="qty">1</span><span>egg, room temperature</span></li>
+          <li><span class="qty">2 tbsp</span><span>butter, melted (for brushing)</span></li>
+        </ul>
+        <p class="note"><b>* Kitchen notes:</b> Larger rolls appear to be marked as 15 instead of 24. The printed yeast measurement differs from two standard packets; confirm which quantity you prefer.</p>
+        <p class="source">Adapted from Trish, <a href="https://www.momontimeout.com/the-best-dinner-rolls-recipe/" target="_blank" rel="noopener noreferrer">Mom On Timeout</a> · Annotated family copy</p>
+      </section>
+      <section class="face back" id="back" aria-label="Directions">
+        <div class="face-header"><h2>The Best Dinner Rolls</h2><span>Directions</span></div>
+        <div class="metadata"><span><b>Oven:</b> 385°F*</span><span><b>Center:</b> 180°F*</span></div>
+        <ol class="method">
+          <li>In a stand mixer, combine 3 cups flour with the yeast, sugar, salt, warm milk, softened butter and egg.</li>
+          <li>Mix on low with a dough hook, scraping the bowl as needed. Mix on medium for 2 minutes.</li>
+          <li>Work in ½ cup flour, then another ½ cup gradually; mix on medium for 2 more minutes. Add only enough extra flour to make a soft, slightly sticky dough that pulls away from the bowl.</li>
+          <li>Place dough in a lightly greased bowl, cover and rise at room temperature for 30 minutes. Gently punch down.</li>
+          <li>Divide into equal rolls (about 2 oz each, depending on flour and desired yield). Place on a greased quarter sheet or in a 9 × 13 in. pan. Cover and rise for 30 minutes.</li>
+          <li>Bake until golden and cooked through. <strong>Original: 375°F, 12–15 min.</strong> <span class="hand">Kitchen note: 385°F, about 20 min; 180°F in center roll.</span> Tent with foil if browning too quickly.</li>
+          <li>Brush hot rolls with melted butter. Serve warm or cool and store in a plastic bag for up to 3 days.</li>
+        </ol>
+        <div class="note-box"><p class="note hand">2022 — Baked 8 rolls in each cake pan for a round presentation on a plate. Each batch = 2 cake pans.</p></div>
+      </section>
+    </article>
+  </div>
+  <div class="under-card"><span>Two-sided recipe card · 4 × 6 print</span><button type="button" class="text-button" id="put-back">Put back in recipe box</button></div>
+</section>
+<div class="empty" id="empty" hidden>Select a recipe from the box to read its card.</div>
+</div>
+</main>
+<noscript><style>.recipe-card{display:block;transform:none}.face.back{transform:none;margin-top:22px}.face{backface-visibility:visible}.actions,.under-card{display:none}</style></noscript>
+<script>
+const tab=document.getElementById('rolls-tab'),panel=document.getElementById('card-panel'),empty=document.getElementById('empty'),card=document.getElementById('recipe-card'),front=document.getElementById('front'),back=document.getElementById('back'),flip=document.getElementById('flip'),label=document.getElementById('face-label');
+let flipped=false;
+function setFace(value){flipped=value;card.classList.toggle('flipped',value);front.inert=value;back.inert=!value;front.setAttribute('aria-hidden',String(value));back.setAttribute('aria-hidden',String(!value));flip.setAttribute('aria-pressed',String(value));flip.textContent=value?'Flip to ingredients ↻':'Flip to directions ↻';label.textContent=value?'Back / Directions':'Front / Ingredients'}
+flip.addEventListener('click',()=>setFace(!flipped));
+document.getElementById('print').addEventListener('click',()=>window.print());
+document.getElementById('put-back').addEventListener('click',()=>{panel.hidden=true;empty.hidden=false;tab.setAttribute('aria-expanded','false');tab.focus()});
+tab.addEventListener('click',()=>{panel.hidden=false;empty.hidden=true;tab.setAttribute('aria-expanded','true');setFace(false);if(matchMedia('(max-width:850px)').matches){panel.scrollIntoView({behavior:'instant',block:'start'})}flip.focus({preventScroll:true})});
+setFace(false);
+</script>
+</body>
+</html>
