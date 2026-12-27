@@ -85,6 +85,7 @@ main{max-width:1400px}
 @media print{.ingredients.many{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;font-size:9.5pt;line-height:1.2}.ingredients.many li{display:block;white-space:normal}.ingredients.many .qty{margin-right:4px}.face-header span{font-size:8pt}.face-header h2{font-size:20pt}#image-dialog{display:none!important}}
 .collection-tag{margin:0 0 7px;color:#85503c;font:normal 12px/1.45 'Courier New',monospace;letter-spacing:.03em}@media print{.collection-tag{font-size:7.5pt;margin:0 0 3px}}
 .recipe-card{cursor:pointer}.recipe-card:focus-visible{outline:3px solid #ccae81;outline-offset:5px}.journal{border-top:1px solid #554539;margin-top:24px;padding-top:18px}.journal-heading,.memory-head,.memory-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.journal-heading h2,.memory-head h2{margin:0;font:normal 20px Georgia,serif}.journal-message{color:var(--muted);font:12px/1.6 'Courier New',monospace}.journal-entries{display:grid;gap:12px;margin:14px 0}.journal-entry{padding:15px;border:1px solid #554539;border-radius:5px;background:#221e1a}.journal-entry header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.journal-entry time{color:#b6a994;font-size:11px}.journal-entry p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.journal-entry img,.journal-entry video{display:block;width:100%;max-height:550px;object-fit:contain;background:#181410;border-radius:4px;margin-top:10px}.journal-entry a,#publication-link{display:inline-block;color:#e7cda3;margin-top:10px;font-size:13px}#memory-dialog{width:min(92vw,520px);max-height:90vh;color:#eee5d7;background:#24201b;border:1px solid #947251;border-radius:8px;padding:24px;overflow:auto}#memory-dialog::backdrop{background:#000b}#memory-form{display:grid;gap:9px}#memory-form label{font-size:13px;margin-top:8px}#memory-form input,#memory-form textarea{display:block;width:100%;box-sizing:border-box;color:#eee5d7;background:#161411;border:1px solid #79654f;border-radius:4px;padding:10px;font:inherit}#source-only{color:#bfb09b;font:14px/1.6 Georgia,serif} [hidden]{display:none!important}@media print{#memory-dialog,.journal{display:none!important}}</style>
+<link rel="stylesheet" href="/kitchen-postcard.css">
 </head>
 <body>
 <header class="site-header"><a class="brand" href="/">caps<span>unlocked</span></a><span class="current">Kitchen</span></header>
@@ -140,7 +141,7 @@ main{max-width:1400px}
       </section>
     </article>
   </div>
-  <div class="under-card"><span>Click card to flip · 4 × 6 print</span><button type="button" class="text-button" id="put-back">Put back in recipe box</button></div>
+  <div class="under-card"><span>Click to flip · Scroll for longer recipes</span><button type="button" class="text-button" id="put-back">Put back in recipe box</button></div>
 </div>
 <aside class="recipe-media" id="recipe-media" aria-label="Recipe archive">
 <div class="media-heading"><h2 id="media-title">Making the rolls</h2><span id="media-kind">Family kitchen</span></div>
@@ -169,6 +170,7 @@ function header(title,side){return '<div class="face-header"><h2>'+esc(title)+'<
 function metadata(r){return '<div class="metadata">'+r.meta.map(([k,v])=>'<span><b>'+esc(k)+':</b> '+esc(v)+'</span>').join('')+'</div>'}
 function openRecipe(r,focus=false){current=r;category=r.category;panel.hidden=false;empty.hidden=true;panel.setAttribute('aria-label',r.title+' recipe');if(r.id==='rolls'){front.innerHTML=rollFront;back.innerHTML=rollBack}else{front.innerHTML=header(r.title,r.category)+metadata(r)+'<h3 class="section-title">Ingredients</h3><ul class="ingredients'+(r.ingredients.length>10?' many':'')+'">'+r.ingredients.map(([qty,item])=>'<li><span class="qty">'+esc(qty)+'</span><span>'+esc(item)+'</span></li>').join('')+'</ul><p class="source">'+esc(r.source)+'</p>';back.innerHTML=header(r.title,'Directions')+metadata(r)+'<ol class="method">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(r.note?'<div class="note-box"><p class="note hand">'+esc(r.note)+'</p></div>':'')}
 if(r.collection)for(const face of [front,back]){const mark=document.createElement('p');mark.className='collection-tag';mark.textContent='From '+r.collection;face.querySelector('.face-header').insertAdjacentElement('afterend',mark)}
+for(const face of [front,back]){const content=document.createElement('div');content.className='face-content';while(face.firstChild)content.appendChild(face.firstChild);face.appendChild(content)}
 setFace(false);photoIndex=0;photo();box();document.dispatchEvent(new Event("kitchen-recipe"));if(focus){flip.focus({preventScroll:true});if(matchMedia('(max-width:950px)').matches)panel.scrollIntoView({behavior:'instant',block:'start'})}}
 flip.addEventListener('click',()=>setFace(!flipped));
 document.getElementById('print').addEventListener('click',()=>window.print());
