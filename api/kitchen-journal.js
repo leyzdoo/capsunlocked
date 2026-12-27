@@ -1,7 +1,7 @@
 'use strict';
 const { put, get, list, head, issueSignedToken, presignUrl } = require('@vercel/blob');
 const { randomUUID, createHash } = require('node:crypto');
-const RECIPES = new Set(['rolls','biscuits','shortcake','popovers','cheese-popovers','lasagna','bacon-pie','tortilla-soup','kisses','chocolate-chip','turban-squash-curry','sopa-chochoyotes','oyakodon','chicken-red-lentil','ivar-seagull-bread']);
+const RECIPES = new Set(["rolls","biscuits","shortcake","popovers","cheese-popovers","lasagna","bacon-pie","tortilla-soup","kisses","chocolate-chip","turban-squash-curry","sopa-chochoyotes","oyakodon","chicken-red-lentil","ivar-seagull-bread","chopped-chickpea-salad","black-lentils","chicken-dumplings","herb-dumplings","avocado-chicken-salad","tahini-chicken-salad","mustardy-chicken-salad","picnic-potato-salad","oatmeal-cherry-cookies"]);
 const TYPES = {'image/jpeg':['jpg',8*1024*1024],'image/png':['png',8*1024*1024],'image/webp':['webp',8*1024*1024],'video/mp4':['mp4',80*1024*1024],'video/webm':['webm',80*1024*1024]};
 const ID=/^\d{13}-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const ROOT='kitchen-journal/v1/';
