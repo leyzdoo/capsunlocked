@@ -151,7 +151,7 @@ main{max-width:1400px}
 <div class="empty" id="empty" hidden>Select a recipe from the box to read its card.</div>
 </div>
 </main>
-<dialog id="memory-dialog" aria-labelledby="memory-title"><form id="memory-form"><div class="memory-head"><h2 id="memory-title">Add a memory</h2><button type="button" id="memory-close" class="action">Close</button></div><p id="memory-recipe" class="journal-message"></p><label for="memory-author">Your name (optional)</label><input id="memory-author" maxlength="60" autocomplete="name" placeholder="Name"><label for="memory-note">Kitchen note</label><textarea id="memory-note" maxlength="1800" rows="4" placeholder="A tip or memory…"></textarea><label for="memory-file">Photo or video (optional)</label><input type="file" id="memory-file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,.mp4,.webm,.jpg,.jpeg,.png,.webp"><p class="journal-message">JPEG, PNG or WebP up to 8 MB; MP4 or WebM up to 80 MB. Contributions are public. Only share media you have permission to publish; remove private location metadata first.</p><div class="memory-actions"><button type="submit" id="memory-submit" class="action primary">Publish memory</button><span id="memory-status" class="journal-message" role="status"></span></div></form></dialog><dialog id="image-dialog" aria-label="Enlarged recipe photo"><form method="dialog"><button class="action">Close</button></form><img id="dialog-img" alt=""></dialog>
+<dialog id="memory-dialog" aria-labelledby="memory-title"><form id="memory-form"><div class="memory-head"><h2 id="memory-title">Add a memory</h2><button type="button" id="memory-close" class="action">Close</button></div><p id="memory-recipe" class="journal-message"></p><label for="memory-author">Your name (optional)</label><input id="memory-author" maxlength="60" autocomplete="name" placeholder="Name"><label for="memory-note">Kitchen note</label><textarea id="memory-note" maxlength="1800" rows="4" placeholder="A tip or memory…"></textarea><label for="memory-file">Photo or video (optional)</label><input type="file" id="memory-file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.jpg,.jpeg,.png,.webp"><p class="journal-message">JPEG, PNG or WebP up to 8 MB; MP4, MOV or WebM up to 100 MB. Contributions are public. Only share media you have permission to publish; remove private location metadata first.</p><div class="memory-actions"><button type="submit" id="memory-submit" class="action primary">Publish memory</button><span id="memory-status" class="journal-message" role="status"></span></div></form></dialog><dialog id="image-dialog" aria-label="Enlarged recipe photo"><form method="dialog"><button class="action">Close</button></form><img id="dialog-img" alt=""></dialog>
 <noscript><style>.recipe-card{display:block;transform:none}.face.back{transform:none;margin-top:22px}.face{backface-visibility:visible}.actions,.under-card{display:none}</style></noscript>
 <script src="/kitchen-assets.js"></script>
 <script src="/kitchen-extra-assets.js"></script>
@@ -182,6 +182,6 @@ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 openRecipe(current);
 
 </script>
-<script src="/kitchen-journal.js"></script>
+<script src="/kitchen-journal.js?v=mov1"></script>
 </body>
 </html>
