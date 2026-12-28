@@ -2,7 +2,7 @@
 const { put, get, list, head, issueSignedToken, presignUrl } = require('@vercel/blob');
 const { randomUUID, createHash } = require('node:crypto');
 const RECIPES = new Set(["rolls","biscuits","shortcake","popovers","cheese-popovers","lasagna","bacon-pie","tortilla-soup","kisses","chocolate-chip","turban-squash-curry","sopa-chochoyotes","oyakodon","chicken-red-lentil","ivar-seagull-bread","chopped-chickpea-salad","black-lentils","chicken-dumplings","herb-dumplings","avocado-chicken-salad","tahini-chicken-salad","mustardy-chicken-salad","picnic-potato-salad","oatmeal-cherry-cookies"]);
-const TYPES = {'image/jpeg':['jpg',8*1024*1024],'image/png':['png',8*1024*1024],'image/webp':['webp',8*1024*1024],'video/mp4':['mp4',80*1024*1024],'video/webm':['webm',80*1024*1024]};
+const TYPES = {'image/jpeg':['jpg',8*1024*1024],'image/png':['png',8*1024*1024],'image/webp':['webp',8*1024*1024],'video/mp4':['mp4',100*1024*1024],'video/webm':['webm',100*1024*1024],'video/quicktime':['mov',100*1024*1024]};
 const ID=/^\d{13}-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const ROOT='kitchen-journal/v1/';
 const entryPath=(recipe,id)=>ROOT+recipe+'/entries/'+id+'.json';
@@ -67,21 +67,23 @@ module.exports=async function(req,res){
       const author=bounded(b.author??'',60),note=bounded(b.note??'',1800);
       const type=b.type||null,size=b.size||0;
       if(author===null||note===null||(!note&&!type))return fail(res,400,'Write a note or choose a photo/video (notes max 1,800 characters).');
-      if(type&&(!Object.hasOwn(TYPES,type)||!Number.isInteger(size)||size<1||size>TYPES[type][1]))return fail(res,400,'Use JPEG, PNG, WebP (8 MB) or MP4/WebM (80 MB).');
+      if(type&&!Object.hasOwn(TYPES,type))return fail(res,400,'Unsupported file format. Use JPEG, PNG, WebP, MP4, MOV or WebM.');
+      if(type&&(!Number.isInteger(size)||size<1))return fail(res,400,'The selected file is empty or invalid.');
+      if(type&&size>TYPES[type][1])return fail(res,413,`This file is too large. The limit is ${TYPES[type][1]/1024/1024} MB.`);
       if(!await quota(req))return fail(res,429,'The public contribution limit was reached. Please try again later.');
       const id=String(9999999999999-Date.now()).padStart(13,'0')+'-'+randomUUID(), created=new Date().toISOString();
       const e={id,recipe,author,note,created,type,size};
       if(!type){await saveJson(entryPath(recipe,id),e);return res.status(201).json({entry:publicEntry(e)})}
       await saveJson(draftPath(recipe,id),e);
-      const pathname=mediaPath(recipe,id,type),validUntil=Date.now()+15*60*1000;
+      const pathname=mediaPath(recipe,id,type),validUntil=Date.now()+60*60*1000;
       const token=await issueSignedToken({pathname,operations:['put'],validUntil,allowedContentTypes:[type],maximumSizeInBytes:size});
-      const {presignedUrl}=await presignUrl(token,{operation:'put',pathname,access:'private',validUntil,allowOverwrite:false,addRandomSuffix:false});
+      const {presignedUrl}=await presignUrl(token,{operation:'put',pathname,access:'private',validUntil,allowedContentTypes:[type],maximumSizeInBytes:size,allowOverwrite:false,addRandomSuffix:false});
       return res.status(200).json({id,url:presignedUrl});
     }
     if(b.action==='complete'){
       const id=b.id;if(typeof id!=='string'||!ID.test(id))return fail(res,400,'Invalid contribution.');
       const existing=await readJson(entryPath(recipe,id));if(existing)return res.status(200).json({entry:publicEntry(existing)});
-      const draft=await readJson(draftPath(recipe,id));if(!draft||!Object.hasOwn(TYPES,draft.type)||Date.now()-Date.parse(draft.created)>60*60*1000)return fail(res,404,'Upload session expired. Try again.');
+      const draft=await readJson(draftPath(recipe,id));if(!draft||!Object.hasOwn(TYPES,draft.type)||Date.now()-Date.parse(draft.created)>2*60*60*1000)return fail(res,404,'Upload session expired. Try again.');
       let blob;try{blob=await head(mediaPath(recipe,id,draft.type))}catch{return fail(res,409,'The file has not finished uploading.')}
       if(!blob||blob.size!==draft.size||blob.contentType!==draft.type)return fail(res,400,'The uploaded file did not match the expected size/type.');
       try{await saveJson(entryPath(recipe,id),draft)}catch(err){if(!await readJson(entryPath(recipe,id)))throw err}
