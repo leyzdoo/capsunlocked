@@ -20,6 +20,14 @@
   },
   "rewrites": [
     {
+      "source": "/fieldnotes",
+      "destination": "/api/learningjournal"
+    },
+    {
+      "source": "/field-notes",
+      "destination": "/api/learningjournal"
+    },
+    {
       "source": "/learningjournal",
       "destination": "/api/learningjournal"
     },
