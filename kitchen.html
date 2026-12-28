@@ -86,14 +86,60 @@ main{max-width:1400px}
 .collection-tag{margin:0 0 7px;color:#85503c;font:normal 12px/1.45 'Courier New',monospace;letter-spacing:.03em}@media print{.collection-tag{font-size:7.5pt;margin:0 0 3px}}
 .recipe-card{cursor:pointer}.recipe-card:focus-visible{outline:3px solid #ccae81;outline-offset:5px}.journal{border-top:1px solid #554539;margin-top:24px;padding-top:18px}.journal-heading,.memory-head,.memory-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.journal-heading h2,.memory-head h2{margin:0;font:normal 20px Georgia,serif}.journal-message{color:var(--muted);font:12px/1.6 'Courier New',monospace}.journal-entries{display:grid;gap:12px;margin:14px 0}.journal-entry{padding:15px;border:1px solid #554539;border-radius:5px;background:#221e1a}.journal-entry header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.journal-entry time{color:#b6a994;font-size:11px}.journal-entry p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.journal-entry img,.journal-entry video{display:block;width:100%;max-height:550px;object-fit:contain;background:#181410;border-radius:4px;margin-top:10px}.journal-entry a,#publication-link{display:inline-block;color:#e7cda3;margin-top:10px;font-size:13px}#memory-dialog{width:min(92vw,520px);max-height:90vh;color:#eee5d7;background:#24201b;border:1px solid #947251;border-radius:8px;padding:24px;overflow:auto}#memory-dialog::backdrop{background:#000b}#memory-form{display:grid;gap:9px}#memory-form label{font-size:13px;margin-top:8px}#memory-form input,#memory-form textarea{display:block;width:100%;box-sizing:border-box;color:#eee5d7;background:#161411;border:1px solid #79654f;border-radius:4px;padding:10px;font:inherit}#source-only{color:#bfb09b;font:14px/1.6 Georgia,serif} [hidden]{display:none!important}@media print{#memory-dialog,.journal{display:none!important}}</style>
 <link rel="stylesheet" href="/kitchen-postcard.css">
+<style id="wooden-box-design">
+@media screen{
+  .kitchen-heading{grid-template-columns:minmax(225px,.72fr) minmax(0,1.35fr);gap:clamp(28px,5vw,76px);align-items:center;margin-bottom:38px}
+  .kitchen-heading .page-title h1{font-family:'Kitchen Editorial',Georgia,serif;font-size:clamp(40px,5.2vw,68px);line-height:.99}
+  .kitchen-heading .box-area{width:100%;max-width:640px;margin:0 auto;padding:0 12px}
+  .kitchen-heading .recipe-box{
+    --wood-grain:repeating-linear-gradient(2deg,#57301c08 0 1px,#f5b16b0a 1px 3px,transparent 3px 7px,#502a1717 7px 8px,transparent 8px 17px),repeating-linear-gradient(-1deg,transparent 0 9px,#6b381d12 10px 12px,transparent 13px 26px,#f5ba7730 27px 29px);
+    position:relative;isolation:isolate;margin:0;padding:100px 25px 0 25px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 20px 18px #0007);
+  }
+  /* Open wooden lid, viewed down into the box. The side walls and front
+     occlude the card bottoms, rather than framing a menu of buttons. */
+  .kitchen-heading .recipe-box::before{content:"";position:absolute;z-index:-2;inset:0 8% auto;height:152px;border:0;border-radius:8px 8px 0 0;transform:none;background:
+     var(--wood-grain),linear-gradient(95deg,#60361f,#a36d3f 11%,#b58355 49%,#8f5b36 89%,#5c341e);box-shadow:inset 0 0 0 7px #6d442b,inset 0 0 0 10px #bb8b5d,inset 0 -17px 35px #3f2117b0;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
+  .kitchen-heading .recipe-box::after{content:"";position:absolute;z-index:-1;inset:100px 0 65px;background:linear-gradient(108deg,#9e6940 0%,#593722 7%,#22160f 14%,#302015 85%,#6c4326 93%,#b17a48);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:inset 0 0 25px #21120d}
+  .box-rail{position:absolute;z-index:40;top:100px;bottom:65px;width:30px;pointer-events:none;background:var(--wood-grain),linear-gradient(90deg,#724529,#b47d4a 50%,#71472b);filter:drop-shadow(1px 2px 3px #0005)}
+  .box-rail.left{left:0;clip-path:polygon(100% 0,100% 100%,0 100%,76% 0)}
+  .box-rail.right{right:0;clip-path:polygon(0 0,24% 0,100% 100%,0 100%);background:var(--wood-grain),linear-gradient(90deg,#5a361f,#a16e42 55%,#c08b56)}
+  .kitchen-heading .catalog{display:block;position:relative;z-index:1;padding:0 2px;background:transparent;border:0;border-radius:0;box-shadow:none}
+  .category-tabs{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;position:relative}
+  .category-slot{position:relative;z-index:var(--layer);width:100%;margin:0 auto;transform:translateX(var(--offset));}
+  .category-slot .category-tab{display:block;position:relative;width:100%;height:35px;padding:0;border:0;border-radius:0;background:none;color:#3e2e20;box-shadow:none;overflow:visible;isolation:isolate;text-align:left;font:700 13px/1.1 'Kitchen Reading',Georgia,serif;text-transform:none;transition:transform .2s ease}
+  .category-slot .category-tab::before{content:"";position:absolute;inset:20px 0 -15px;z-index:-1;border:1px solid #ad8d5f;border-radius:3px 3px 0 0;background:var(--paper-grain),linear-gradient(180deg,#d2b47b,#bf9d63);background-size:160px 160px,auto;box-shadow:0 -2px 4px #39241566,inset 0 2px #fff8}
+  .category-slot .category-tab .tab-label{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:6px;left:var(--tab-left);top:0;min-width:122px;width:31%;height:30px;white-space:nowrap;padding:2px 13px 0;background:var(--paper-grain),linear-gradient(180deg,#e2c798,#d0b17a 85%);background-size:160px 160px,auto;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:inset 0 2px 0 #f7e6c4;filter:drop-shadow(0 -1px 1px #3423156a);border-radius:8px 8px 0 0}
+  .tab-label .tab-caret{font:13px Georgia,serif;color:#69502d;flex:none}
+  .category-slot .category-tab:hover,.category-slot .category-tab:focus-visible{transform:translateY(-4px)}
+  .category-slot .category-tab:focus-visible{outline:2px solid #f8dfad;outline-offset:1px}
+  .category-slot .category-tab[aria-expanded="true"]::before{background:var(--paper-grain),linear-gradient(180deg,#eed9ad,#cdb280);background-size:160px 160px,auto;border-color:#bda173}
+  .category-slot .category-tab[aria-expanded="true"] .tab-label{background:var(--paper-grain),linear-gradient(180deg,#f8e6bb,#e2c993);background-size:160px 160px,auto;color:#2a2015}
+  .category-slot .category-tab[aria-expanded="true"] .tab-caret{transform:rotate(180deg)}
+  .kitchen-heading .recipe-list{display:flex;flex-direction:column;gap:0;position:relative;max-height:248px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin:0 6px;padding:9px 9px 25px;scrollbar-width:thin;scrollbar-color:#b59a6e #503b2828;background:#3b271a60;box-shadow:inset 0 5px 9px #20150d77;border-radius:2px;animation:fan-open .36s ease both}
+  @keyframes fan-open{from{opacity:.2;max-height:0;transform:translateY(12px)}to{opacity:1;max-height:248px;transform:translateY(0)}}
+  .kitchen-heading .recipe-list .recipe-tab{position:relative;display:block;flex:0 0 70px;min-height:70px;width:calc(100% - 3px);margin:0 0 -24px;padding:8px 13px 29px;transform:translateX(var(--shift));border:1px solid #c6b496;border-radius:4px 5px 2px 2px;background:var(--paper-grain),repeating-linear-gradient(0deg,transparent 0 18px,#adbbbe3d 19px 20px),linear-gradient(105deg,#faf1dc,#eee0c3);background-size:150px 150px,auto,auto;color:#30291f;box-shadow:0 -3px 5px #3020104f,inset 0 2px #fff6;line-height:1.14;font:400 clamp(12px,1.35vw,15px)/1.18 'Kitchen Reading',Georgia,serif;z-index:var(--card-layer);text-align:left;overflow:hidden;transition:transform .2s ease,background-color .2s}
+  .kitchen-heading .recipe-list .recipe-tab span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:35px}
+  .kitchen-heading .recipe-list .recipe-tab:last-child{margin-bottom:0}
+  .kitchen-heading .recipe-list .recipe-tab:hover,.kitchen-heading .recipe-list .recipe-tab:focus-visible{transform:translate(var(--shift),-5px);background-color:#fff8e8;outline-offset:-3px}
+  .kitchen-heading .recipe-list .recipe-tab[aria-expanded="true"]{border:1px solid #a17a4d;border-left:3px solid #97643d;background-color:#fff4da;font-weight:bold}
+  .kitchen-heading .box-front{position:relative;z-index:50;height:100px;margin:-1px -25px 0;border:1px solid #714324;border-radius:2px 2px 8px 8px;border-top:5px solid #c08d58;background:var(--paper-grain),var(--wood-grain),linear-gradient(100deg,#84502b,#ad7845 21%,#a16b3d 64%,#8c552d 100%);background-size:180px 180px,auto,auto;background-blend-mode:multiply,normal,normal;box-shadow:inset 0 2px 1px #f3c38a8a,inset 0 -8px 15px #46200d55,0 2px 0 #49301f}
+  .kitchen-heading .box-front::before,.kitchen-heading .box-front::after{content:"";position:absolute;top:0;bottom:0;width:13px;background:repeating-linear-gradient(0deg,#4c2b1966 0 15px,#a16f40aa 15px 30px);opacity:.75}
+  .kitchen-heading .box-front::before{left:0}.kitchen-heading .box-front::after{right:0}
+  .kitchen-heading .label-plate{position:relative;font:400 14px/1.2 'Kitchen Reading',Georgia,serif;letter-spacing:.12em;border-radius:3px;border:1px solid #5e462a;padding:9px 29px;background:linear-gradient(110deg,#bca171,#dbc59b 48%,#aa8b5d);box-shadow:0 2px 3px #48301c77,inset 0 0 0 2px #c3a16a}
+  .kitchen-heading .box-count{font:12px/1.4 'Kitchen Reading',Georgia,serif;color:#c0b4a2;margin:18px 0 0}
+  .box-hint{color:var(--muted);font:14px/1.5 'Kitchen Reading',Georgia,serif;margin-top:22px}
+  @media(max-width:850px){.kitchen-heading{grid-template-columns:1fr;gap:25px;margin-bottom:34px}.kitchen-heading .page-title{text-align:left}.kitchen-heading .box-area{max-width:600px;padding:0 8px}.kitchen-heading .recipe-box{padding-top:84px}.kitchen-heading .recipe-box::before{height:133px}.kitchen-heading .recipe-box::after,.box-rail{top:84px}.box-hint{margin-top:9px}}
+  @media(max-width:480px){.kitchen-heading .recipe-box{padding:72px 19px 0}.kitchen-heading .recipe-box::before{height:112px}.kitchen-heading .recipe-box::after,.box-rail{top:72px}.box-rail{width:22px;bottom:53px}.category-slot .category-tab .tab-label{min-width:100px;font-size:12px;padding:2px 10px 0;width:40%}.category-slot .category-tab{height:33px}.category-slot .category-tab::before{inset:20px 0 -12px}.kitchen-heading .box-front{height:78px;margin:-1px -19px 0}.kitchen-heading .recipe-list{max-height:220px;margin:0 1px;padding:7px 6px 18px}.kitchen-heading .recipe-list .recipe-tab{font-size:13px;flex-basis:71px;min-height:71px;padding-left:10px}.kitchen-heading .label-plate{font-size:12px}}
+  @media(prefers-reduced-motion:reduce){.kitchen-heading .recipe-list{animation:none}}
+}</style>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="/">caps<span>unlocked</span></a><span class="current">Kitchen</span></header>
 <main>
-<div class="kitchen-heading"><div class="page-title"><h1>The recipe box.</h1><p class="intro">Recipes from our kitchens and favorite sources.</p></div>
+<div class="kitchen-heading"><div class="page-title"><h1>The recipe box.</h1><p class="intro">Recipes from our kitchens and favorite sources.</p><p class="box-hint">Pick a divider, then pull out a recipe card.</p></div>
 <aside class="box-area" aria-label="Recipe box">
   <div class="recipe-box">
-    <div class="dividers catalog">
+    <span class="box-rail left" aria-hidden="true"></span><span class="box-rail right" aria-hidden="true"></span><div class="dividers catalog">
     <nav class="category-tabs" id="category-tabs" aria-label="Recipe categories"></nav>
     <div id="recipe-list" class="recipe-list" aria-label="Recipes in selected category"></div>
   </div>
@@ -168,21 +214,39 @@ const recipes=[{"id":"rolls","title":"The Best Dinner Rolls","tab":"Dinner Rolls
 const assets=window.kitchenAssets||{};
 const panel=document.getElementById('card-panel'),empty=document.getElementById('empty'),card=document.getElementById('recipe-card'),front=document.getElementById('front'),back=document.getElementById('back'),flip=document.getElementById('flip'),label=document.getElementById('face-label'),catTabs=document.getElementById('category-tabs'),recipeList=document.getElementById('recipe-list'),mediaImg=document.getElementById('media-img'),dialog=document.getElementById('image-dialog'),dialogImg=document.getElementById('dialog-img');
 const rollFront=front.innerHTML,rollBack=back.innerHTML;
-let current=recipes[0],category='Breads',flipped=false,photoIndex=0;
+let current=recipes[0],category='Breads',expandedCategory=null,flipped=false,photoIndex=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setFace(value){flipped=value;card.classList.toggle('flipped',value);front.inert=value;back.inert=!value;front.setAttribute('aria-hidden',String(value));back.setAttribute('aria-hidden',String(!value));flip.setAttribute('aria-pressed',String(value));flip.textContent=value?'Flip to ingredients ↻':'Flip to directions ↻';label.textContent=value?'Back / Directions':'Front / Ingredients'}
-function box(){catTabs.replaceChildren();recipeList.replaceChildren();for(const name of [...new Set(recipes.map(x=>x.category))]){const b=document.createElement('button');b.className='category-tab';b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(name===category));b.onclick=()=>{category=name;box();catTabs.querySelector('[aria-pressed="true"]').focus()};catTabs.append(b)}
-for(const recipe of recipes.filter(x=>x.category===category)){const b=document.createElement('button');b.className='recipe-tab';b.type='button';b.id='recipe-'+recipe.id;b.textContent=recipe.tab||recipe.title;b.setAttribute('aria-controls','card-panel');b.setAttribute('aria-expanded',String(!panel.hidden&&recipe.id===current.id));b.onclick=()=>openRecipe(recipe,true);recipeList.append(b)}}
+function box(){
+  const scroll=recipeList.scrollTop, previous=recipeList.dataset.category;recipeList.remove();catTabs.replaceChildren();recipeList.replaceChildren();
+  const categories=[...new Set(recipes.map(x=>x.category))].reverse();
+  const small=matchMedia('(max-width:480px)').matches;
+  for(const [i,name] of categories.entries()){
+    const slot=document.createElement('div');slot.className='category-slot';slot.style.setProperty('--layer',String(i+1));slot.style.setProperty('--offset',(i%3-1)*1.5+'px');slot.style.setProperty('--tab-left',([6,35,57,10,37,55][i%6])+'%');
+    const b=document.createElement('button');b.className='category-tab';b.type='button';b.id='category-'+name.toLowerCase().replace(/[^a-z]+/g,'-');b.setAttribute('aria-expanded',String(name===expandedCategory));b.setAttribute('aria-controls','recipe-list');b.setAttribute('aria-label',name+' recipes');
+    const tag=document.createElement('span');tag.className='tab-label';tag.append(document.createTextNode(name));const caret=document.createElement('span');caret.className='tab-caret';caret.textContent='⌄';caret.setAttribute('aria-hidden','true');tag.append(caret);b.append(tag);
+    if(name===expandedCategory){
+      recipeList.dataset.category=name;
+      const list=recipes.filter(x=>x.category===name);
+      for(const [j,recipe] of list.entries()){
+        const item=document.createElement('button');item.className='recipe-tab';item.type='button';item.id='recipe-'+recipe.id;item.title=recipe.title;item.style.setProperty('--shift',(j%3-1)*1.4+'px');item.style.setProperty('--card-layer',String(j+1));item.setAttribute('aria-controls','card-panel');item.setAttribute('aria-expanded',String(!panel.hidden&&recipe.id===current.id));const title=document.createElement('span');title.textContent=recipe.tab||recipe.title;item.append(title);item.onclick=()=>openRecipe(recipe,true);recipeList.append(item)
+      }
+      slot.append(recipeList);
+    }
+    b.onclick=()=>{expandedCategory=expandedCategory===name?null:name;category=name;box();document.getElementById(b.id)?.focus({preventScroll:true});};slot.append(b);catTabs.append(slot)
+  }
+  if(!expandedCategory){recipeList.dataset.category='';recipeList.hidden=true;catTabs.append(recipeList)}else{recipeList.hidden=false;recipeList.scrollTop=previous===expandedCategory?scroll:0}
+}
 function photo(){const isRoll=current.id==='rolls',src=assets[current.assets[photoIndex]],figure=document.getElementById('archive-figure'),source=document.getElementById('source-only'),link=document.getElementById('publication-link');figure.hidden=!src;source.hidden=!!src;source.textContent=current.source||'';link.hidden=!current.sourceUrl;if(current.sourceUrl)link.href=current.sourceUrl;else link.removeAttribute('href');document.getElementById('media-title').textContent=isRoll?'Making the rolls':src?'Original recipe':'Recipe source';document.getElementById('media-kind').textContent=isRoll?'Family kitchen':src?'From the collection':'Attribution';if(!src){mediaImg.removeAttribute('src');return}mediaImg.src=src;mediaImg.classList.toggle('family',isRoll);mediaImg.alt=isRoll?'Family shaping dinner rolls in the kitchen':'Original '+current.title+' recipe';document.getElementById('media-caption').textContent=isRoll?'Family kitchen photo · still image':'Select photo to enlarge';document.getElementById('photo-nav').hidden=current.assets.length<2;document.getElementById('photo-count').textContent=(photoIndex+1)+' / '+current.assets.length}
 function header(title,side){return '<div class="face-header"><h2>'+esc(title)+'</h2><span>'+esc(side)+'</span></div>'}
 function metadata(r){return '<div class="metadata">'+r.meta.map(([k,v])=>'<span><b>'+esc(k)+':</b> '+esc(v)+'</span>').join('')+'</div>'}
 function openRecipe(r,focus=false){current=r;category=r.category;panel.hidden=false;empty.hidden=true;panel.setAttribute('aria-label',r.title+' recipe');if(r.id==='rolls'){front.innerHTML=rollFront;back.innerHTML=rollBack}else{front.innerHTML=header(r.title,r.category)+metadata(r)+'<h3 class="section-title">Ingredients</h3><ul class="ingredients'+(r.ingredients.length>10?' many':'')+'">'+r.ingredients.map(([qty,item])=>'<li><span class="qty">'+esc(qty)+'</span><span>'+esc(item)+'</span></li>').join('')+'</ul><p class="source">'+esc(r.source)+'</p>';back.innerHTML=header(r.title,'Directions')+metadata(r)+'<ol class="method">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(r.note?'<div class="note-box"><p class="note hand">'+esc(r.note)+'</p></div>':'')}
 if(r.collection)for(const face of [front,back]){const mark=document.createElement('p');mark.className='collection-tag';mark.textContent='From '+r.collection;face.querySelector('.face-header').insertAdjacentElement('afterend',mark)}
 for(const face of [front,back]){const content=document.createElement('div');content.className='face-content';while(face.firstChild)content.appendChild(face.firstChild);face.appendChild(content)}
-setFace(false);photoIndex=0;photo();box();document.dispatchEvent(new Event("kitchen-recipe"));if(focus){flip.focus({preventScroll:true});if(matchMedia('(max-width:950px)').matches)panel.scrollIntoView({behavior:'instant',block:'start'})}}
+setFace(false);photoIndex=0;photo();box();document.dispatchEvent(new Event("kitchen-recipe"));if(focus){flip.focus({preventScroll:true});panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'})}}
 flip.addEventListener('click',()=>setFace(!flipped));
 document.getElementById('print').addEventListener('click',()=>window.print());
-document.getElementById('put-back').addEventListener('click',()=>{panel.hidden=true;empty.hidden=false;category=current.category;box();document.getElementById('recipe-'+current.id).focus()});
+document.getElementById('put-back').addEventListener('click',()=>{panel.hidden=true;empty.hidden=false;category=current.category;expandedCategory=category;box();document.getElementById('recipe-'+current.id)?.focus()});
 document.getElementById('photo-prev').onclick=()=>{photoIndex=(photoIndex+current.assets.length-1)%current.assets.length;photo()};
 document.getElementById('photo-next').onclick=()=>{photoIndex=(photoIndex+1)%current.assets.length;photo()};
 document.getElementById('photo-zoom').onclick=()=>{dialogImg.src=mediaImg.src;dialogImg.alt=mediaImg.alt;dialog.showModal()};
