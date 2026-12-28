@@ -36,6 +36,41 @@ async function listEntries(recipe,cursor){
   const items=await Promise.all(page.blobs.map(x=>readJson(x.pathname).catch(()=>null)));
   return {entries:items.filter(e=>e&&goodRecipe(e.recipe)&&e.recipe===recipe&&ID.test(e.id)).map(publicEntry),cursor:page.hasMore?page.cursor:null};
 }
+
+// Shared, append-only attention markers. A single fixed reason per recipe is
+// idempotent, bounded, and contains no public free-text or visitor identity.
+const ATTENTION_REASONS=Object.freeze({"missing-source":"Missing or incomplete source","ingredients":"Unclear ingredients or quantities","directions":"Directions need verification","image":"Wrong or unreadable image","other":"Other issue"});
+const FLAG_ROOT=ROOT+'attention/flags/';
+const flagPath=(recipe,reason)=>FLAG_ROOT+recipe+'/'+reason+'.json';
+const goodFlagRecipe=r=>goodRecipe(r)&&r!=='cashew-milk';
+async function listFlags(){
+  const flags=Object.create(null);let cursor;
+  do{
+    const page=await list({prefix:FLAG_ROOT,limit:1000,...(cursor?{cursor}:{})});
+    for(const blob of page.blobs){
+      const match=blob.pathname.slice(FLAG_ROOT.length).match(/^([a-z0-9-]+)\/([a-z0-9-]+)\.json$/);
+      if(!match||!goodFlagRecipe(match[1])||!Object.hasOwn(ATTENTION_REASONS,match[2]))continue;
+      (flags[match[1]] ||= []).push(match[2]);
+    }
+    cursor=page.hasMore?page.cursor:null;
+  }while(cursor);
+  return flags;
+}
+async function flagQuota(req){
+  const hour=new Date().toISOString().slice(0,13);
+  const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||'unknown').split(',')[0].trim();
+  const key=createHash('sha256').update(ip+'|'+hour).digest('hex').slice(0,24);
+  return reserve(ROOT+'attention/quota/'+hour+'/'+key+'/',12);
+}
+async function addFlag(req,res,recipe,reason){
+  if(!goodFlagRecipe(recipe)||typeof reason!=='string'||!Object.hasOwn(ATTENTION_REASONS,reason))return fail(res,400,'Choose a recipe and a flag reason.');
+  const path=flagPath(recipe,reason);
+  try{if(await head(path))return res.status(200).json({recipe,reason,alreadyFlagged:true});}catch{}
+  if(!await flagQuota(req))return fail(res,429,'Too many flags from this connection. Try again later.');
+  try{await saveJson(path,{recipe,reason,created:new Date().toISOString()});}
+  catch(error){try{if(await head(path))return res.status(200).json({recipe,reason,alreadyFlagged:true});}catch{}throw error;}
+  return res.status(201).json({recipe,reason,alreadyFlagged:false});
+}
 function fail(res,status,error){return res.status(status).json({error})}
 module.exports=async function(req,res){
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
@@ -43,6 +78,7 @@ module.exports=async function(req,res){
   try{
     const url=new URL(req.url||'/api/kitchen-journal','https://www.capsunlocked.com');
     if(req.method==='GET'){
+      if(url.searchParams.get('attention')==='1')return res.status(200).json({flags:await listFlags()});
       const recipe=url.searchParams.get('recipe');
       if(!goodRecipe(recipe))return fail(res,400,'Choose a recipe.');
       const media=url.searchParams.get('media');
@@ -63,6 +99,7 @@ module.exports=async function(req,res){
     const b=typeof req.body==='string'?JSON.parse(req.body):req.body;
     if(!b||!goodRecipe(b.recipe))return fail(res,400,'Choose a recipe.');
     const recipe=b.recipe;
+    if(b.action==='flag')return await addFlag(req,res,recipe,b.reason);
     if(b.action==='prepare'){
       const author=bounded(b.author??'',60),note=bounded(b.note??'',1800);
       const type=b.type||null,size=b.size||0;
