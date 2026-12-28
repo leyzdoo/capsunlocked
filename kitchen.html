@@ -237,7 +237,35 @@ function box(){
   }
   if(!expandedCategory){recipeList.dataset.category='';recipeList.hidden=true;catTabs.append(recipeList)}else{recipeList.hidden=false;recipeList.scrollTop=previous===expandedCategory?scroll:0}
 }
-function photo(){const isRoll=current.id==='rolls',src=assets[current.assets[photoIndex]],figure=document.getElementById('archive-figure'),source=document.getElementById('source-only'),link=document.getElementById('publication-link');figure.hidden=!src;source.hidden=!!src;source.textContent=current.source||'';link.hidden=!current.sourceUrl;if(current.sourceUrl)link.href=current.sourceUrl;else link.removeAttribute('href');document.getElementById('media-title').textContent=isRoll?'Making the rolls':src?'Original recipe':'Recipe source';document.getElementById('media-kind').textContent=isRoll?'Family kitchen':src?'From the collection':'Attribution';if(!src){mediaImg.removeAttribute('src');return}mediaImg.src=src;mediaImg.classList.toggle('family',isRoll);mediaImg.alt=isRoll?'Family shaping dinner rolls in the kitchen':'Original '+current.title+' recipe';document.getElementById('media-caption').textContent=isRoll?'Family kitchen photo · still image':'Select photo to enlarge';document.getElementById('photo-nav').hidden=current.assets.length<2;document.getElementById('photo-count').textContent=(photoIndex+1)+' / '+current.assets.length}
+// Source scan orientation audit; degrees follow the Canvas clockwise convention.
+// Preserve the original archive asset. Rotate decoded pixels without lossy recompression.
+const sourceRotation={"dumplings-original":-90,"lasagna-milan-original":-90,"lentils-original":-90,"oatmeal-original":90,"quinoa-original":90,"red-bean-original":-90,"thai-cabbage-original":-90};
+const uprightCache=new Map();
+function uprightSource(key,src){
+  const angle=sourceRotation[key];
+  if(!angle)return Promise.resolve(src);
+  if(uprightCache.has(key))return uprightCache.get(key);
+  const promise=new Promise((resolve,reject)=>{
+    const scan=new Image();
+    scan.onload=()=>{
+      try{
+        const canvas=document.createElement('canvas');
+        canvas.width=scan.naturalHeight;canvas.height=scan.naturalWidth;
+        const ctx=canvas.getContext('2d');
+        ctx.translate(canvas.width/2,canvas.height/2);
+        ctx.rotate(angle*Math.PI/180);
+        ctx.drawImage(scan,-scan.naturalWidth/2,-scan.naturalHeight/2);
+        resolve(canvas.toDataURL('image/png'));
+      }catch(error){reject(error)}
+    };
+    scan.onerror=reject;scan.src=src;
+  });
+  uprightCache.set(key,promise);
+  promise.catch(()=>uprightCache.delete(key));
+  return promise;
+}
+let photoRequest=0;
+function photo(){const request=++photoRequest,key=current.assets[photoIndex],isRoll=current.id==='rolls',src=assets[key],figure=document.getElementById('archive-figure'),source=document.getElementById('source-only'),link=document.getElementById('publication-link');figure.hidden=!src;source.hidden=!!src;source.textContent=current.source||'';link.hidden=!current.sourceUrl;if(current.sourceUrl)link.href=current.sourceUrl;else link.removeAttribute('href');document.getElementById('media-title').textContent=isRoll?'Making the rolls':src?'Original recipe':'Recipe source';document.getElementById('media-kind').textContent=isRoll?'Family kitchen':src?'From the collection':'Attribution';const zoom=document.getElementById('photo-zoom');zoom.disabled=true;if(!src){mediaImg.removeAttribute('src');return}if(sourceRotation[key]){mediaImg.removeAttribute('src');uprightSource(key,src).then(upright=>{if(request!==photoRequest)return;mediaImg.src=upright;zoom.disabled=false}).catch(()=>{if(request!==photoRequest)return;mediaImg.src=src;zoom.disabled=false})}else{mediaImg.src=src;zoom.disabled=false}mediaImg.classList.toggle('family',isRoll);mediaImg.alt=isRoll?'Family shaping dinner rolls in the kitchen':'Original '+current.title+' recipe';document.getElementById('media-caption').textContent=isRoll?'Family kitchen photo · still image':'Select photo to enlarge';document.getElementById('photo-nav').hidden=current.assets.length<2;document.getElementById('photo-count').textContent=(photoIndex+1)+' / '+current.assets.length}
 function header(title,side){return '<div class="face-header"><h2>'+esc(title)+'</h2><span>'+esc(side)+'</span></div>'}
 function metadata(r){return '<div class="metadata">'+r.meta.map(([k,v])=>'<span><b>'+esc(k)+':</b> '+esc(v)+'</span>').join('')+'</div>'}
 function openRecipe(r,focus=false){current=r;category=r.category;panel.hidden=false;empty.hidden=true;panel.setAttribute('aria-label',r.title+' recipe');if(r.id==='rolls'){front.innerHTML=rollFront;back.innerHTML=rollBack}else{front.innerHTML=header(r.title,r.category)+metadata(r)+'<h3 class="section-title">Ingredients</h3><ul class="ingredients'+(r.ingredients.length>10?' many':'')+'">'+r.ingredients.map(([qty,item])=>'<li><span class="qty">'+esc(qty)+'</span><span>'+esc(item)+'</span></li>').join('')+'</ul><p class="source">'+esc(r.source)+'</p>';back.innerHTML=header(r.title,'Directions')+metadata(r)+'<ol class="method">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(r.note?'<div class="note-box"><p class="note hand">'+esc(r.note)+'</p></div>':'')}
@@ -249,7 +277,7 @@ document.getElementById('print').addEventListener('click',()=>window.print());
 document.getElementById('put-back').addEventListener('click',()=>{panel.hidden=true;empty.hidden=false;category=current.category;expandedCategory=category;box();document.getElementById('recipe-'+current.id)?.focus()});
 document.getElementById('photo-prev').onclick=()=>{photoIndex=(photoIndex+current.assets.length-1)%current.assets.length;photo()};
 document.getElementById('photo-next').onclick=()=>{photoIndex=(photoIndex+1)%current.assets.length;photo()};
-document.getElementById('photo-zoom').onclick=()=>{dialogImg.src=mediaImg.src;dialogImg.alt=mediaImg.alt;dialog.showModal()};
+document.getElementById('photo-zoom').onclick=()=>{if(!mediaImg.getAttribute('src'))return;dialogImg.src=mediaImg.src;dialogImg.alt=mediaImg.alt;dialog.showModal()};
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 openRecipe(current);
 
