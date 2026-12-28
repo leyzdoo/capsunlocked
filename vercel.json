@@ -20,6 +20,18 @@
   },
   "rewrites": [
     {
+      "source": "/learningjournal",
+      "destination": "/api/learningjournal"
+    },
+    {
+      "source": "/learningjournal.html",
+      "destination": "/api/learningjournal"
+    },
+    {
+      "source": "/learning-journal",
+      "destination": "/api/learningjournal"
+    },
+    {
       "source": "/cfo",
       "destination": "/cfo/index.html"
     },
