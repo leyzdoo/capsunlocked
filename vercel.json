@@ -20,6 +20,10 @@
   },
   "rewrites": [
     {
+      "source": "/fieldnotes/inspiration",
+      "destination": "/api/learningjournal?view=inspiration"
+    },
+    {
       "source": "/fieldnotes/methodology",
       "destination": "/api/learningjournal?view=methodology"
     },
