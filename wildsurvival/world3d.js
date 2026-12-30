@@ -79,12 +79,12 @@ const W3 = {
   arctic: {
     seed: 88, hills: 5, detail: 2, treeType: 'wreck', treeCount: 260, forestCut: 9, forestScale: .014, treesNear: 0,
     bushes: 0, grass: 0, rocks: 520, rockRGB: [.72, .84, .95],
-    river: { z: 34, w: 10, amp: 24, name: 'Open water' }, water: 0x1c4a63, start: { x: 0, z: 0 },
+    river: { z: 34, w: 10, amp: 24, name: 'Open water' }, water: 0x1c4a63, start: { x: 0, z: -80 },
     colors: { meadow: 0xeaf3f8, meadow2: 0xd2e3ee, forest: 0xe2edf4, rock: 0x9fc0d4, bank: 0xb6d3e2, special: 0xffffff },
     fog: [35, 190], ring: 0xb9d0e0, ringH: 34, geysers: [], aurora: true, sun: [8, 18], roof: 'snow', walls: 'plank',
     exit: { x: 186, z: 0, label: 'ice road', town: 'the harbor town', axis: 'x' },
     camps: [['Weather Station', -115, -60], ['Whale Cove', 95, 90], ['Lighthouse Camp', -70, 115]],
-    campKind: 'nomad', landmarks: [['ship', -30, -30]]
+    campKind: 'nomad', landmarks: [['ship', -17, -112]]
   },
   island: {
     seed: 93, hills: 9, detail: 1.6, treeType: 'palm', treeCount: 620, forestCut: -.25, forestScale: .02,
@@ -826,6 +826,7 @@ function spawnAnimals(){
   const ids = Object.entries(pool), total = ids.reduce((a, [, w]) => a + w, 0);
   for (let i = 0; i < 26; i++){
     let r = rng() * total, id = ids[0][0]; for (const [k, w] of ids){ if ((r -= w) <= 0){ id = k; break; } }
+    if (i < ids.length) id = ids[i][0];   // at least one of every kind
     spawnAnimal(id, true);
   }
 }

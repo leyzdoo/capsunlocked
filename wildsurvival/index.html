@@ -244,7 +244,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="world3d.js?v=sahara"></script>
+<script src="world3d.js?v=arctic"></script>
 <script>
 /* ============================================================
    Storage + money
@@ -326,7 +326,12 @@ Object.assign(ANIMALS, {
   barbary:{ name:'Barbary sheep', meat:5, hide:'barbary', tokens:26, chance:.32, danger:0, desc:'Sandy-colored with big curved horns, standing on the rocks.' },
   sandgrouse:{ name:'Sandgrouse', meat:1, hide:'grouse', tokens:4, chance:.55, danger:0, desc:'A desert bird that carries water to its chicks in its feathers.' }
 });
+Object.assign(ANIMALS, {
+  seal:{ name:'Ringed seal', meat:6, hide:'seal', tokens:26, chance:.36, danger:0, desc:'Resting on the ice next to its breathing hole.' },
+  polar:{ name:'Polar bear', meat:10, hide:'polar', tokens:90, chance:.12, danger:.65, desc:'The biggest bear on Earth, white as the ice. Extremely dangerous if you miss.' }
+});
 const HIDES = {
+  seal:{ name:'Seal skin', price:850 }, polar:{ name:'Polar bear fur', price:3800 },
   gazelle:{ name:'Gazelle hide', price:560 }, barbary:{ name:'Barbary sheep hide', price:820 },
   turkey:{ name:'Turkey feathers', price:120 },
   sheep:{ name:'Dall sheep wool', price:800 }, caribou:{ name:'Caribou hide', price:900 }, moose:{ name:'Moose hide', price:2000 }, grizzly:{ name:'Grizzly fur', price:3000 },
@@ -502,7 +507,7 @@ const WORLDS = {
 
 /* ---------- Game Store worlds ---------- */
 WORLDS.denali = {
-  title:'Survive Denali', riverName:'Toklat River', style:'log', sun:[8.5, 17.5], nightCold:12, dayCold:.5, rain:.02, predator:{ name:'grizzly bear', model:'grizzly' }, bugs:false,
+  title:'Survive Denali', riverName:'Toklat River', style:'log', sun:[8.5, 17.5], nightCold:9, dayCold:.5, rain:.02, predator:{ name:'grizzly bear', model:'grizzly' }, bugs:false,
   intro:`Your bush plane slid off a snowy ridge below Denali, the tallest mountain in North America. The days are short and the nights are long, dark and freezing, with green northern lights overhead. Hunt, trade, craft a fur coat, and build a two-story cabin before the cold wins.`,
   fish:'arctic grayling', fishIcon:'🐟', fishLabel:'Fish the Toklat', forage:{ label:'Gather frozen berries', sub:'1 hr · crowberries', found:'handfuls of frozen crowberries', item:'Berries', eat:'Eat berries' },
   stew:'hot caribou stew', wake:'You climb out of the plane wreck into the snow. ',
@@ -521,6 +526,13 @@ WORLDS.sahara = {
   fish:'desert tilapia', fishIcon:'🐟', fishLabel:'Fish the oasis', forage:{ label:'Gather dates', sub:'1 hr · sweet dates', found:'handfuls of sweet dates', item:'Dates', eat:'Eat dates' },
   stew:'hot lentil stew with bread', wake:'You wake up with sand in your boots. ', rescue:'A truck stops and drives you', exitHint:'You hear a truck in the distance. The highway must be close!',
   regions:{ all:{ animals:{ gazelle:5, hare:3, sandgrouse:4, barbary:3 } } }
+};
+WORLDS.arctic = {
+  title:'Arctic Shipwreck', riverName:'open water', style:'log', wreck:true, sun:[8, 18], nightCold:9, dayCold:.5, rain:.02, predator:{ name:'polar bear', model:'polar' }, bugs:false,
+  intro:`Your sailing ship is frozen in the Arctic ice, and the ice is winning. There are no trees here: break up the wreckage for wood. Fish through the open water, watch out for polar bears, build a warm two-story cabin from ship timbers, and find the ice road to the harbor town.`,
+  fish:'Arctic char', fishIcon:'🐟', fishLabel:'Fish the open water', forage:{ label:'Gather seaweed & mussels', sub:'1 hr · from the shore', found:'handfuls of seaweed and mussels', item:'Seaweed', eat:'Eat seaweed & mussels' },
+  stew:'hot fish chowder', wake:'You climb down from the frozen ship onto the ice. ', rescue:'A dog sled team picks you up and carries you', exitHint:'You hear sled dogs barking. The ice road must be close!',
+  regions:{ all:{ animals:{ whitehare:4, ptarmigan:3, seal:5, caribou:4, polar:2 } } }
 };
 
 /* ============================================================
@@ -675,15 +687,15 @@ const ACTIONS = {
       run(){ S.firstaid--; S.health = clamp(S.health + 40); S.sick = 0; say('You clean and bandage yourself. +40 health.', 'good'); } }
   ],
   gather: [
-    { id:'sticks', label:'Gather sticks', sub:'30 min · +3–5 wood', ok:() => (Q.trees ? null : 'No trees nearby') || need(5),
+    { id:'sticks', label:'Gather sticks', sub:'30 min · +3–5 wood', ok:() => (Q.trees ? null : W.wreck ? 'No wreckage nearby' : 'No trees nearby') || need(5),
       run(){ const n = rnd(3, 5); S.wood += n; S.energy = clamp(S.energy - 5); pass(.5); say(`You collect ${n} pieces of dry wood.`); } },
-    { id:'chop', label:'Chop down tree', sub:() => (S.tools.axe ? (W.tropic ? 'Machete' : 'Axe') : (W.tropic ? 'Knife' : 'Hatchet')) + ' · logs',
-      ok:() => (Q.tree ? null : 'Walk up to a tree') || need(15),
+    { id:'chop', label:() => W.wreck ? 'Break up wreckage' : 'Chop down tree', sub:() => (S.tools.axe ? (W.tropic ? 'Machete' : 'Axe') : (W.tropic ? 'Knife' : 'Hatchet')) + ' · logs',
+      ok:() => (Q.tree ? null : W.wreck ? 'Walk up to ship wreckage' : 'Walk up to a tree') || need(15),
       run(){ const logs = 2 + (S.tools.axe ? 1 : 0);
         if (W.tropic && !S.tools.axe && Math.random() < .3){ S.energy = clamp(S.energy - 15); pass(1.5); say('The hardwood is like iron. Your small blade barely dents it. A machete would help.', 'bad'); return; }
         World3D.chop(Q.tree); Q.tree = null;
         S.logs += logs; S.wood += 3; S.energy = clamp(S.energy - 15); pass(S.tools.axe ? 1 : 1.5);
-        say(`🪓 Timber! The tree crashes down. +${logs} logs, +3 wood.`); } },
+        say(W.wreck ? `🪓 Crack! You break the ship timbers apart. +${logs} logs, +3 wood.` : `🪓 Timber! The tree crashes down. +${logs} logs, +3 wood.`); } },
     { id:'hunt', label:() => Q.animal ? `Hunt ${ANIMALS[Q.animal.id].name.toLowerCase()}` : 'Hunt',
       sub:() => Q.animal ? `${Math.round(Q.animalDist)} m away · ${S.tools.bow ? 'bow' : 'spear'}` : (S.tools.bow ? 'Bow' : 'Spear'),
       ok:() => (Q.animal ? null : 'Look at an animal') || need(10), run: hunt },
