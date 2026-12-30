@@ -257,6 +257,11 @@ function buildTerrain(){
   const wg = new T.PlaneGeometry(SIZE * 1.6, SIZE * 1.6, 1, 1); wg.rotateX(-Math.PI / 2);
   waterMesh = new T.Mesh(wg, new T.MeshPhongMaterial({ color: cfg.water, shininess: 90, specular: 0x667788, transparent: true, opacity: .88 }));
   waterMesh.position.y = -.35; scene.add(waterMesh);
+  // land (not sea) past the edge of the map
+  if (cfg.pools || cfg.aurora){
+    const om = new T.MeshLambertMaterial({ color: new T.Color(cfg.colors.meadow).multiplyScalar(.8) });
+    for (const [w, d, x, z] of [[900, 250, 0, -324], [900, 250, 0, 324], [250, 400, -324, 0], [250, 400, 324, 0]]){ const m = new T.Mesh(new T.PlaneGeometry(w, d), om); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.4, z); scene.add(m); }
+  }
   // distant ridges
   if (cfg.ring){
     const rg = new T.CylinderGeometry(330, 330, 1, 200, 16, true), rp = rg.attributes.position, rc = [];
@@ -563,7 +568,7 @@ function buildHouse(level){
   const g = new T.Group(), base = new T.Group(); base.position.y = lift; g.add(base);
   const P = (o) => new T.MeshPhongMaterial(Object.assign({ shininess: 6, specular: 0x111111 }, o));
   const walls = cfg.walls || 'log', roofK = cfg.roof || 'plank';
-  const wallM = P(walls === 'adobe' ? { color: 0xc99566, map: groundDetail() } : walls === 'plank' ? { map: plankTex('#93805f', true, 3), color: cfg.wallTint || 0xd9dfd2 } : { map: barkTex(), color: 0xffd9ae });
+  const wallM = P(walls === 'adobe' ? { color: 0xb3a088, map: groundDetail() } : walls === 'plank' ? { map: plankTex('#93805f', true, 3), color: cfg.wallTint || 0xd9dfd2 } : { map: barkTex(), color: 0xffd9ae });
   const wood = P({ map: plankTex('#8a6440', true, 6) }), dark = P({ map: plankTex('#5b3f27', true, 9) }), light = P({ map: plankTex('#b58c5c', true, 12) }), iron = P({ color: 0x2b2c2e, shininess: 40 }), stone = P({ color: 0x8b857b, map: groundDetail() });
   const cloth = c => P({ map: canvasClothTex(c) }), glass = new T.MeshBasicMaterial({ color: 0xa9c8d6, transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide });
   const put = (m, x, y, z, par = base) => { m.position.set(x, y, z); par.add(m); return m; };

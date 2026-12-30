@@ -244,7 +244,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="world3d.js?v=maya"></script>
+<script src="world3d.js?v=sahara"></script>
 <script>
 /* ============================================================
    Storage + money
@@ -321,7 +321,13 @@ Object.assign(ANIMALS, {
 Object.assign(ANIMALS, {
   turkey:{ name:'Ocellated turkey', meat:2, hide:'turkey', tokens:7, chance:.52, danger:0, desc:'A wild turkey with shining blue and bronze feathers.' }
 });
+Object.assign(ANIMALS, {
+  gazelle:{ name:'Dorcas gazelle', meat:3, hide:'gazelle', tokens:18, chance:.34, danger:0, desc:'Small, quick, and made for the desert. It almost never needs to drink.' },
+  barbary:{ name:'Barbary sheep', meat:5, hide:'barbary', tokens:26, chance:.32, danger:0, desc:'Sandy-colored with big curved horns, standing on the rocks.' },
+  sandgrouse:{ name:'Sandgrouse', meat:1, hide:'grouse', tokens:4, chance:.55, danger:0, desc:'A desert bird that carries water to its chicks in its feathers.' }
+});
 const HIDES = {
+  gazelle:{ name:'Gazelle hide', price:560 }, barbary:{ name:'Barbary sheep hide', price:820 },
   turkey:{ name:'Turkey feathers', price:120 },
   sheep:{ name:'Dall sheep wool', price:800 }, caribou:{ name:'Caribou hide', price:900 }, moose:{ name:'Moose hide', price:2000 }, grizzly:{ name:'Grizzly fur', price:3000 },
   hare:  { name:'Hare pelt',       price:75   },
@@ -509,6 +515,13 @@ WORLDS.maya = {
   stew:'warm corn and turkey stew', wake:'You wake up under a giant ceiba tree. ', rescue:'The people of the city welcome you and walk with you', exitHint:'You hear drums in the distance. The Great City must be close!',
   regions:{ all:{ animals:{ deer:4, turkey:4, agouti:4, peccary:3, tapir:2 } } }
 };
+WORLDS.sahara = {
+  title:'Lost in the Sahara', riverName:'oasis', style:'desert', thirst:true, nightCold:9, rain:0, predator:{ name:'striped hyena', model:'wolf' }, bugs:false,
+  intro:`Your caravan is gone. All around you there is only sand. The days burn hot, the nights are freezing, and water means life. Watch your <b>Water</b> bar and walk to an oasis to drink. Hunt, build a mud-brick house, trade with the nomads, and find the desert highway.`,
+  fish:'desert tilapia', fishIcon:'🐟', fishLabel:'Fish the oasis', forage:{ label:'Gather dates', sub:'1 hr · sweet dates', found:'handfuls of sweet dates', item:'Dates', eat:'Eat dates' },
+  stew:'hot lentil stew with bread', wake:'You wake up with sand in your boots. ', rescue:'A truck stops and drives you', exitHint:'You hear a truck in the distance. The highway must be close!',
+  regions:{ all:{ animals:{ gazelle:5, hare:3, sandgrouse:4, barbary:3 } } }
+};
 
 /* ============================================================
    Game state
@@ -521,6 +534,7 @@ const SHELTERS = {
   log:   ['', 'tent', 'canvas wall tent', 'two-story cabin', 'log lodge'],
   stilt: ['', 'tent', 'palm shelter', 'two-story stilt house', 'river lodge']
 };
+SHELTERS.desert = ['', 'tent', 'nomad tent', 'two-story mud-brick house', 'desert villa'];
 const shelterName = l => SHELTERS[W.style][l];
 const WARM = [0, 6, 8, 13, 15];
 
@@ -579,10 +593,12 @@ function tick(dt, sleeping){
   if (near || sleeping) dw += WARM[c.shelter] * (near ? 1 : 0);
   if (sleeping && S.tools.blanket) dw += 3;
   S.warmth = clamp(S.warmth + dw * dt);
+  if (W.thirst){ const hot = S.hour > 10 && S.hour < 17; S.water = clamp((S.water ?? 80) - (sleeping ? 1.5 : hot ? 6 : 3) * dt * (Q.inside ? .5 : 1)); }
   S.food   = clamp(S.food - (sleeping ? 1.2 : 2.5) * dt);
   if (sleeping) S.energy = clamp(S.energy + 12 * dt);
   let dh = 0;
   if (S.food <= 0) dh -= 5;
+  if (W.thirst && S.water <= 0) dh -= 6;
   if (S.warmth <= 12) dh -= 5;
   if (S.sick > 0){ dh -= 3; S.sick = Math.max(0, S.sick - dt); if (S.sick === 0) say('You feel better.', 'good'); }
   if (S.food > 40 && S.warmth > 35 && S.sick <= 0) dh += 1.5;
@@ -613,7 +629,7 @@ function newDay(){
 function gameOver(){
   if (S.over) return;
   S.over = true; S.health = 0;
-  const why = S.food <= 0 ? 'You ran out of food.' : S.warmth <= 12 ? 'The cold was too much.' : 'Your injuries were too much.';
+  const why = W.thirst && S.water <= 0 ? 'You ran out of water.' : S.food <= 0 ? 'You ran out of food.' : S.warmth <= 12 ? 'The cold was too much.' : 'Your injuries were too much.';
   say('You did not make it. ' + why, 'bad'); save();
   modal(`<h3>You didn't make it</h3>
     <p>${why}</p>
@@ -682,6 +698,8 @@ const ACTIONS = {
         say(n ? `You find ${n} ${W.forage.found}.` : 'Nothing here but leaves. Try somewhere else.', n ? 'good' : 'bad'); } }
   ],
   food: [
+    { id:'drink', show:() => W.thirst, label:'Drink water', sub:'Fills your Water bar', ok:() => Q.water || Q.campground ? (S.water > 97 ? 'Not thirsty' : null) : 'Walk to an oasis',
+      run(){ S.water = 100; pass(.1); say('💧 You drink cool, clear water until you’re full.', 'good'); } },
     { id:'cook', label:() => canStove() ? 'Cook meat on the stove' : 'Roast meat on fire', sub:() => `${S.raw} raw · 30 min${canStove() ? ' · no fire needed' : ''}`,
       ok:() => S.raw < 1 ? 'No raw meat' : canStove() ? null : campOnly() || (!camp().lit ? (camp().shelter >= 3 ? 'Go inside to use the stove' : 'Light the fire first') : null),
       run(){ const st = canStove(), n = Math.min(S.raw, st && S.tools.stove ? 99 : 4); S.raw -= n; S.cooked += n; pass(.5); if (st) S.foodIn = true; else camp().fuel = clamp(camp().fuel - 5);
@@ -903,7 +921,7 @@ function renderStats(){
   $('#g-clock').textContent = `Day ${S.day} · ${timeStr(S.hour)}`;
   $('#g-where').textContent = Q.where || W.title;
   $('#g-sky').textContent = `${partOfDay(S.hour)} · camp fire ${c.lit ? Math.round(c.fuel) + '%' : 'out'}${S.rain > 0 ? ' · raining' : ''}`;
-  const bars = [['Health', S.health, 'var(--red)'], ['Food', S.food, 'var(--orange)'], ['Warmth', S.warmth, 'var(--gold)'], ['Energy', S.energy, 'var(--green)'], ['Fire', c.lit ? c.fuel : 0, '#ff7a1a']];
+  const bars = [['Health', S.health, 'var(--red)'], ['Food', S.food, 'var(--orange)'], ...(W.thirst ? [['Water', S.water ?? 80, 'var(--blue)']] : []), ['Warmth', S.warmth, 'var(--gold)'], ['Energy', S.energy, 'var(--green)'], ['Fire', c.lit ? c.fuel : 0, '#ff7a1a']];
   $('#bars').innerHTML = bars.map(([n, v, col]) => `<div class="bar"><span>${n}</span><div class="track"><div class="fill" style="width:${v}%;background:${col}"></div></div><span class="n">${Math.round(v)}</span></div>`).join('');
 }
 function render(){
@@ -922,7 +940,7 @@ function render(){
 }
 function actionState(){
   const out = {};
-  for (const [grp, list] of Object.entries(ACTIONS)) out[grp] = list.map(a => {
+  for (const [grp, list] of Object.entries(ACTIONS)) out[grp] = list.filter(a => !a.show || a.show()).map(a => {
     const why = S.over ? 'Game over' : a.ok();
     return { id: a.id, why, lab: typeof a.label === 'function' ? a.label() : a.label, sub: typeof a.sub === 'function' ? a.sub() : a.sub };
   });
@@ -943,6 +961,7 @@ function runAction(g, id){
 // the one big "Use" button / E key picks the most useful thing nearby
 function bestUse(){
   const c = camp();
+  if (W.thirst && Q.water && S.water < 70) return ['food', 'drink'];
   if (Q.animal) return ['gather', 'hunt'];
   if (Q.campground) return ['explore', 'trade'];
   if (Q.camp){
