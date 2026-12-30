@@ -244,7 +244,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="world3d.js?v=arctic"></script>
+<script src="world3d.js?v=island"></script>
 <script>
 /* ============================================================
    Storage + money
@@ -330,7 +330,13 @@ Object.assign(ANIMALS, {
   seal:{ name:'Ringed seal', meat:6, hide:'seal', tokens:26, chance:.36, danger:0, desc:'Resting on the ice next to its breathing hole.' },
   polar:{ name:'Polar bear', meat:10, hide:'polar', tokens:90, chance:.12, danger:.65, desc:'The biggest bear on Earth, white as the ice. Extremely dangerous if you miss.' }
 });
+Object.assign(ANIMALS, {
+  crab:{ name:'Coconut crab', meat:1, hide:'shell', tokens:5, chance:.62, danger:0, desc:'The biggest land crab in the world. It can crack a coconut open.' },
+  boar:{ name:'Wild pig', meat:5, hide:'peccary', tokens:16, chance:.38, danger:.3, desc:'Digging for roots under the palms. It has short, sharp tusks.' },
+  goat:{ name:'Wild goat', meat:4, hide:'goat', tokens:15, chance:.4, danger:0, desc:'Sailors left goats here long ago. Now they run wild.' }
+});
 const HIDES = {
+  shell:{ name:'Crab shell', price:90 }, goat:{ name:'Goat hide', price:480 },
   seal:{ name:'Seal skin', price:850 }, polar:{ name:'Polar bear fur', price:3800 },
   gazelle:{ name:'Gazelle hide', price:560 }, barbary:{ name:'Barbary sheep hide', price:820 },
   turkey:{ name:'Turkey feathers', price:120 },
@@ -534,6 +540,13 @@ WORLDS.arctic = {
   stew:'hot fish chowder', wake:'You climb down from the frozen ship onto the ice. ', rescue:'A dog sled team picks you up and carries you', exitHint:'You hear sled dogs barking. The ice road must be close!',
   regions:{ all:{ animals:{ whitehare:4, ptarmigan:3, seal:5, caribou:4, polar:2 } } }
 };
+WORLDS.island = {
+  title:'Castaway Island', riverName:'beach', style:'beach', tropic:true, village:true, nightCold:2, rain:.06, predator:{ name:'wild boar', model:'boar' }, bugs:false,
+  intro:`Your boat sank in a storm and the waves washed you up on a tropical island. There is ocean in every direction and no road out. Eat coconuts, fish, meet the island villages, build a beach house on stilts, and then <b>craft a raft at your workbench</b> to sail home.`,
+  fish:'snapper', fishIcon:'🐟', fishLabel:'Fish in the sea', forage:{ label:'Gather coconuts', sub:'1 hr · coconuts & mangos', found:'fresh coconuts and mangos', item:'Coconuts', eat:'Eat coconuts' },
+  stew:'fish and coconut stew', wake:'You wake up on a white sand beach. ', rescue:'A fishing boat spots your raft and takes you',
+  regions:{ all:{ animals:{ crab:6, boar:3, goat:4, turkey:3 } } }
+};
 
 /* ============================================================
    Game state
@@ -547,6 +560,7 @@ const SHELTERS = {
   stilt: ['', 'tent', 'palm shelter', 'two-story stilt house', 'river lodge']
 };
 SHELTERS.desert = ['', 'tent', 'nomad tent', 'two-story mud-brick house', 'desert villa'];
+SHELTERS.beach = ['', 'tent', 'palm shelter', 'two-story beach house', 'beach lodge'];
 const shelterName = l => SHELTERS[W.style][l];
 const WARM = [0, 6, 8, 13, 15];
 
@@ -765,6 +779,7 @@ const RECIPES = [
   { id:'jerky',   ic:'🥩', name:'Dried jerky ×2', need:{ raw:2, wood:1 }, give:() => { S.beans += 2; }, desc:'Camp food that never spoils' },
   { id:'aid',     ic:'🩹', name:'First-aid kit',  need:{ berries:3, hides:1 }, give:() => { S.firstaid++; }, desc:'+40 health' },
   { id:'canoe',   ic:'🛶', name:'Dugout canoe',   need:{ logs:12, hides:2 }, tool:'canoe', desc:'Paddle across deep water' },
+  { id:'raft',    ic:'⛵', only:'island', name:'Sailing raft', need:{ logs:20, wood:10, hides:3 }, desc:'Your way off the island!', end:() => { closeModal(); S.escaped = true; HOOKS.escaped({ label:'open sea', town:'the mainland harbor' }); } },
   { id:'table',   ic:'🪑', name:'Table + chairs', need:{ logs:4, wood:4 }, decor:'table', desc:'Shows up in your cabin · +15 tokens' },
   { id:'shelf',   ic:'📚', name:'Bookshelf',      need:{ logs:3, wood:4 }, decor:'shelf', desc:'Shows up in your cabin · +15 tokens' },
   { id:'rug',     ic:'🐾', name:'Fur rug',        need:{ hides:2 }, decor:'rug', desc:'Shows up in your cabin · +15 tokens' },
@@ -847,7 +862,7 @@ function animalSVG(id){
 /* ---------- big map ---------- */
 function openMap(){
   const found = (S.found || []).length;
-  modal(`<h3>Map</h3><p>Dark areas are places you haven’t explored yet. Find ${villagey() ? 'villages' : 'campgrounds'} to trade, and find the road out to get rescued.</p>
+  modal(`<h3>Map</h3><p>Dark areas are places you haven’t explored yet. Find ${villagey() ? 'villages' : 'campgrounds'} to trade, and ${World3D.exitInfo() ? 'find the way out to get rescued' : 'craft a raft at your workbench to escape'}.</p>
     <canvas id="bigmap" width="600" height="600" style="width:100%;height:auto;border-radius:10px;display:block"></canvas>
     <p style="margin-top:10px;font-size:13px;color:var(--muted)">⌂ House shape: your camp · ■ Square: ${villagey() ? 'villages' : 'campgrounds'} found, ${found} of 3 · ★ Star: ${!World3D.exitInfo() ? 'no road here. Craft a raft to escape!' : S.seenExit ? World3D.exitInfo().town : 'the way out (not found yet)'}</p>
     <div class="row"><button class="btn" data-close>Close</button></div>`, box => World3D.drawBigMap(box.querySelector('#bigmap')));
@@ -1190,7 +1205,7 @@ function startWorld(id, fresh=false){
     $('#loading').hidden = true; render();
     if (locked(id) && S.day > 1) return trialOver();
     if (S.log.length <= 1) modal(`<h3>${W.title}</h3><p>${W.intro}</p>
-      <p style="color:var(--muted);font-size:14px">You start at your campsite with a tent and a fire. Walk around with ${matchMedia('(pointer:coarse)').matches ? 'the joystick (drag the screen to look)' : 'W A S D (drag the screen to look)'}. Chop trees, hunt, find ${villagey() ? 'villages' : 'campgrounds'} to trade, and look for the way back to civilization.</p><p><b>At night:</b> a burning fire or food left out brings animals into your camp. Put out the fire and carry your food inside before you sleep. Build the two-story cabin and nothing can get in.</p>
+      <p style="color:var(--muted);font-size:14px">You start at your campsite with a tent and a fire. Walk around with ${matchMedia('(pointer:coarse)').matches ? 'the joystick (drag the screen to look)' : 'W A S D (drag the screen to look)'}. Chop trees, hunt, find ${villagey() ? 'villages' : 'campgrounds'} to trade, and ${World3D.exitInfo() ? 'look for the way back to civilization' : 'craft a raft at the workbench in your house to sail home'}.</p><p><b>At night:</b> a burning fire or food left out brings animals into your camp. Put out the fire and carry your food inside before you sleep. Build the two-story cabin and nothing can get in.</p>
       <div class="row"><button class="btn gold" data-close>Start surviving</button></div>`);
   }, 30);
 }
