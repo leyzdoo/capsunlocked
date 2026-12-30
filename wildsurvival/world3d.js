@@ -563,7 +563,7 @@ function buildHouse(level){
   const g = new T.Group(), base = new T.Group(); base.position.y = lift; g.add(base);
   const P = (o) => new T.MeshPhongMaterial(Object.assign({ shininess: 6, specular: 0x111111 }, o));
   const walls = cfg.walls || 'log', roofK = cfg.roof || 'plank';
-  const wallM = P(walls === 'adobe' ? { color: 0xc99566, map: groundDetail() } : walls === 'plank' ? { map: plankTex('#9a7448', true, 3) } : { map: barkTex(), color: 0xffd9ae });
+  const wallM = P(walls === 'adobe' ? { color: 0xc99566, map: groundDetail() } : walls === 'plank' ? { map: plankTex('#93805f', true, 3), color: cfg.wallTint || 0xd9dfd2 } : { map: barkTex(), color: 0xffd9ae });
   const wood = P({ map: plankTex('#8a6440', true, 6) }), dark = P({ map: plankTex('#5b3f27', true, 9) }), light = P({ map: plankTex('#b58c5c', true, 12) }), iron = P({ color: 0x2b2c2e, shininess: 40 }), stone = P({ color: 0x8b857b, map: groundDetail() });
   const cloth = c => P({ map: canvasClothTex(c) }), glass = new T.MeshBasicMaterial({ color: 0xa9c8d6, transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide });
   const put = (m, x, y, z, par = base) => { m.position.set(x, y, z); par.add(m); return m; };
@@ -966,7 +966,7 @@ function buildMapBase(){
   const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d'), img = g.createImageData(200, 200), C = cfg.colors, tmp = new T.Color();
   for (let j = 0; j < 200; j++) for (let i = 0; i < 200; i++){
     const x = i * 2 - HALF + 1, z = j * 2 - HALF + 1, h = heightAt(x, z), sl = slopeAt(x, z); let col;
-    if (h < -.3) col = cfg.treeType === 'broad' ? [120, 96, 60] : (tmp.setHex(cfg.water), [tmp.r * 255 * 1.25, tmp.g * 255 * 1.2, tmp.b * 255 * 1.2]);
+    if (h < -.3) col = (tmp.setHex(cfg.water), [tmp.r * 255 * 1.25, tmp.g * 255 * 1.2, tmp.b * 255 * 1.2]);
     else { tmp.setHex(C.meadow); if (forestMask(x, z) > cfg.forestCut) tmp.setHex(C.forest).multiplyScalar(.8); if (sl > .6) tmp.setHex(C.rock); for (const [gx, gz] of cfg.geysers) if (Math.hypot(x - gx, z - gz) < 18) tmp.setHex(C.special);
       const shade = .8 + Math.max(-.2, Math.min(.3, (heightAt(x - 2, z - 2) - h) * -.08)); col = [tmp.r * 255 * shade, tmp.g * 255 * shade, tmp.b * 255 * shade]; }
     const o = (j * 200 + i) * 4; img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;

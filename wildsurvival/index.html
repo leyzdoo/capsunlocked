@@ -244,7 +244,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="world3d.js?v=denali"></script>
+<script src="world3d.js?v=maya"></script>
 <script>
 /* ============================================================
    Storage + money
@@ -318,7 +318,11 @@ Object.assign(ANIMALS, {
   moose:{ name:'Bull moose', meat:12, hide:'moose', tokens:60, chance:.2, danger:.45, desc:'Taller than a horse, with antlers six feet wide. Do not make him angry.' },
   grizzly:{ name:'Grizzly bear', meat:8, hide:'grizzly', tokens:70, chance:.14, danger:.6, desc:'The king of Denali, digging for roots. Very dangerous if you miss.' }
 });
+Object.assign(ANIMALS, {
+  turkey:{ name:'Ocellated turkey', meat:2, hide:'turkey', tokens:7, chance:.52, danger:0, desc:'A wild turkey with shining blue and bronze feathers.' }
+});
 const HIDES = {
+  turkey:{ name:'Turkey feathers', price:120 },
   sheep:{ name:'Dall sheep wool', price:800 }, caribou:{ name:'Caribou hide', price:900 }, moose:{ name:'Moose hide', price:2000 }, grizzly:{ name:'Grizzly fur', price:3000 },
   hare:  { name:'Hare pelt',       price:75   },
   grouse:{ name:'Grouse feathers', price:30   },
@@ -353,10 +357,12 @@ const CATALOG = [
   { id:'compass', name:'Compass', price:12, kw:'compass north direction', desc:'Shows which way you face and which way camp is.' },
   { id:'canoe',   name:'Canoe + paddles', price:900, kw:'canoe boat river lake water', desc:'Paddle across deep water. Just walk in.' },
   { id:'binoc',   name:'Binoculars', price:75, kw:'binoculars zoom see far', desc:'Adds a Zoom button to spot animals far away.' },
-  { id:'net',     name:'Mosquito net', only:['amazon'], price:8, kw:'mosquito net bugs sleep fever', desc:'Sleep without bug bites. No more jungle fever.' },
-  { id:'tarp',    name:'Rain tarp', only:['amazon'], price:14, kw:'tarp rain cover dry', desc:'Keeps rain off your fire even without a shelter.' }
+  { id:'net',     name:'Mosquito net', only:['amazon','maya'], price:8, kw:'mosquito net bugs sleep fever', desc:'Sleep without bug bites. No more jungle fever.' },
+  { id:'tarp',    name:'Rain tarp', only:['amazon','maya','island'], price:14, kw:'tarp rain cover dry', desc:'Keeps rain off your fire even without a shelter.' }
 ];
-const itemName = i => (i.names && i.names[worldId]) || i.name;
+const villagey = () => W.style === 'stilt' || W.village;
+const KITS = { walltent:2, kit:3, lodge:4 };
+const itemName = i => KITS[i.id] ? 'Campsite upgrade: ' + SHELTERS[W.style][KITS[i.id]] : i.id === 'axe' && W.tropic ? 'Steel machete' : (i.names && i.names[worldId]) || i.name;
 const TOOLS = ['axe','bow','line','blanket','spray','net','tarp','window','stove','lantern','compass','canoe','binoc'];
 
 const YS_MAP = `
@@ -496,6 +502,13 @@ WORLDS.denali = {
   stew:'hot caribou stew', wake:'You climb out of the plane wreck into the snow. ',
   regions:{ all:{ animals:{ whitehare:4, ptarmigan:4, caribou:5, sheep:4, moose:3, grizzly:2 } } }
 };
+WORLDS.maya = {
+  title:'Survive the Maya', riverName:'Jade River', style:'stilt', tropic:true, nightCold:3, rain:.08, predator:{ name:'jaguar', model:'jaguar' }, bugs:true,
+  intro:`You are lost in the rainforest in the time of the ancient Maya. A great stone pyramid rises over the trees near your camp. Hunt and fish, trade in the villages, build a house on stilts, and follow the white stone road to the Great City.`,
+  fish:'river cichlids', fishIcon:'🐟', fishLabel:'Fish the Jade River', forage:{ label:'Gather cacao & fruit', sub:'1 hr · cacao, papaya', found:'handfuls of cacao pods and papaya', item:'Fruit', eat:'Eat fruit' },
+  stew:'warm corn and turkey stew', wake:'You wake up under a giant ceiba tree. ', rescue:'The people of the city welcome you and walk with you', exitHint:'You hear drums in the distance. The Great City must be close!',
+  regions:{ all:{ animals:{ deer:4, turkey:4, agouti:4, peccary:3, tapir:2 } } }
+};
 
 /* ============================================================
    Game state
@@ -550,7 +563,7 @@ function tick(dt, sleeping){
   if (c.lit){ c.fuel -= (c.shelter >= 3 ? 5 : 7) * dt; if (c.fuel <= 0){ c.fuel = 0; c.lit = false; say('Your campfire burned out.', 'bad'); } }
   // weather
   if (S.rain > 0){ S.rain -= dt; if (S.rain <= 0){ S.rain = 0; say('The rain stops. Everything drips.'); } }
-  else if (Math.random() < W.rain * dt){ S.rain = 1 + Math.random() * 2.5; say(W.style === 'stilt' ? '🌧 A tropical downpour hammers the jungle.' : '🌧 Cold rain starts falling.', 'bad'); }
+  else if (Math.random() < W.rain * dt){ S.rain = 1 + Math.random() * 2.5; say(W.tropic ? '🌧 A tropical downpour hammers the jungle.' : '🌧 Cold rain starts falling.', 'bad'); }
   if (S.rain > 0 && c.lit && c.shelter < 2 && !S.tools.tarp){
     c.fuel -= 14 * dt; if (c.fuel <= 0){ c.fuel = 0; c.lit = false; say('The rain drowns your campfire! A wall tent or rain tarp keeps it dry.', 'bad'); }
   }
@@ -804,9 +817,9 @@ function animalSVG(id){
 /* ---------- big map ---------- */
 function openMap(){
   const found = (S.found || []).length;
-  modal(`<h3>Map</h3><p>Dark areas are places you haven’t explored yet. Find ${W.style === 'stilt' ? 'river villages' : 'campgrounds'} to trade, and find the road out to get rescued.</p>
+  modal(`<h3>Map</h3><p>Dark areas are places you haven’t explored yet. Find ${villagey() ? 'villages' : 'campgrounds'} to trade, and find the road out to get rescued.</p>
     <canvas id="bigmap" width="600" height="600" style="width:100%;height:auto;border-radius:10px;display:block"></canvas>
-    <p style="margin-top:10px;font-size:13px;color:var(--muted)">⌂ House shape: your camp · ■ Square: ${W.style === 'stilt' ? 'villages' : 'campgrounds'} found, ${found} of 3 · ★ Star: ${!World3D.exitInfo() ? 'no road here. Craft a raft to escape!' : S.seenExit ? World3D.exitInfo().town : 'the way out (not found yet)'}</p>
+    <p style="margin-top:10px;font-size:13px;color:var(--muted)">⌂ House shape: your camp · ■ Square: ${villagey() ? 'villages' : 'campgrounds'} found, ${found} of 3 · ★ Star: ${!World3D.exitInfo() ? 'no road here. Craft a raft to escape!' : S.seenExit ? World3D.exitInfo().town : 'the way out (not found yet)'}</p>
     <div class="row"><button class="btn" data-close>Close</button></div>`, box => World3D.drawBigMap(box.querySelector('#bigmap')));
 }
 
@@ -816,7 +829,7 @@ function openVillage(cg){
   const hideRows = Object.entries(S.hides).filter(([, n]) => n > 0).map(([k, n]) =>
     `<div class="item"><div class="grow"><b>${HIDES[k].name} ×${n}</b><small>They pay ${fmtMoney(HIDES[k].price)} each</small></div><button class="btn" data-sell="${k}">Sell 1</button></div>`).join('');
   modal(`<h3>${place}</h3>
-    <p>${W.style === 'stilt' ? 'Wooden houses on stilts and canoes pulled up on the mud. The villagers are friendly and want to trade.' : 'Tents, a ranger hut, and a crackling fire. The campers and the ranger are happy to trade.'}</p>
+    <p>${villagey() ? 'Wooden houses on stilts and canoes pulled up on the mud. The villagers are friendly and want to trade.' : 'Tents, a ranger hut, and a crackling fire. The campers and the ranger are happy to trade.'}</p>
     ${hideRows || '<p style="color:var(--muted)">You have no furs or hides to trade yet. Go hunting!</p>'}
     ${S.raw ? `<div class="item"><div class="grow"><b>Raw meat ×${S.raw}</b><small>They pay ${fmtMoney(80)} each</small></div><button class="btn" data-sell="raw">Sell 1</button></div>` : ''}
     <div class="item"><div class="grow"><b>Hot stew</b><small>Eat now · +40 food</small></div><span class="price">2 tokens</span><button class="btn" data-buy="stew">Buy</button></div>
@@ -965,7 +978,7 @@ const HOOKS = {
   say, save,
   get exitHint(){ return W.exitHint || 'You hear a car in the distance. A road must be close!'; },
   foundCamp(c){
-    say(`🏕 You found ${c.name}! ${W.style === 'stilt' ? 'Villagers wave from their stilt houses.' : 'There are campers and a ranger here.'} It’s marked on your map.`, 'good');
+    say(`🏕 You found ${c.name}! ${villagey() ? 'Villagers wave from their stilt houses.' : 'There are campers and a ranger here.'} It’s marked on your map.`, 'good');
     award(20, 'found ' + c.name); render();
   },
   escaped(ex){
@@ -1146,7 +1159,7 @@ function startWorld(id, fresh=false){
     $('#loading').hidden = true; render();
     if (locked(id) && S.day > 1) return trialOver();
     if (S.log.length <= 1) modal(`<h3>${W.title}</h3><p>${W.intro}</p>
-      <p style="color:var(--muted);font-size:14px">You start at your campsite with a tent and a fire. Walk around with ${matchMedia('(pointer:coarse)').matches ? 'the joystick (drag the screen to look)' : 'W A S D (drag the screen to look)'}. Chop trees, hunt, find ${W.style === 'stilt' ? 'river villages' : 'campgrounds'} to trade, and look for the way back to civilization.</p><p><b>At night:</b> a burning fire or food left out brings animals into your camp. Put out the fire and carry your food inside before you sleep. Build the two-story cabin and nothing can get in.</p>
+      <p style="color:var(--muted);font-size:14px">You start at your campsite with a tent and a fire. Walk around with ${matchMedia('(pointer:coarse)').matches ? 'the joystick (drag the screen to look)' : 'W A S D (drag the screen to look)'}. Chop trees, hunt, find ${villagey() ? 'villages' : 'campgrounds'} to trade, and look for the way back to civilization.</p><p><b>At night:</b> a burning fire or food left out brings animals into your camp. Put out the fire and carry your food inside before you sleep. Build the two-story cabin and nothing can get in.</p>
       <div class="row"><button class="btn gold" data-close>Start surviving</button></div>`);
   }, 30);
 }
