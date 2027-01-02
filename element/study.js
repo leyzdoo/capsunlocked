@@ -10,9 +10,9 @@ const key=(a,b)=>[a,b].sort().join('|');
 const hash=(seed,text)=>{let h=seed>>>0;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
 const entropy=p=>p<=0||p>=1?0:-p*Math.log(p)-(1-p)*Math.log(1-p);
 class ElementStudy{
- constructor(catalog,seed=1){
+ constructor(catalog,seed=1,opening=null){
   this.settings=catalog.settings;this.features=catalog.features;this.seed=seed>>>0;this.byId=Object.fromEntries(this.settings.map(s=>[s.id,s]));
-  this.index=Object.fromEntries(this.settings.map((s,i)=>[s.id,i]));this.anchors=this.settings.filter(s=>s.representative);
+  this.index=Object.fromEntries(this.settings.map((s,i)=>[s.id,i]));this.anchors=this.settings.filter(s=>s.representative);this.opening=opening&&this.byId[opening.left]?.representative&&this.byId[opening.right]?.representative&&opening.left!==opening.right?opening:null;
   this.votes=[];this.training=[];this.checks=[];this.seen=new Set();this.repeated=new Set();this.exposure={};this.wins={};this.losses={};this.leftCount={};this.rightCount={};this.logWeights=this.settings.map(()=>0);this.posterior=this.settings.map(()=>1/this.settings.length);this.champion=null;this.finalists=[];this.confirmed=[];
   this.dist=this.settings.map((a,i)=>this.settings.map((b,j)=>{
    const d=this.features.reduce((n,f)=>n+((a.attributes[f]??0)-(b.attributes[f]??0))**2,0)/this.features.length;
@@ -35,6 +35,7 @@ class ElementStudy{
  }
  nextPair(){
   const r=this.votes.length;if(r>=TOTAL)return null;if(r>=FIT_ROUNDS)return this.validation(r);
+  if(r===0&&this.opening)return {left:this.opening.left,right:this.opening.right,kind:"explore",expected:null};
   if(r<8){
    const unshown=this.anchors.filter(s=>!this.exposure[s.id]);let best=null,high=-Infinity;
    for(let i=0;i<unshown.length;i++)for(let j=i+1;j<unshown.length;j++){const a=unshown[i].id,b=unshown[j].id,score=this.dist[this.index[a]][this.index[b]]+hash(this.seed,key(a,b))*1e-14;if(score>high){high=score;best=[a,b]}}
