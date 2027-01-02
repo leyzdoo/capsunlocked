@@ -41,6 +41,7 @@ body.primer-mode .primer button{color:#070707;border-color:#070707}
 @media(max-width:600px) and (orientation:portrait){.app{padding-left:10px;padding-right:10px;gap:8px}.pair{gap:6px}}
 @media(max-height:450px) and (orientation:landscape){.app{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:5px}.head,.pair,.progress{max-width:calc((100svh - 78px) * 2)}.pair{gap:8px}.question{margin:0}.progress{margin:2px auto}}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
+.affirmation{font:normal clamp(17px,2vw,24px)/1.5 Georgia,serif;color:#e2e1da}.confirmation{font-size:15px;margin-top:6px}.alternate-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.alternate-options button{display:flex;flex-direction:column-reverse;gap:5px;background:transparent;border:1px solid #aaa;padding:5px;font-size:11px;text-align:left}.alternate-options img{width:100%;aspect-ratio:1.4;object-fit:cover}@media(max-height:450px) and (orientation:landscape){.affirmation{font-size:15px}.story{gap:7px}.alternate-options img{max-height:70px}}
 </style></head><body><main id="app" class="app intro-mode">
 <section id="intro" class="intro">
  <div class="wordmark">element.</div>
@@ -63,4 +64,4 @@ body.primer-mode .primer button{color:#070707;border-color:#070707}
 <div id="reveal-message" class="reveal-message" aria-live="polite"></div>
 <img id="reveal-photo" class="reveal-photo" alt="">
 <button id="reveal-controls" class="reveal-controls" type="button">See your result</button>
-</section><script src="./catalog.js"></script><script src="./study.js"></script><script src="./game.js"></script></body></html>
+</section><script src="./catalog.js"></script><script src="./study.js"></script><script src="./affirmation.js"></script><script src="./feedback-config.js"></script><script src="./feedback.js"></script><script src="./game.js"></script></body></html>
