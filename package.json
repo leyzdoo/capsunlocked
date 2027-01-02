@@ -2,6 +2,8 @@
   "name": "capsunlocked",
   "private": true,
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "2.9.0",
+    "@vercel/functions": "4.0.10",
+    "ws": "8.23.4"
   }
 }
