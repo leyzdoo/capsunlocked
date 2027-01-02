@@ -260,7 +260,12 @@ const B=[
  {id:'h11',n:'Ridge Gigantic House',x:46,z:188,w:26,d:20,h:11,c:'#d9f0d0',door:'n',house:1,tier:4,price:1250000,street:171},
  {id:'h12',n:'Lakeview Mansion',x:-50,z:222,w:30,d:20,h:12,c:'#ffffff',door:'s',house:1,tier:5,price:2200000,street:240},
  {id:'d1',n:'Dream Lot East',x:50,z:222,w:30,d:20,h:10,c:'#e9d6f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:240},
- {id:'d2',n:'Dream Lot South',x:0,z:275,w:30,d:20,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:250}];
+ {id:'d2',n:'Dream Lot South',x:-50,z:275,w:30,d:20,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:250},
+ // Lakeside Estates, past Uphill Heights: more dream lots around a lake
+ {id:'d3',n:'Lakeside Lot 1',x:-50,z:322,w:30,d:20,h:10,c:'#cfe3f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:335},
+ {id:'d4',n:'Lakeside Lot 2',x:50,z:322,w:30,d:20,h:10,c:'#f3c9a8',door:'s',house:1,tier:6,dream:1,price:3000000,street:335},
+ {id:'d5',n:'Lakeside Lot 3',x:-55,z:405,w:30,d:20,h:10,c:'#d9f0d0',door:'s',house:1,tier:6,dream:1,price:3000000,street:420},
+ {id:'d6',n:'Lakeside Lot 4',x:55,z:405,w:30,d:20,h:10,c:'#e9d6f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:420}];
 const TIERS=['Apartment','Cottage','House','Big House','Gigantic House','Mansion','Dream Home'];
 const DREAMS=[{id:'cabin',n:'Giant log cabin',price:3000000},{id:'beach',n:'Beach house with palm trees',price:3500000},{id:'tree',n:'Treehouse',price:4000000},{id:'modern',n:'Modern glass villa with a pool',price:5000000},
  {id:'dome',n:'Space dome',price:6000000},{id:'castle',n:'Castle',price:8000000},{id:'tower',n:'Sky tower penthouse',price:12000000}];
@@ -397,7 +402,7 @@ function terrain(x,z){if(!EARTH.ready)return -0.05;
   const sq=Math.max(Math.abs(x),Math.abs(z));if(sq<122)return -0.05;
   let h=landRaw(x,z)-BASE;
   if(sq<320){const w=1-sstep(122,320,sq);h=h*(1-w)-0.05*w}
-  if(Math.abs(x)<150&&z>100&&z<310){const w=(1-sstep(125,150,Math.abs(x)))*(1-sstep(290,310,z));h=h*(1-w)-0.05*w}
+  if(Math.abs(x)<150&&z>100&&z<530){const w=(1-sstep(125,150,Math.abs(x)))*(1-sstep(505,530,z));h=h*(1-w)-0.05*w}
   if(x>110&&x<520&&Math.abs(z)<60){const w=(1-sstep(7,30,Math.abs(z)))*(1-sstep(480,520,x));h=h*(1-w)-0.05*w}
   for(const c of CITIES){const dx=wrapD(x-c.x),dz=z-c.z;if(Math.abs(dx)>CR+400||Math.abs(dz)>CR+400)continue;if(c.h==null)c.h=Math.max(WY+0.9,landRaw(c.x,c.z)-BASE);const dc=Math.hypot(dx,dz);if(dc<CR+80){const w=1-sstep(CR,CR+70,dc);h=h*(1-w)+c.h*w}}
   for(const a of AIR){const ax=a.city?wrapD(x-a.I.x)+a.I.x:x;if(Math.abs(ax-a.I.x)+Math.abs(z-a.I.z)>520)continue;const gy=a.city?(a.city.h??0):0;const s=segDist(ax,z,a.I,a.L);const along=Math.max(0,-s.t*a.len,(s.t-1)*a.len);const d=Math.max(s.d,along*0.6);const w=1-sstep(40,80,d);if(w>0)h=h*(1-w)+gy*w;
@@ -433,7 +438,7 @@ function buildTerrain(i,j,seg){const g=new THREE.PlaneGeometry(CH,CH,seg,seg);g.
     if(x>110&&x<500&&Math.abs(z)<6)_c.copy(C_ROAD);
     _c.offsetHSL(0,0,(nz-0.5)*0.05);col[k*3]=_c.r;col[k*3+1]=_c.g;col[k*3+2]=_c.b}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,terrMat);m.position.set(cx,0,cz);m.receiveShadow=true;scene.add(m);return m}
-function treeOK(x,z,h){if(h<WY+0.8)return false;if(Math.abs(x)<140&&z>100&&z<305)return false;const sq=Math.max(Math.abs(x),Math.abs(z));if(sq<140)return false;if(x>100&&x<520&&Math.abs(z)<16)return false;
+function treeOK(x,z,h){if(h<WY+0.8)return false;if(Math.abs(x)<140&&z>100&&z<520)return false;const sq=Math.max(Math.abs(x),Math.abs(z));if(sq<140)return false;if(x>100&&x<520&&Math.abs(z)<16)return false;
   for(const a of AIR){if(Math.abs(wrapD(x-a.I.x))>500)continue;const s=segDist(wrapD(x-a.I.x)+a.I.x,z,a.I,a.L);if(s.d<95&&s.t>-0.5&&s.t<1.5)return false;if(a.id==='home'&&z>-5&&z<70&&Math.abs(x-a.I.x-40)<30)return false}
   for(const c of CITIES)if(Math.hypot(wrapD(x-c.x),z-c.z)<CR+20)return false;return true}
 function buildTrees(i,j){if(!EARTH.ready)return null;const R=rng(i*7919+j*104729+11),cx=i*CH,cz=j*CH,pine=[],leaf=[];const lat=latOf(cz);
@@ -663,9 +668,21 @@ function building(b){if(b.dream){dreamLot(b);return}
 B.forEach(building);
 /* Uphill Heights streets, south of town through the south gate */
 {const rd=(w,d,x,z)=>{const m=box(w,0.1,d,tmatRep(roadT,Math.max(1,w/10),Math.max(1,d/10)),x,0.04,z,scene,false);m.receiveShadow=true};
- rd(10,134,0,183);rd(230,10,0,166);rd(230,10,0,245);
- for(const z of[166,245])for(let x=-110;x<=110;x+=28){box(0.25,5,0.25,'#555',x,2.5,z-6.5,scene,false);box(0.25,5,0.25,'#555',x,2.5,z+6.5,scene,false)}
- const t=signTex('UPHILL HEIGHTS','#1d2433','#ffd166');const m=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(14,3.6,124);scene.add(m);box(0.2,3,0.2,'#666',14,1.5,124)}
+ rd(10,314,0,273);rd(230,10,0,166);rd(230,10,0,245);rd(230,10,0,340);rd(230,10,0,425);
+ for(const z of[166,245,340,425])for(let x=-110;x<=110;x+=28){if(Math.abs(x)<8)continue;box(0.25,5,0.25,'#555',x,2.5,z-6.5,scene,false);box(0.25,5,0.25,'#555',x,2.5,z+6.5,scene,false)}
+ const t=signTex('UPHILL HEIGHTS','#1d2433','#ffd166');const m=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(14,3.6,124);scene.add(m);box(0.2,3,0.2,'#666',14,1.5,124);
+ const t2=signTex('LAKESIDE ESTATES ↓','#1d2433','#7fd3ff'),m2=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t2,side:THREE.DoubleSide}));m2.position.set(12,3.6,256);scene.add(m2);box(0.2,3,0.2,'#666',12,1.5,256);
+ const t3=signTex('LAKESIDE ESTATES','#1d2433','#7fd3ff'),m3=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t3,side:THREE.DoubleSide}));m3.position.set(12,3.6,300);scene.add(m3);box(0.2,3,0.2,'#666',12,1.5,300);
+ // the lake: beach, water, a dock you can fish from, benches and trees
+ const LX=0,LZ=468,LR=30;const beach=new THREE.Mesh(new THREE.CircleGeometry(LR+6,48),mat('#eedc9a'));beach.rotation.x=-Math.PI/2;beach.position.set(LX,0.07,LZ);scene.add(beach);
+ const lake=new THREE.Mesh(new THREE.CircleGeometry(LR,48),new THREE.MeshStandardMaterial({color:'#3fa2d8',roughness:0.15,metalness:0.1}));lake.rotation.x=-Math.PI/2;lake.position.set(LX,0.1,LZ);scene.add(lake);
+ for(const [x,z,w,d] of[[LX-11.8,LZ-15,20,12],[LX+11.8,LZ-15,20,12],[LX,LZ+6,LR*1.4,30],[LX-LR*0.82,LZ,LR*0.3,LR*0.9],[LX+LR*0.82,LZ,LR*0.3,LR*0.9],[LX,LZ+LR*0.82,LR*0.9,LR*0.3]])addSolid(x,z,w,d);
+ box(3,0.3,16,'#8a6a45',LX,0.45,LZ-LR+6,scene);for(let k=0;k<=16;k+=4)for(const sx of[-1.3,1.3])box(0.25,1.2,0.25,'#5a4030',LX+sx,0.1,LZ-LR-2+k,scene,false);
+ const dock=new THREE.Mesh(new THREE.RingGeometry(0.6,0.8,32),new THREE.MeshBasicMaterial({color:'#ffcf33',transparent:true,opacity:.85}));dock.rotation.x=-Math.PI/2;dock.position.set(LX,0.65,LZ-LR+12);scene.add(dock);
+ wspot(LX,LZ-LR+12,'🎣 Fish off the dock',()=>openPanel('Lakeside dock',`<p>Cast a line into the lake for an hour. Sell what you catch at the dock.</p><div class="opts">${opt('fish','Fish for an hour','Relaxing, +8 energy','Free')}${opt('swim','Go for a swim (30 min)','+ fitness, uses 6 energy','Free')}</div>`,
+  {fish(){advance(60,'awake');S.energy=clamp(S.energy+8,0,100);const f=pick([['a small perch',6],['a sunfish',8],['a big bass',25],['a rainbow trout',30],['an old boot',0],['a huge catfish',45]]);S.money+=f[1];toast(f[1]?'🎣 You caught '+f[0]+' and sold it for '+fmt(f[1])+'!':'🎣 You caught '+f[0]+'. Better luck next time!');closePanel();hud()},
+   swim(){if(tired(6))return;advance(30,'work');S.energy-=6;S.fit=Math.min(100,(S.fit||40)+0.8);toast('🏊 Nice swim! Fitness is going up.');closePanel();hud()}}));
+ for(const a of[0.6,1.2,1.9,2.5,-0.6,-1.2,-1.9,-2.5]){const x=LX+Math.sin(a)*(LR+11),z=LZ-Math.cos(a)*(LR+11);if(Math.abs(a)<0.9){box(2.2,0.45,0.7,'#8a5a2b',x,0.55,z,scene);continue}tree(x,z,1.1)}}
 /* dream lots: an empty lot until you build your dream home there */
 function dreamLot(b){box(b.w+4,0.15,b.d+14,'#79c75a',b.x,0.08,b.z,scene,false);const sd=b.door==='n'?-1:1,dp=doorPos(b);
   const t=signTex('DREAM LOT · BUILD ANYTHING','#ffd166','#1d2433');const m=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(b.x+b.w/2-3,1.9,b.z+sd*(b.d/2+5));scene.add(m);box(0.15,1.2,0.15,'#7a5230',b.x+b.w/2-3,0.6,b.z+sd*(b.d/2+5));b.saleSign=m;
@@ -954,7 +971,7 @@ function house(b){const own=S.houses.includes(b.id);const others=room?peersNow.f
 function salePanel(b){const bt=bestTier(),t=b.tier||1,next=TIERS[Math.min(6,bt+1)];
   if(b.dream&&S.dream){openPanel(b.n,`<p>You already built your dream home on ${esc((byId[S.dream.lot]||b).n)}. Go there to redesign it.</p>${ladderHtml()}`,{});return}
   if(t<=bt&&bt<6){openPanel(b.n,`<p>A ${TIERS[t]} for ${fmt(b.price)}.</p><p>You already have a ${TIERS[bt]}. Homes only move up the ladder, so your next step is a <b>${next}</b>.</p>${ladderHtml()}`,{});return}
-  if(t>bt+1){openPanel(b.n,`<p>This is a <b>${TIERS[t]}</b>${b.dream?'':' for '+fmt(b.price)}.</p><p>Move up one step at a time. Your next step is a <b>${next}</b>${next==='Cottage'?': Maple or Birch Cottage on the south street':next==='House'?': the houses on the south street':next==='Mansion'?': Hilltop Mansion or Lakeview Mansion':' in Uphill Heights, just south of town'}.</p>${ladderHtml()}`,{});return}
+  if(t>bt+1){openPanel(b.n,`<p>This is a <b>${TIERS[t]}</b>${b.dream?'':' for '+fmt(b.price)}.</p><p>Move up one step at a time. Your next step is a <b>${next}</b>${next==='Cottage'?': Maple or Birch Cottage on the south street':next==='House'?': the houses on the south street':next==='Mansion'?': Hilltop Mansion or Lakeview Mansion':next==='Dream Home'?': a dream lot in Uphill Heights or Lakeside Estates':' in Uphill Heights, just south of town'}.</p>${ladderHtml()}`,{});return}
   if(b.dream){dreamPanel(b);return}
   const h=topHome(),cr=tradeIn(),net=Math.max(0,b.price-cr),down=Math.round(net*0.1);
   openPanel(b.n,`<p>${TIERS[t]} for sale: <span class="tier">${fmt(b.price)}</span> <span class="sub">(${usd(b.price)})</span></p>${h?`<p>Your ${esc(h.n)} is traded in for ${fmt(cr)}, so you pay <b>${fmt(net)}</b>.</p>`:''}<div class="opts">${opt('buy','Buy with cash','',fmt(net),!can(net))}${opt('mort','Buy with a mortgage','10% down now, then 1% each morning until it is paid off.',fmt(down),!can(down))}</div>${ladderHtml()}`,
@@ -1239,11 +1256,11 @@ $('bMe').onclick=()=>{const a=S.athlete;const lvl=1+Math.floor(Math.sqrt(S.xp/40
 $('money').onclick=()=>PLACES.bank&&openPanel('Your coins',`<p class="tier">${fmt(S.money)}</p><p>Worth ${usd(S.money)}. 1 L = $1 and 1 big E = $100. Visit the Bank for the full coin chart.</p>`,{});
 $('bHome').onclick=()=>{if(where&&where.b.id===S.home){toast('You are home.');return}const b=byId[S.home]||byId.motel;openPanel('Home',`<p>Your home is <b>${esc(b.n)}</b>. Walk or drive there, or take a taxi.</p>${ladderHtml()}<div class="opts">${opt('taxi','Take a taxi home','Arrives in 15 minutes',fmt(18))}</div>`,{taxi(){if(!spend(18))return;closePanel();fade(()=>{if(drive.on)exitCar(true);where=null;advance(15,'awake');const dp=b.dp||doorPos(b);me.position.set(dp.x,0.15,dp.z+(b.door==='n'?-1:1));phys.vx=phys.vz=0;yaw=b.door==='n'?0:Math.PI})}})};
 $('bOut').onclick=()=>{saveCloud(true);leaveRoom();closePanel();if(drive.on)exitCar(true);where=null;$('hud').classList.remove('on');profKey=null;$('sLogin').classList.add('on');setTab(false);applyProfileUI()};
-$('bMap').onclick=()=>{const W=230,HH=415,Y=z=>(z+115)/HH*100;const pts=B.map(b=>{const x=((b.x+115)/W*100),y=Y(b.z);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:${b.house?'#fff':'#1d2433'};color:${b.house?'#1d2433':'#fff'};font-size:11px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap">${esc(b.house?(S.houses.includes(b.id)?'★ ':'')+b.n.split(' ')[0]:b.n)}</div>`}).join('');
+$('bMap').onclick=()=>{const W=230,HH=625,Y=z=>(z+115)/HH*100;const pts=B.map(b=>{const x=((b.x+115)/W*100),y=Y(b.z);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:${b.house?'#fff':'#1d2433'};color:${b.house?'#1d2433':'#fff'};font-size:11px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap">${esc(b.house?(S.houses.includes(b.id)?'★ ':'')+b.n.split(' ')[0]:b.n)}</div>`}).join('');
   const mx=((me.position.x+115)/W*100),my=Y(me.position.z);
   const hr=(z,x0=0,x1=100)=>`<div style="position:absolute;left:${x0}%;width:${x1-x0}%;top:${Y(z)}%;height:2.2%;transform:translateY(-50%);background:#555"></div>`,vr=(x,z0,z1)=>`<div style="position:absolute;top:${Y(z0)}%;height:${Y(z1)-Y(z0)}%;left:${(x+115)/W*100}%;width:4%;transform:translateX(-50%);background:#555"></div>`;
-  const roads=ROADS.map(r=>hr(r)+vr(r,-115,116)).join('')+vr(0,116,250)+hr(166)+hr(245)+`<div style="position:absolute;left:0;right:0;top:${Y(116)}%;height:0.6%;background:#e9e1cc"></div><div style="position:absolute;left:3%;top:${Y(122)}%;color:#fff;font-size:11px;font-weight:800">UPHILL HEIGHTS</div>`;
-  openPanel('Uphill City map',`<div style="position:relative;aspect-ratio:230/415;max-height:62vh;margin:0 auto;background:#6dbb4f;border-radius:16px;overflow:hidden">${roads}${pts}<div style="position:absolute;left:${mx}%;top:${my}%;width:14px;height:14px;border-radius:50%;background:#ff6b2c;border:3px solid #fff;transform:translate(-50%,-50%)"></div></div><p class="sub">Orange dot is you.</p><button class="go" data-a="world">🌎 World map: the whole world</button>`,{world:worldMap})};
+  const roads=ROADS.map(r=>hr(r)+vr(r,-115,116)).join('')+vr(0,116,430)+hr(166)+hr(245)+hr(340)+hr(425)+`<div style="position:absolute;left:${(115-36)/W*100}%;width:${72/W*100}%;top:${Y(432)}%;height:${72/HH*100}%;border-radius:50%;background:#3fa2d8"></div><div style="position:absolute;left:3%;top:${Y(300)}%;color:#fff;font-size:11px;font-weight:800">LAKESIDE ESTATES</div>`+`<div style="position:absolute;left:0;right:0;top:${Y(116)}%;height:0.6%;background:#e9e1cc"></div><div style="position:absolute;left:3%;top:${Y(122)}%;color:#fff;font-size:11px;font-weight:800">UPHILL HEIGHTS</div>`;
+  openPanel('Uphill City map',`<div style="position:relative;aspect-ratio:230/625;max-height:64vh;margin:0 auto;background:#6dbb4f;border-radius:16px;overflow:hidden">${roads}${pts}<div style="position:absolute;left:${mx}%;top:${my}%;width:14px;height:14px;border-radius:50%;background:#ff6b2c;border:3px solid #fff;transform:translate(-50%,-50%)"></div></div><p class="sub">Orange dot is you.</p><button class="go" data-a="world">🌎 World map: the whole world</button>`,{world:worldMap})};
 
 /* ---------- sign in & lobby ---------- */
 function swatches(el,list,key){el.innerHTML=list.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="${key} colour"></button>`).join('');el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;S.look[key]=b.dataset.c;mark();drawPreview()};}
