@@ -1,8 +1,10 @@
 // Turns the Uphill City game file into the version this site serves.
 //   node scripts/refresh-uphillcity.mjs <path to the game's index.html>
+// The earth/ folder must sit next to that file.
 // Rerun it with a newer copy of the game to update /uphillcity. It stops, and
 // writes nothing, if the game changed in a way that these edits no longer fit.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const source = process.argv[2];
 if (!source) throw new Error('Give the path to the game\'s index.html.');
@@ -27,9 +29,13 @@ swap('the spot for the home link', /<p class="sub" id="acct">/,
   '<p class="sub"><a href="/" style="color:inherit">← Caps Unlocked</a></p>\n    <p class="sub" id="acct">');
 
 // The page is served at /uphillcity with no trailing slash, so a relative file would load from the wrong folder.
-const files = [...html.matchAll(/(?:src=|href=|fetch\(|\.load\(|import\()\s*["'`]([^"'`]+)["'`]/g)].map(m => m[1])
-  .filter(u => !/^(\/|#|data:|blob:|https:\/\/fonts\.(googleapis|gstatic)\.com)/.test(u));
+swap('the Earth maps', /(?<=['"(])earth\/(?=[\w-]+\.(?:jpg|png))/, '/uphillcity/earth/');
+const files = [...html.matchAll(/['"`(]([\w.-][\w./-]*\.(?:jpe?g|png|webp|svg|gif|glb|gltf|bin|json|m?js|css|mp3|wav|ogg|woff2?))['"`)]/gi)].map(m => m[1]);
 if (files.length) throw new Error('The game now loads files this site does not have: ' + files.join(', '));
+const earth = new Set([...html.matchAll(/\/uphillcity\/(earth\/[\w.-]+)/g)].map(m => m[1]));
+const folder = dirname(source);
+for (const f of earth) if (!existsSync(join(folder, f))) throw new Error('Missing next to the game file: ' + f);
+for (const f of earth) cpSync(join(folder, f), new URL('../uphillcity/' + f, import.meta.url));
 
 writeFileSync(new URL('../uphillcity/index.html', import.meta.url), html);
 console.log('Updated uphillcity/index.html');
