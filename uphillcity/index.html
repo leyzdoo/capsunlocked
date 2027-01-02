@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#17153a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Uphill City</title>
+<meta name="game-version" content="6e648c970737">
 <meta name="description" content="Uphill City: a 3D city life game. Walk, drive, fly and sail, train at the gym, get a job and buy a house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -316,7 +317,7 @@ const B=[
  {id:'gg3',n:'Galaxy Gardens Lot 3',x:110,z:3014.0,w:74,d:42,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:3040},
  {id:'gg4',n:'Galaxy Gardens Lot 4',x:110,z:3076.0,w:74,d:42,h:10,c:'#ffd166',door:'n',house:1,tier:6,dream:1,price:3000000,street:3050}];
 const HOODS=[['Sunset Ridge',520,690,600,1],['Golden Hills',690,870,780,2],['Royal Gardens',870,1060,960,3],['Skyline Palace',1060,1260,1150,4],['Crystal Bay',1260,1470,1365,5],['Diamond Heights',1470,1690,1580,6],['Emerald Isle',1690,1920,1805,7],['Cloud Kingdom',1920,2160,2040,8],['Starlight Shores',2160,2400,2280,9],['Aurora Peaks',2400,2650,2525,10],['Golden Empire',2650,2910,2780,11],['Galaxy Gardens',2910,3180,3045,12]];
-const HZE=HOODS[HOODS.length-1][2];
+const HZE=HOODS[HOODS.length-1][2];let SKY=null;
 const TIERS=['Apartment','Cottage','House','Big House','Gigantic House','Mansion','Dream Home'];
 const DREAMS=[{id:'cabin',n:'Giant log cabin',price:3000000},{id:'beach',n:'Beach house with palm trees',price:3500000},{id:'tree',n:'Treehouse',price:4000000},{id:'modern',n:'Modern glass villa with a pool',price:5000000},
  {id:'dome',n:'Space dome',price:6000000},{id:'castle',n:'Castle',price:8000000},{id:'tower',n:'Sky tower penthouse',price:12000000}];
@@ -370,6 +371,10 @@ const M=c=>new THREE.MeshLambertMaterial({color:c});
 const mats={};const mat=c=>mats[c]||(mats[c]=M(c));
 function box(w,h,d,c,x,y,z,parent=scene,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?mat(c):c);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m}
 function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+function sign2Tex(t1,t2,bg,fg){return canvasTex(512,192,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let f=70;g.font='700 '+f+'px Fredoka, Nunito, sans-serif';while(g.measureText(t1).width>w-30&&f>30){f-=4;g.font='700 '+f+'px Fredoka, Nunito, sans-serif'}g.fillText(t1,w/2,h*0.36);let f2=38;g.font='600 '+f2+'px Fredoka, Nunito, sans-serif';while(g.measureText(t2).width>w-24&&f2>18){f2-=2;g.font='600 '+f2+'px Fredoka, Nunito, sans-serif'}g.globalAlpha=0.9;g.fillText(t2,w/2,h*0.77)})}
+function twoSign(par,x,y,z,w,h,front,back){const a=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:front}));a.rotation.y=Math.PI;a.position.set(x,y,z-0.03);par.add(a);const b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:back}));b.position.set(x,y,z+0.03);par.add(b);return a}
+const HOOD_NAMES=()=>['Uphill Heights','Lakeside Estates',...HOODS.map(h=>h[0])];
+function hoodSignTex(num,dirSouth,bg,fg){const N=HOOD_NAMES(),me=N[num-1];const nx=N[num],pv=N[num-2];return sign2Tex(num+' · '+me.toUpperCase(),dirSouth?(nx?'↓ '+(num+1)+' '+nx+' (fancier)':'The fanciest so far!'):(pv?'↑ '+(num-1)+' '+pv+' (less fancy)':'↑ Back to town'),bg,fg)}
 function signTex(text,bg,fg){return canvasTex(512,128,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='600 64px Fredoka, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+4)})}
 const winCanvas=(base)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);g.fillStyle='#2c4a66';for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillRect(14+i*64,16+j*64,36,34)}g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<2;i++)for(let j=0;j<2;j++)g.fillRect(16+i*64,18+j*64,10,30)});
 
@@ -471,7 +476,7 @@ function findMarinas(){const out=[];const sites2=[{n:'Uphill Marina',x:0,z:0,r0:
 function regionName(lat,lon){if(lat<-60)return'Antarctica';if(lon>-75&&lon<-10&&lat>59)return'Greenland';if(lon<-30){if(lat>15)return'North America';if(lat>7)return'Central America';return'South America'}
   if(lon<60){if(lat>36&&lon<45)return'Europe';if(lon>34&&lat>12&&lat<42)return'Middle East';if(lat<37)return'Africa';return lat>50?'Russia':'Asia'}if(lat<-10&&lon>110)return'Australia';return'Asia'}
 function oceanName(lat,lon){if(lat>66)return'Arctic Ocean';if(lat<-60)return'Southern Ocean';if(lon>-80&&lon<20&&!(lon<-70&&lat<8&&lat>-60&&false))return'Atlantic Ocean';if(lon>=20&&lon<120&&lat<25)return'Indian Ocean';return'Pacific Ocean'}
-function zoneName(x,z){const sq=Math.max(Math.abs(x),Math.abs(z));if(Math.abs(x)<150&&z>100){if(z<300)return'🏡 Uphill Heights';if(z<520)return'🏞️ Lakeside Estates';for(const h of HOODS)if(z<h[2]+10)return'✨ '+h[0]}if(sq<300)return'Uphill City';if(!EARTH.ready)return'';for(const c of CITIES)if(Math.hypot(wrapD(x-c.x),z-c.z)<CR+60)return c.n;for(const a of AIR)if(Math.hypot(wrapD(x-(a.I.x+a.L.x)/2),z-(a.I.z+a.L.z)/2)<150)return a.n;
+function zoneName(x,z){const sq=Math.max(Math.abs(x),Math.abs(z));if(Math.abs(x)<150&&z>100){if(z<300)return'🏡 1 · Uphill Heights';if(z<520)return'🏞️ 2 · Lakeside Estates';for(const h of HOODS)if(z<h[2]+10)return'✨ '+(h[4]+2)+' · '+h[0]}if(sq<300)return'Uphill City';if(!EARTH.ready)return'';for(const c of CITIES)if(Math.hypot(wrapD(x-c.x),z-c.z)<CR+60)return c.n;for(const a of AIR)if(Math.hypot(wrapD(x-(a.I.x+a.L.x)/2),z-(a.I.z+a.L.z)/2)<150)return a.n;
   const lat=latOf(z),lon=((lonOf(x)+540)%360)-180,h=terrain(x,z);if(h<WY-0.3)return'🌊 '+oceanName(lat,lon);const [r,g,b]=satAt(x,z),br=(r+g+b)/3;
   const kind=br>0.62?'🧊 Ice':h>55?'🏔️ Mountains':forestAt(x,z)>0.45?'🌲 Forest':(r>g*1.08&&br>0.33)?'🏜️ Desert':'🌾 Plains';return kind+' · '+regionName(lat,lon)}
 /* terrain blocks */
@@ -721,9 +726,9 @@ B.forEach(building);
 {const rd=(w,d,x,z)=>{const m=box(w,0.1,d,tmatRep(roadT,Math.max(1,w/10),Math.max(1,d/10)),x,0.04,z,scene,false);m.receiveShadow=true};
  rd(10,314,0,273);rd(230,10,0,166);rd(230,10,0,245);rd(230,10,0,340);rd(230,10,0,425);
  for(const z of[166,245,340,425])for(let x=-110;x<=110;x+=28){if(Math.abs(x)<8)continue;box(0.25,5,0.25,'#555',x,2.5,z-6.5,scene,false);box(0.25,5,0.25,'#555',x,2.5,z+6.5,scene,false)}
- const t=signTex('UPHILL HEIGHTS','#1d2433','#ffd166');const m=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(14,3.6,124);scene.add(m);box(0.2,3,0.2,'#666',14,1.5,124);
- const t2=signTex('LAKESIDE ESTATES ↓','#1d2433','#7fd3ff'),m2=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t2,side:THREE.DoubleSide}));m2.position.set(12,3.6,256);scene.add(m2);box(0.2,3,0.2,'#666',12,1.5,256);
- const t3=signTex('LAKESIDE ESTATES','#1d2433','#7fd3ff'),m3=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t3,side:THREE.DoubleSide}));m3.position.set(12,3.6,300);scene.add(m3);box(0.2,3,0.2,'#666',12,1.5,300);
+ twoSign(scene,14,3.9,124,8,3,hoodSignTex(1,true,'#1d2433','#ffd166'),hoodSignTex(1,false,'#1d2433','#ffd166'));box(0.2,3,0.2,'#666',14,1.5,124);
+ twoSign(scene,12,3.9,256,8,3,sign2Tex('↓ 2 · LAKESIDE ESTATES','Fancier this way','#1d2433','#7fd3ff'),sign2Tex('↑ 1 · UPHILL HEIGHTS','Back toward town','#1d2433','#ffd166'));box(0.2,3,0.2,'#666',12,1.5,256);
+ twoSign(scene,12,3.9,300,8,3,hoodSignTex(2,true,'#1d2433','#7fd3ff'),hoodSignTex(2,false,'#1d2433','#7fd3ff'));box(0.2,3,0.2,'#666',12,1.5,300);
  // road around the lake, then the boulevard south through the fancy neighborhoods (each one fancier than the last)
  const ZE=HOODS[HOODS.length-1][2];
  rd(10,100,-70,475);rd(80,10,-35,520);rd(10,ZE-520,0,(520+ZE)/2);
@@ -731,14 +736,14 @@ B.forEach(building);
  const spin=(m,s,bob)=>{const y0=m.position.y,p=Math.random()*6;m.onBeforeRender=()=>{const t=performance.now()/1000;m.rotation.y=t*s;if(bob)m.position.y=y0+Math.sin(t*1.3+p)*bob}};
  const glass=(c,o=0.55)=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,roughness:0.05,metalness:0.3});
  const lampP=(x,z,c,h)=>{box(0.25,h,0.25,c,x,h/2,z,HG,false);const bl=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,6),new THREE.MeshBasicMaterial({color:'#fff3c4'}));bl.position.set(x,h+0.3,z);HG.add(bl)};
- const hsign=(t,x,z,bg,fg)=>{const tx=signTex(t,bg,fg),m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.set(x,4,z);HG.add(m);box(0.25,3,0.25,'#666',x,1.5,z,HG,false)};
+ const hsign=(num,x,z,bg,fg)=>{twoSign(HG,x,4.3,z,9,3.4,hoodSignTex(num,true,bg,fg),hoodSignTex(num,false,bg,fg));box(0.25,3,0.25,'#666',x,1.5,z,HG,false)};
  const palmT=(x,z,s=1)=>{box(0.5*s,7*s,0.5*s,'#8a6a45',x,3.5*s,z,HG,false);for(let k=0;k<6;k++){const l=box(0.6*s,0.12,4*s,'#2f9e4a',x+Math.sin(k)*1.6*s,7*s,z+Math.cos(k)*1.6*s,HG,false);l.rotation.y=k;l.rotation.x=0.35}};
  const fountain=(x,z,r,c,rainbow)=>{const b1=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.05,0.9,24),mat(c));b1.position.set(x,0.45,z);HG.add(b1);const w=new THREE.Mesh(new THREE.CylinderGeometry(r*0.9,r*0.9,0.2,24),new THREE.MeshStandardMaterial({color:'#5cc3f0',roughness:0.1}));w.position.set(x,0.85,z);HG.add(w);
    const p=new THREE.Mesh(new THREE.CylinderGeometry(r*0.12,r*0.18,r*0.9,12),mat(c));p.position.set(x,0.9+r*0.45,z);HG.add(p);const t=new THREE.Mesh(new THREE.CylinderGeometry(r*0.4,r*0.3,0.3,16),mat(c));t.position.set(x,0.9+r*0.9,z);HG.add(t);
    const RB=['#ff5d5d','#ffb347','#ffe66d','#6ee7a0','#5cc3f0','#b28dff'];
    if(rainbow){RB.forEach((cc,i)=>{const a=i/6*Math.PI*2,sp=new THREE.Mesh(new THREE.ConeGeometry(r*0.12,r*0.9,8),glass(cc,0.8));sp.position.set(x+Math.cos(a)*r*0.5,1.3+r*0.9,z+Math.sin(a)*r*0.5);HG.add(sp)})}
    const sp=new THREE.Mesh(new THREE.ConeGeometry(r*0.25,r*0.8,12),glass('#bfe9ff',0.7));sp.position.set(x,1.3+r*1.2,z);HG.add(sp);addSolid(x,z,r*2,r*2)};
- const arch=(z,c,t,w=22)=>{for(const sx of[-1,1]){box(2,10,2,c,sx*w/2,5,z,HG);addSolid(sx*w/2,z,2,2)}box(w+2,2,2.2,c,0,10.5,z,HG);const gold=c==='#d4af37';const tx=signTex(t,gold?'#1d2433':'#ffffff',gold?'#ffd166':'#1d2433'),m=new THREE.Mesh(new THREE.PlaneGeometry(w*0.7,1.6),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.set(0,10.5,z-1.15);HG.add(m)};
+ const arch=(z,c,t,w=22)=>{for(const sx of[-1,1]){box(2,10,2,c,sx*w/2,5,z,HG);addSolid(sx*w/2,z,2,2)}box(w+2,2,2.2,c,0,10.5,z,HG);const gold=c==='#d4af37';const tx=signTex(t,gold?'#1d2433':'#ffffff',gold?'#ffd166':'#1d2433');twoSign(HG,0,10.5,z-1.15,w*0.7,1.6,tx,tx);const bk=new THREE.Mesh(new THREE.PlaneGeometry(w*0.7,1.6),new THREE.MeshBasicMaterial({map:tx}));bk.position.set(0,10.5,z+1.15);HG.add(bk)};
  const statue=(x,z,c)=>{box(1.6,1.6,1.6,'#e8e4dc',x,0.8,z,HG);const b2=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,10),mat(c));b2.position.set(x,2.7,z);HG.add(b2);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),mat(c));hd.position.set(x,4.1,z);HG.add(hd);addSolid(x,z,1.6,1.6)};
  const fgeo=new THREE.SphereGeometry(0.28,6,5);
  const flowers=(x,z,w,d)=>{box(w,0.35,d,'#5a3d2b',x,0.18,z,HG,false);const C=['#ff5d8f','#ffd166','#c77dff','#ff8c42','#ffffff'];for(let i=0;i<w-0.5;i+=1.2)for(let j=0;j<d-0.5;j+=1.2){const f=new THREE.Mesh(fgeo,mat(C[(i*7+j*3|0)%5]));f.position.set(x-w/2+0.6+i,0.5,z-d/2+0.6+j);HG.add(f)}};
@@ -755,15 +760,37 @@ B.forEach(building);
    P(new THREE.BoxGeometry(s*0.4,s*2.3,s*0.4),-s*1.05,s*5,0,-0.25);const arm=P(new THREE.BoxGeometry(s*0.4,s*2.3,s*0.4),s*1.3,s*6.8,0,2.6);
    if(lv===10||lv>=12){const cr=new THREE.Mesh(new THREE.TorusGeometry(s*0.5,s*0.1,8,20),mat('#ffd166'));cr.rotation.x=Math.PI/2;cr.position.set(x,s*8.4,z);HG.add(cr)}
    const a0=arm.rotation.z;arm.onBeforeRender=()=>{arm.rotation.z=a0+Math.sin(performance.now()/900)*0.25}};
+ // Cloud Kingdom sky islands: each floating island is its own free property. Ride a balloon up, walk around, move in.
+ const skyIsland=(i,x,y,z,r)=>{const sg=x>0?1:x<0?-1:-1;
+   const top=new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.92,1.5,28),mat('#6dbb4f'));top.position.set(x,y,z);HG.add(top);
+   const rock=new THREE.Mesh(new THREE.ConeGeometry(r*0.92,r*1.5,22),mat('#8d7b68'));rock.rotation.x=Math.PI;rock.position.set(x,y-0.75-r*0.75,z);HG.add(rock);
+   const fall=new THREE.Mesh(new THREE.PlaneGeometry(r*0.35,y),glass('#bfe9ff',0.45));fall.position.set(x+sg*r*0.3,y/2,z+r*0.9);HG.add(fall);
+   const rail=new THREE.Mesh(new THREE.TorusGeometry(r-0.6,0.12,6,48),mat('#ffffff'));rail.rotation.x=Math.PI/2;rail.position.set(x,y+1.7,z);HG.add(rail);
+   for(let k=0;k<16;k++){const a=k/16*Math.PI*2;box(0.15,1,0.15,'#ffffff',x+Math.cos(a)*(r-0.6),y+1.25,z+Math.sin(a)*(r-0.6),HG,false)}
+   // the sky villa
+   const vx=x+sg*2.5,vz=z-3,vc=['#fff7e6','#e8f4ff','#fde7f3','#eafff3','#fff3c4'][i%5];
+   box(10,5,8,vc,vx,y+0.75+2.5,vz,HG);const roof=new THREE.Mesh(new THREE.ConeGeometry(7.6,3.6,4),mat(['#5b7cfa','#e85d75','#2ecc71','#f39c12','#8e44ad'][i%5]));roof.rotation.y=Math.PI/4;roof.position.set(vx,y+0.75+5+1.8,vz);HG.add(roof);
+   box(1.6,2.6,0.2,'#7a4a2a',vx,y+0.75+1.3,vz+4.05,HG,false);for(const e of[-1,1])box(1.8,1.4,0.15,glass('#bfe9ff',0.8),vx+e*3,y+0.75+3,vz+4.05,HG,false);
+   for(const e of[-1,1]){const t=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),mat('#3f9b3a'));t.position.set(x-sg*(r*0.45),y+3.6,z+e*r*0.35);HG.add(t);box(0.35,2.2,0.35,'#6b4a2b',x-sg*(r*0.45),y+1.9,z+e*r*0.35,HG,false)}
+   flowersAt(x,y,z+r*0.55,5,2);
+   const ring=new THREE.Mesh(new THREE.RingGeometry(0.8,1.05,32),new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:0.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(vx,y+0.8,vz+5.2);HG.add(ring);
+   const b={id:'sky'+(i+1),n:'Sky Island '+(i+1),x:vx,z:vz,w:10,d:8,h:6,c:vc,door:'s',house:1,tier:6,sky:1,y,r,cx:x,cz:z,price:3000000,dp:{x:vx,z:vz+5.2},ring};b.x=x;b.z=z;B.push(b);byId[b.id]=b;
+   // balloon ride up from the ground, and back down from the island
+   const gx=x>0?x-r-6:x+r+6,gz=z,ux=x-sg*(r-3.5),uz=z+2;const gy=terrain(gx,gz);
+   box(2.6,1.2,2.6,'#8a5a35',gx,gy+0.6,gz,HG);const bb=new THREE.Mesh(new THREE.SphereGeometry(3,14,12),mat(['#ff5d8f','#5cc3f0','#ffd166','#6ee7a0','#b28dff'][i%5]));bb.scale.y=1.2;bb.position.set(gx,gy+6.5,gz);HG.add(bb);spin(bb,0,0.3);
+   box(2.6,1.2,2.6,'#8a5a35',ux,y+1.35,uz,HG,false);
+   wspot(gx+(x>0?-2.5:2.5),gz,'🎈 Ride the balloon up to '+b.n,()=>{closePanel();fade(()=>{if(drive.on)exitCar(true);SKY=b;S.sky=b.id;me.position.set(ux+sg*5.5,y+0.9,uz);phys.vx=phys.vz=0;yaw=x>0?Math.PI/2:-Math.PI/2;toast('🎈 Welcome to '+b.n+'! Walk to the villa door to make it your home.')})});
+   WSPOTS.push({x:ux+sg*2.4,z:uz,sky:b,label:'🎈 Ride the balloon back down',fn:()=>{fade(()=>{SKY=null;S.sky=null;me.position.set(gx+(x>0?-3.5:3.5),gy+0.15,gz);phys.vx=phys.vz=0})}})};
+ const flowersAt=(x,y,z,w,d)=>{box(w,0.3,d,'#5a3d2b',x,y+0.9,z,HG,false);const C=['#ff5d8f','#ffd166','#c77dff','#ff8c42','#ffffff'];for(let i=0;i<w-0.5;i+=1.1)for(let j=0;j<d-0.4;j+=1.1){const f=new THREE.Mesh(fgeo,mat(C[(i*7+j*3|0)%5]));f.position.set(x-w/2+0.55+i,y+1.2,z-d/2+0.55+j);HG.add(f)}};
  const CARPET=['','','','','#c0392b','#2e86de','#f4f1ea','#1abc9c','#d4af37'];
  for(const [n,z0,z1,zs,lv] of HOODS){rd(lv>=9?330:lv>=5?270:230,10,0,zs);
    const G=new THREE.Group();scene.add(G);HG=G;HOODG.push({g:G,z0,z1});
-   hsign(n.toUpperCase(),12,z0+8,lv>=3?'#1d2433':'#ffffff',lv>=3?'#ffd166':'#1d2433');
+   hsign(lv+2,12,z0+8,lv>=3?'#1d2433':'#ffffff',lv>=3?'#ffd166':'#1d2433');
    const lc=lv>=7?'#1abc9c':lv>=5?'#bfe9ff':lv>=3?'#d4af37':lv>=2?'#e8e8e8':'#555';
    for(let z=z0+15;z<z1-5;z+=lv>=2?18:26){if(Math.abs(z-zs)<10)continue;for(const sx of[-1,1]){lampP(sx*7.5,z,lc,lv>=3?6:5);if(lv>=2)palmT(sx*11,z+9,lv>=4?1.2:1);else tree(sx*11,z+9,0.9)}}
    for(const sx of[-1,1])for(let x=20;x<=(lv>=5?125:110);x+=lv>=2?18:26){lampP(sx*x,zs-6.5,lc,5);lampP(sx*x,zs+6.5,lc,5)}
    if(lv===1){for(const sx of[-1,1])box(90,1.1,1.2,'#3f8f3a',sx*60,0.55,z0+4,G,false)}
-   if(lv>=2){const ac=lv>=8?'#ffffff':lv>=7?'#1abc9c':lv>=6?'#f4f1ea':lv>=5?'#9fd8f5':lv>=4?'#d4af37':lv>=3?'#f4f1ea':'#f1e3c8';arch(z0+2,ac,n.toUpperCase(),lv>=4?26:22);
+   if(lv>=2){const ac=lv>=8?'#ffffff':lv>=7?'#1abc9c':lv>=6?'#f4f1ea':lv>=5?'#9fd8f5':lv>=4?'#d4af37':lv>=3?'#f4f1ea':'#f1e3c8';arch(z0+2,ac,(lv+2)+' · '+n.toUpperCase(),lv>=4?26:22);
      fountain(14,zs+14,Math.min(lv,5)*1.2+1.5,lv>=3?'#f4f1ea':'#d8cbb4',lv>=6);fountain(-14,zs-14,Math.min(lv,5)*1.2+1.5,lv>=3?'#f4f1ea':'#d8cbb4',lv>=6)}
    if(lv>=3){for(let z=z0+20;z<z1-10;z+=30){if(Math.abs(z-zs)<22)continue;flowers(-17,z,5,8);flowers(17,z,5,8);statue(-21,z+14,lv>=4?'#d4af37':'#cfcfcf');statue(21,z+14,lv>=4?'#d4af37':'#cfcfcf')}}
    if(lv>=4){const pm=new THREE.MeshStandardMaterial({color:'#4fc3f7',roughness:0.05,metalness:0.2});for(const sx of[-1,1]){const pool=new THREE.Mesh(new THREE.BoxGeometry(5,0.2,40),pm);pool.position.set(sx*15,0.12,z1-40);G.add(pool)}
@@ -780,7 +807,7 @@ B.forEach(building);
        box(8,0.4,12,'#c9a27a',sx*32,0.25,zs,G,false);
        const boat=box(2,0.8,4.5,'#ffffff',sx*32,0.45,(z0+zs)/2,G,false);const bz0=boat.position.z,Lh=(zs-z0)/2-10,ph=sx;boat.onBeforeRender=()=>{boat.position.z=bz0+Math.sin(performance.now()/6000+ph)*Lh}}}
    // Cloud Kingdom: floating islands with waterfalls, a rainbow gate and hot air balloons
-   if(lv===8||lv===12){rainbowArch(z0+4,16);if(lv===8)[[-60,28,z0+50,8],[55,34,z0+80,10],[-40,40,zs+40,9],[70,30,zs+70,7],[0,46,z1-30,11]].forEach(a=>island(...a));
+   if(lv===8||lv===12){rainbowArch(z0+4,16);if(lv===8)[[-62,30,z0+55,15],[62,36,z0+95,15],[-58,42,zs+55,16],[62,34,zs+75,15],[0,48,z1-40,17]].forEach((a,i)=>skyIsland(i,...a));
      if(lv===8)['#ff5d8f','#ffd166','#5cc3f0','#b28dff','#6ee7a0'].forEach((c,i)=>balloon(-80+i*40,22+(i%3)*6,z0+30+i*40,c))}
    // Starlight Shores and up: sandy beaches, a lighthouse with a spinning light, star lamps
    if(lv===9){const sand=mat('#f3e1b0');for(const sx of[-1,1]){box(14,0.08,z1-z0-20,sand,sx*50,0.06,(z0+z1)/2,G,false)}
@@ -1013,7 +1040,7 @@ function realTime(dt){ if(paused())return; tickAcc+=dt; // 1 real second = 1 tow
     if(S.food>5)S.flags.hungryWarn=0}
   hudT+=dt;if(hudT>0.5){hudT=0;hud();saveCloud()}}
 function passOut(){toast('You passed out from exhaustion! The hospital checked you over'+(FREE?' for free.':', bill '+fmt(150)+'.'));if(!FREE)S.money-=150;goHome();advance(600,'sleep')}
-function goHome(){phys.vx=phys.vz=0;if(ride){scene.remove(ride.mesh);ride=null;$('flyBar').classList.remove('on');me.visible=true}if(drive.on)exitCar(true);where=null;const b=byId[S.home]||byId.motel;const dp=doorPos(b);me.position.set(dp.x,0.15,dp.z+(b.door==='n'?-2:2));S.pos={x:me.position.x,z:me.position.z}}
+function goHome(){phys.vx=phys.vz=0;if(ride){scene.remove(ride.mesh);ride=null;$('flyBar').classList.remove('on');me.visible=true}if(drive.on)exitCar(true);where=null;const b=byId[S.home]||byId.motel;const dp=b.dp||doorPos(b);SKY=b.sky?b:null;S.sky=SKY?b.id:null;me.position.set(dp.x,SKY?b.y+0.9:0.15,dp.z+(b.door==='n'?-2:2));S.pos={x:me.position.x,z:me.position.z}}
 
 /* ---------- panels ---------- */
 let acts={};
@@ -1112,7 +1139,7 @@ function homeValue(){const h=topHome();if(!h)return 0;return h.dream&&S.dream?S.
 function tradeIn(){const h=topHome();if(!h)return 0;return Math.round(homeValue()*0.9-(S.mortgage?S.mortgage.left:0))}
 function ladderHtml(){const bt=bestTier();if(FREE)return`<p class="sub">🏠 Every home is free. Walk up to any house, mansion or dream lot to move in, and switch back any time from the 🏠 button.</p>`;return`<p class="sub">🏠 Home ladder: ${TIERS.map((t,i)=>i<bt?'<s>'+t+'</s>':i===bt?'<b>'+t+' (you)</b>':t).join(' → ')}</p>`}
 function house(b){const own=S.houses.includes(b.id);const others=room?peersNow.filter(p=>!p.sameTab&&p.presence&&(p.presence.houses||[]).includes(b.id)):[];
-  if(own){openPanel(b.n,`<p>Your home sweet home: a ${TIERS[b.tier||1]}.</p><div class="opts">${opt('sleep','Sleep until morning','Free in your own house','Free')}${opt('nap','Nap 2 hours','+25 energy','Free')}${opt('cook','Cook a meal','Uses 1 grocery bag, +40 food. You have '+S.groceries,'',!S.groceries)}${b.dream?opt('redo','Redesign your dream home','Pick a new style or color',''):''}${S.home!==b.id?opt('home','Make this my main home','',''):''}</div>${ladderHtml()}`,
+  if(own){openPanel(b.n,`<p>Your home sweet home: ${b.sky?'a villa on a floating island':'a '+TIERS[b.tier||1]}.</p><div class="opts">${opt('sleep','Sleep until morning','Free in your own house','Free')}${opt('nap','Nap 2 hours','+25 energy','Free')}${opt('cook','Cook a meal','Uses 1 grocery bag, +40 food. You have '+S.groceries,'',!S.groceries)}${b.dream?opt('redo','Redesign your dream home','Pick a new style or color',''):''}${S.home!==b.id?opt('home','Make this my main home','',''):''}</div>${ladderHtml()}`,
    {sleep(){S.home=b.id;sleep()},nap(){advance(120,'sleep');closePanel()},cook(){cook()},home(){S.home=b.id;closePanel()},redo(){dreamPanel(b)}});return}
   if(others.length){const names=others.map(p=>esc(p.presence.handle||'Player')).join(', ');
    openPanel(b.n,`<p>This is ${names}'s home.</p><div class="opts">${opt('visit','Visit and hang out (1 hr)','+10 energy, and they get a notice','')}${opt('buy','See if you can buy your own','Each player has their own town deed',fmt(b.price))}</div>`,{visit(){advance(60,'awake');S.energy=clamp(S.energy+10,0,100);others.forEach(p=>room.emit('visit',{to:p.peer,from:S.handle,house:b.n}).catch(()=>{}));toast('You hung out at '+b.n+'.');closePanel()},buy(){salePanel(b)}});return}
@@ -1123,7 +1150,7 @@ function salePanel(b){const bt=bestTier(),t=b.tier||1,next=TIERS[Math.min(6,bt+1
   if(!FREE&&t>bt+1){openPanel(b.n,`<p>This is a <b>${TIERS[t]}</b>${b.dream||FREE?'':' for '+fmt(b.price)}.</p><p>Move up one step at a time. Your next step is a <b>${next}</b>${next==='Cottage'?': Maple or Birch Cottage on the south street':next==='House'?': the houses on the south street':next==='Mansion'?': Hilltop Mansion or Lakeview Mansion':next==='Dream Home'?': a dream lot in Uphill Heights or Lakeside Estates':' in Uphill Heights, just south of town'}.</p>${ladderHtml()}`,{});return}
   if(b.dream){dreamPanel(b);return}
   const h=topHome(),cr=tradeIn(),net=Math.max(0,b.price-cr),down=Math.round(net*0.1);
-  openPanel(b.n,`<p>${TIERS[t]} for sale: <span class="tier">${FREE?'Free':fmt(b.price)}</span>${FREE?'':` <span class="sub">(${usd(b.price)})</span>`}</p>${h&&!FREE?`<p>Your ${esc(h.n)} is traded in for ${fmt(cr)}, so you pay <b>${fmt(net)}</b>.</p>`:''}<div class="opts">${opt('buy',FREE?'Move in (free)':'Buy with cash','',fmt(net),!can(net))}${FREE?'':opt('mort','Buy with a mortgage','10% down now, then 1% each morning until it is paid off.',fmt(down),!can(down))}</div>${ladderHtml()}`,
+  openPanel(b.n,`<p>${b.sky?'A villa on a floating island':TIERS[t]} for sale: <span class="tier">${FREE?'Free':fmt(b.price)}</span>${FREE?'':` <span class="sub">(${usd(b.price)})</span>`}</p>${h&&!FREE?`<p>Your ${esc(h.n)} is traded in for ${fmt(cr)}, so you pay <b>${fmt(net)}</b>.</p>`:''}<div class="opts">${opt('buy',FREE?'Move in (free)':'Buy with cash','',fmt(net),!can(net))}${FREE?'':opt('mort','Buy with a mortgage','10% down now, then 1% each morning until it is paid off.',fmt(down),!can(down))}</div>${ladderHtml()}`,
    {buy(){buyHouse(b,1)},mort(){buyHouse(b,0.1)}})}
 function moveInto(b,net,part){if(FREE){net=0;part=1}const cost=Math.round(net*part);if(!spend(cost))return false;if(FREE){if(!S.houses.includes(b.id))S.houses.push(b.id);S.home=b.id;S.mortgage=null;return true}S.houses=[b.id];S.home=b.id;S.apt=false;S.mortgage=part<1&&net-cost>0?{house:b.id,left:net-cost,daily:net*0.01}:null;if(!b.dream)S.dream=null;return true}
 function dreamPanel(b,st={}){const redo=S.dream&&S.dream.lot===b.id;const col=st.col||(S.dream&&S.dream.color)||DCOL[0],mort=!!st.mort&&!redo;const cr=redo?Math.round(S.dream.price*0.9-(S.mortgage?S.mortgage.left:0)):tradeIn();
@@ -1136,7 +1163,7 @@ function dreamPanel(b,st={}){const redo=S.dream&&S.dream.lot===b.id;const col=st
    ${redo||FREE?'':`<div style="display:flex;gap:8px;margin:6px 0"><button data-a="cash" class="${mort?'':'go'}">Pay cash</button><button data-a="mort" class="${mort?'go':''}">Mortgage (10% down)</button></div>`}
    <div class="opts">${DREAMS.map((d,i)=>opt('d'+i,d.n,redo&&S.dream.style===d.id?'Your current design':FREE?'':'Costs '+fmt(d.price),fmt(pay(d)),!can(pay(d)))).join('')}</div>${ladderHtml()}`,H)}
 function buyHouse(b,part){const net=Math.max(0,b.price-tradeIn());if(!moveInto(b,net,part))return;renderDreams();
-  S.xp+=500;pushPresence(true);saveCloud(true);refreshSigns();const nx=TIERS[Math.min(6,(b.tier||1)+1)];openPanel('Keys are yours!',`<p>You moved up to a <b>${TIERS[b.tier||1]}</b>: ${esc(b.n)}. Sleep here for free and cook meals in your kitchen.</p>${FREE?'<p>Your other homes are still yours. Switch between them any time from the 🏠 button.</p>':'<p>Next step on the ladder: <b>'+nx+'</b>.</p>'+ladderHtml()}<button class="go" data-a="ok">Home sweet home</button>`,{ok:closePanel})}
+  S.xp+=500;pushPresence(true);saveCloud(true);refreshSigns();const nx=TIERS[Math.min(6,(b.tier||1)+1)];openPanel('Keys are yours!',`<p>You moved into ${b.sky?'a <b>floating island villa</b>':'a <b>'+TIERS[b.tier||1]+'</b>'}: ${esc(b.n)}. Sleep here for free and cook meals in your kitchen.</p>${FREE?'<p>Your other homes are still yours. Switch between them any time from the 🏠 button.</p>':'<p>Next step on the ladder: <b>'+nx+'</b>.</p>'+ladderHtml()}<button class="go" data-a="ok">Home sweet home</button>`,{ok:closePanel})}
 function renderDreams(){B.forEach(b=>{if(b.dream)renderDream(b)})}
 function refreshSigns(){renderDreams();B.forEach(b=>{if(b.saleSign)b.saleSign.visible=!S.houses.includes(b.id)})}
 function gymDo(k,act){const a=S.athlete;const C={weights:[10,'Squat set'],curl:[10,'Dumbbell curls'],bench:[10,'Bench press set'],cardio:[10,'Cardio session'],bike:[10,'Spin bike ride'],yoga:[20,'Yoga and agility class'],swim:[12,'Swimming laps'],shower:[0,'Shower and sauna']}[k];
@@ -1207,8 +1234,8 @@ function nearest(){
   if(where){let best=null,bd=2.6;for(const sp of where.spots){const d=Math.hypot(me.position.x-sp.x,me.position.z-sp.z);if(d<bd){bd=d;best=sp}}
     let pl=null;if(room)for(const p of peersNow){if(p.sameTab||!P[p.peer]||!P[p.peer].g.visible)continue;const o=P[p.peer].g;if(Math.hypot(me.position.x-o.position.x,me.position.z-o.position.z)<2){pl=p;break}}
     return best?{spot:best}:pl?{p:pl}:null}
-  for(const w of WSPOTS)if(Math.hypot(me.position.x-w.x,me.position.z-w.z)<2.2)return{wspot:w};
-  let best=null,bd=2.8;for(const b of B){const dp=b.dp||doorPos(b);const d=Math.hypot(me.position.x-dp.x,me.position.z-dp.z);if(d<bd){bd=d;best=b}}
+  for(const w of WSPOTS)if((w.sky||null)===SKY&&Math.hypot(me.position.x-w.x,me.position.z-w.z)<2.2)return{wspot:w};
+  let best=null,bd=2.8;for(const b of B){if(SKY?b!==SKY:b.sky)continue;const dp=b.dp||doorPos(b);const d=Math.hypot(me.position.x-dp.x,me.position.z-dp.z);if(d<bd){bd=d;best=b}}
   if(!best&&pcar&&Math.hypot(me.position.x-pcar.position.x,me.position.z-pcar.position.z)<3.2)return{car:1};
   let pl=null;if(room){for(const p of peersNow){if(p.sameTab||!P[p.peer]||!P[p.peer].g.visible)continue;const o=P[p.peer].g;const d=Math.hypot(me.position.x-o.position.x,me.position.z-o.position.z);if(d<2.5){pl=p;break}}}
   return best?{b:best}:pl?{p:pl}:null}
@@ -1407,12 +1434,12 @@ $('money').onclick=()=>PLACES.bank&&openPanel('Your coins',`<p class="tier">${fm
 $('bLeave').onclick=()=>{if(where)exitInterior()};
 $('bHome').onclick=()=>{const list=[];if(S.apt||S.home==='apartments')list.push(byId.apartments);for(const id of S.houses){const h=byId[id];if(h&&!list.includes(h))list.push(h)}if(!list.length)list.push(byId[S.home]||byId.motel);
   const H={};list.forEach((h,i)=>H['h'+i]=()=>{S.home=h.id;saveCloud(true);pushPresence(true);toast('🏠 '+h.n+' is your home now.');closePanel();fade(()=>{goHome();yaw=h.door==='n'?0:Math.PI})});
-  openPanel('My homes',`<p>Your main home is <b>${esc((byId[S.home]||byId.motel).n)}</b>. Tap any of your homes to make it your main home and go there for free.</p><div class="opts">${list.map((h,i)=>opt('h'+i,(h.id===S.home?'★ ':'')+h.n,h.id==='apartments'?'Apartment':TIERS[h.tier||1]+(h.dream&&S.dream&&S.dream.lot===h.id?' (your dream home)':''),'Free')).join('')}</div>${ladderHtml()}`,H)};
+  openPanel('My homes',`<p>Your main home is <b>${esc((byId[S.home]||byId.motel).n)}</b>. Tap any of your homes to make it your main home and go there for free.</p><div class="opts">${list.map((h,i)=>opt('h'+i,(h.id===S.home?'★ ':'')+h.n,h.id==='apartments'?'Apartment':h.sky?'Floating island villa':TIERS[h.tier||1]+(h.dream&&S.dream&&S.dream.lot===h.id?' (your dream home)':''),'Free')).join('')}</div>${ladderHtml()}`,H)};
 $('bOut').onclick=()=>{saveCloud(true);leaveRoom();closePanel();if(drive.on)exitCar(true);where=null;$('hud').classList.remove('on');profKey=null;$('sLogin').classList.add('on');setTab(false);applyProfileUI()};
 $('bMap').onclick=()=>{const W=230,HH=HZE+130,Y=z=>(z+115)/HH*100;const pts=B.map(b=>{const x=((b.x+115)/W*100),y=Y(b.z);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:${b.house?'#fff':'#1d2433'};color:${b.house?'#1d2433':'#fff'};font-size:11px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap">${esc(b.house?(S.houses.includes(b.id)?'★ ':'')+b.n.split(' ')[0]:b.n)}</div>`}).join('');
   const mx=((me.position.x+115)/W*100),my=Y(me.position.z);
   const hr=(z,x0=0,x1=100)=>`<div style="position:absolute;left:${x0}%;width:${x1-x0}%;top:${Y(z)}%;height:2.2%;transform:translateY(-50%);background:#555"></div>`,vr=(x,z0,z1)=>`<div style="position:absolute;top:${Y(z0)}%;height:${Y(z1)-Y(z0)}%;left:${(x+115)/W*100}%;width:4%;transform:translateX(-50%);background:#555"></div>`;
-  const roads=ROADS.map(r=>hr(r)+vr(r,-115,116)).join('')+vr(0,116,430)+vr(-70,425,525)+vr(0,520,HZE+5)+hr(166)+hr(245)+hr(340)+hr(425)+HOODS.map(h=>hr(h[3])+`<div style="position:absolute;left:3%;top:${Y(h[1]+6)}%;color:#fff;font-size:11px;font-weight:800">${h[0].toUpperCase()}</div>`).join('')+`<div style="position:absolute;left:${(115-36)/W*100}%;width:${72/W*100}%;top:${Y(432)}%;height:${72/HH*100}%;border-radius:50%;background:#3fa2d8"></div><div style="position:absolute;left:3%;top:${Y(300)}%;color:#fff;font-size:11px;font-weight:800">LAKESIDE ESTATES</div>`+`<div style="position:absolute;left:0;right:0;top:${Y(116)}%;height:0.6%;background:#e9e1cc"></div><div style="position:absolute;left:3%;top:${Y(122)}%;color:#fff;font-size:11px;font-weight:800">UPHILL HEIGHTS</div>`;
+  const roads=ROADS.map(r=>hr(r)+vr(r,-115,116)).join('')+vr(0,116,430)+vr(-70,425,525)+vr(0,520,HZE+5)+hr(166)+hr(245)+hr(340)+hr(425)+HOODS.map(h=>hr(h[3])+`<div style="position:absolute;left:3%;top:${Y(h[1]+6)}%;color:#fff;font-size:11px;font-weight:800">${h[4]+2} · ${h[0].toUpperCase()}</div>`).join('')+`<div style="position:absolute;left:${(115-36)/W*100}%;width:${72/W*100}%;top:${Y(432)}%;height:${72/HH*100}%;border-radius:50%;background:#3fa2d8"></div><div style="position:absolute;left:3%;top:${Y(300)}%;color:#fff;font-size:11px;font-weight:800">2 · LAKESIDE ESTATES</div>`+`<div style="position:absolute;left:0;right:0;top:${Y(116)}%;height:0.6%;background:#e9e1cc"></div><div style="position:absolute;left:3%;top:${Y(122)}%;color:#fff;font-size:11px;font-weight:800">1 · UPHILL HEIGHTS</div>`;
   openPanel('Uphill City map',`<div id="mapScroll" style="max-height:62vh;overflow-y:auto;border-radius:16px"><div style="position:relative;aspect-ratio:230/${HH};width:min(100%,360px);margin:0 auto;background:#6dbb4f;border-radius:16px;overflow:hidden">${roads}${pts}<div style="position:absolute;left:${mx}%;top:${my}%;width:14px;height:14px;border-radius:50%;background:#ff6b2c;border:3px solid #fff;transform:translate(-50%,-50%)"></div></div></div><p class="sub">Orange dot is you. Scroll to see every neighborhood.</p><button class="go" data-a="world">🌎 World map: the whole world</button>`,{world:worldMap})};
 
 /* ---------- sign in & lobby ---------- */
@@ -1451,7 +1478,7 @@ $('signIn').onclick=async()=>{const msg=t=>{$('loginMsg').textContent=t};const h
 setTab(false);try{const lastName=localStorage.getItem('uphill.last');if(lastName)$('handle').value=lastName}catch(e){}
 $('bBackLogin').onclick=()=>{saveCloud(true);profKey=null;$('sLobby').classList.remove('on');$('sLogin').classList.add('on');setTab(false);applyProfileUI()};
 function showLobby(){$('hud').classList.remove('on');$('sLogin').classList.remove('on');$('sLobby').classList.add('on');$('hello').textContent='Hi, '+S.handle+'!';$('roomArea').innerHTML='';$('roomNote').textContent=''}
-function startGame(){if(!S.flags.ladder){S.flags.ladder=1;if(!S.houses.length&&S.home==='motel'){S.apt=true;S.home='apartments';S.worldV=0;setTimeout(()=>toast('🏠 Welcome to your starter apartment at Rose Apartments! Every home is free, so move into any house you like.'),1500)}}$('sLobby').classList.remove('on');$('hud').classList.add('on');where=null;drive.on=false;if(ride){scene.remove(ride.mesh);ride=null}buildMe();{const gp=groundAt(S.pos.x,S.pos.z);if(gp<WY+0.05||S.worldV!==9){S.worldV=9;goHome()}}for(let k=0;k<6;k++)worldTick(me.position.x,me.position.z,false,3);spawnPcar();refreshSigns();hud();if(!S.flags.intro){S.flags.intro=1;openPanel('Welcome to Uphill City',`<p>You just arrived with ${fmt(S.money)} (${usd(S.money)}) and a free starter apartment at Rose Apartments. Everything in town is free, and jobs pay you coins. Move up the home ladder one step at a time: cottage, house, big house, gigantic house, mansion, then a dream home that can be anything you want.</p><p><b>Your first goal:</b> walk to <b>City Hall</b> and sign up as an athlete. Follow the glowing rings to enter buildings.</p><p class="sub">Each real second is one town minute. Keep your energy and food up: sleep at home, eat at the Diner.</p><button class="go" data-a="ok">Start</button>`,{ok:closePanel})}}
+function startGame(){if(!S.flags.ladder){S.flags.ladder=1;if(!S.houses.length&&S.home==='motel'){S.apt=true;S.home='apartments';S.worldV=0;setTimeout(()=>toast('🏠 Welcome to your starter apartment at Rose Apartments! Every home is free, so move into any house you like.'),1500)}}$('sLobby').classList.remove('on');$('hud').classList.add('on');where=null;drive.on=false;if(ride){scene.remove(ride.mesh);ride=null}buildMe();SKY=S.sky&&byId[S.sky]&&byId[S.sky].sky?byId[S.sky]:null;{const gp=groundAt(S.pos.x,S.pos.z);if(gp<WY+0.05||S.worldV!==9){S.worldV=9;goHome()}}for(let k=0;k<6;k++)worldTick(me.position.x,me.position.z,false,3);spawnPcar();refreshSigns();hud();if(!S.flags.intro){S.flags.intro=1;openPanel('Welcome to Uphill City',`<p>You just arrived with ${fmt(S.money)} (${usd(S.money)}) and a free starter apartment at Rose Apartments. Everything in town is free, and jobs pay you coins. Move up the home ladder one step at a time: cottage, house, big house, gigantic house, mansion, then a dream home that can be anything you want.</p><p><b>Your first goal:</b> walk to <b>City Hall</b> and sign up as an athlete. Follow the glowing rings to enter buildings.</p><p class="sub">Each real second is one town minute. Keep your energy and food up: sleep at home, eat at the Diner.</p><button class="go" data-a="ok">Start</button>`,{ok:closePanel})}}
 $('bSolo').onclick=()=>{leaveRoom();$('roomBar').classList.remove('on');startGame()};
 $('bCreate').onclick=async()=>{if(!roomCap||!db){$('roomNote').textContent='Playing with friends is not on Caps Unlocked yet. You can still play solo.';return}
   $('roomArea').innerHTML=`<label for="rname">Room name</label><div class="row"><input id="rname" maxlength="28" value="${esc(S.handle)}'s town" style="flex:1"><button class="warm" id="rgo">Open room</button></div>`;
@@ -1547,8 +1574,9 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
     const grip=phys.down>0?1.5:onGround?(run?16:10):1.5;phys.vx+=(mx*sp-phys.vx)*Math.min(1,dt*grip);phys.vz+=(mz*sp-phys.vz)*Math.min(1,dt*grip);
     if(!paused()&&onGround&&phys.down<=0&&(keys.Space||jumpReq)&&S.energy>2){phys.vy=5.2;S.energy=Math.max(0,S.energy-0.3)}jumpReq=false;
     phys.vy-=25*dt;phys.y=Math.max(0,phys.y+phys.vy*dt);if(phys.y===0&&phys.vy<0)phys.vy=0;
-    const p={x:me.position.x,z:me.position.z};{const n=Math.max(1,Math.ceil(Math.hypot(phys.vx,phys.vz)*dt/0.15));let hx=false,hz=false;for(let i=0;i<n;i++){const ox=p.x,oz=p.z;p.x+=phys.vx*dt/n;p.z+=phys.vz*dt/n;const bx=p.x,bz=p.z;collide(p);if(p.x!==bx)hx=true;if(p.z!==bz)hz=true;if(!where&&Math.max(Math.abs(p.x),Math.abs(p.z))>121){const g0=groundAt(ox,oz),g1=groundAt(p.x,p.z),dd=Math.hypot(p.x-ox,p.z-oz);if(g1<WY-0.9||g1-g0>dd*0.85+0.01){p.x=ox;p.z=oz;hx=hz=true;if(rideWarn<=0){toast(g1<WY-0.9?'The water is too deep. Rent a boat at a marina.':'Too steep to climb. Take the highway, or fly over the mountains.');rideWarn=4}}}}if(hx)phys.vx*=0.2;if(hz)phys.vz*=0.2}
-    me.position.set(p.x,groundAt(p.x,p.z)+0.15+phys.y,p.z);S.pos={x:p.x,z:p.z};
+    if(SKY&&!where&&(ride||drive.on||Math.hypot(me.position.x-SKY.cx,me.position.z-SKY.cz)>SKY.r+4)){SKY=null;S.sky=null}
+    const p={x:me.position.x,z:me.position.z};{const n=Math.max(1,Math.ceil(Math.hypot(phys.vx,phys.vz)*dt/0.15));let hx=false,hz=false;for(let i=0;i<n;i++){const ox=p.x,oz=p.z;p.x+=phys.vx*dt/n;p.z+=phys.vz*dt/n;const bx=p.x,bz=p.z;if(SKY&&!where){const dx=p.x-SKY.cx,dz=p.z-SKY.cz,d=Math.hypot(dx,dz),m=SKY.r-1.4;if(d>m){p.x=SKY.cx+dx/d*m;p.z=SKY.cz+dz/d*m}}else collide(p);if(p.x!==bx)hx=true;if(p.z!==bz)hz=true;if(!where&&!SKY&&Math.max(Math.abs(p.x),Math.abs(p.z))>121){const g0=groundAt(ox,oz),g1=groundAt(p.x,p.z),dd=Math.hypot(p.x-ox,p.z-oz);if(g1<WY-0.9||g1-g0>dd*0.85+0.01){p.x=ox;p.z=oz;hx=hz=true;if(rideWarn<=0){toast(g1<WY-0.9?'The water is too deep. Rent a boat at a marina.':'Too steep to climb. Take the highway, or fly over the mountains.');rideWarn=4}}}}if(hx)phys.vx*=0.2;if(hz)phys.vz*=0.2}
+    me.position.set(p.x,(SKY&&!where?SKY.y+0.9:groundAt(p.x,p.z)+0.15)+phys.y,p.z);S.pos={x:p.x,z:p.z};
     const hs=Math.hypot(phys.vx,phys.vz);
     if(phys.down>0){phys.down-=dt;me.rotation.x=Math.min(Math.PI/2,me.rotation.x+dt*8);if(phys.down<=0){me.rotation.x=0;afterHit()}}
     else if(moving){const target=Math.atan2(mx,mz);let dr=target-me.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));me.rotation.y+=dr*Math.min(1,dt*12)}
@@ -1576,5 +1604,6 @@ requestAnimationFrame(frame);
 setInterval(()=>saveLocal(),10000);
 }
 </script>
+<script src="/uphillcity/update-check.js"></script>
 </body>
 </html>
