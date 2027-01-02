@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#17153a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Uphill City</title>
-<meta name="game-version" content="e7d997bb5077">
+<meta name="game-version" content="bd0f865a7c3c">
 <meta name="description" content="Uphill City: a 3D city life game. Walk, drive, fly and sail, train at the gym, get a job and buy a house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -340,8 +340,56 @@ const B=[
  {id:'hc1',n:'Heavenly Crown Lot 1',x:-110,z:4813.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:4840},
  {id:'hc2',n:'Heavenly Crown Lot 2',x:-110,z:4877.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:4850},
  {id:'hc3',n:'Heavenly Crown Lot 3',x:110,z:4813.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:4840},
- {id:'hc4',n:'Heavenly Crown Lot 4',x:110,z:4877.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:4850}];
-const HOODS=[['Sunset Ridge',520,690,600,1],['Golden Hills',690,870,780,2],['Royal Gardens',870,1060,960,3],['Skyline Palace',1060,1260,1150,4],['Crystal Bay',1260,1470,1365,5],['Diamond Heights',1470,1690,1580,6],['Emerald Isle',1690,1920,1805,7],['Cloud Kingdom',1920,2160,2040,8],['Starlight Shores',2160,2400,2280,9],['Aurora Peaks',2400,2650,2525,10],['Golden Empire',2650,2910,2780,11],['Galaxy Gardens',2910,3180,3045,12],['Rainbow Falls',3180,3460,3320,13],['Castle Crest',3460,3750,3605,14],['Neon Bay',3750,4050,3900,15],['Dragon Gardens',4050,4360,4205,16],['Ocean Palace',4360,4680,4520,17],['Heavenly Crown',4680,5010,4845,18]];
+ {id:'hc4',n:'Heavenly Crown Lot 4',x:110,z:4877.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:4850},
+ {id:'sg1',n:'Sky Garden Towers Lot 1',x:-110,z:5148.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:5175},
+ {id:'sg2',n:'Sky Garden Towers Lot 2',x:-110,z:5212.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:5185},
+ {id:'sg3',n:'Sky Garden Towers Lot 3',x:110,z:5148.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:5175},
+ {id:'sg4',n:'Sky Garden Towers Lot 4',x:110,z:5212.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:5185},
+ {id:'vv1',n:'Volcano Vista Lot 1',x:-110,z:5493.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:5520},
+ {id:'vv2',n:'Volcano Vista Lot 2',x:-110,z:5557.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:5530},
+ {id:'vv3',n:'Volcano Vista Lot 3',x:110,z:5493.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:5520},
+ {id:'vv4',n:'Volcano Vista Lot 4',x:110,z:5557.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:5530},
+ {id:'ff1',n:'Fairy Forest Lot 1',x:-110,z:5848.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:5875},
+ {id:'ff2',n:'Fairy Forest Lot 2',x:-110,z:5912.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:5885},
+ {id:'ff3',n:'Fairy Forest Lot 3',x:110,z:5848.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:5875},
+ {id:'ff4',n:'Fairy Forest Lot 4',x:110,z:5912.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:5885},
+ {id:'spt1',n:'Space Port Lot 1',x:-110,z:6213.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:6240},
+ {id:'spt2',n:'Space Port Lot 2',x:-110,z:6277.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:6250},
+ {id:'spt3',n:'Space Port Lot 3',x:110,z:6213.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:6240},
+ {id:'spt4',n:'Space Port Lot 4',x:110,z:6277.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:6250},
+ {id:'jc1',n:'Jewel Canyon Lot 1',x:-110,z:6588.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:6615},
+ {id:'jc2',n:'Jewel Canyon Lot 2',x:-110,z:6652.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:6625},
+ {id:'jc3',n:'Jewel Canyon Lot 3',x:110,z:6588.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:6615},
+ {id:'jc4',n:'Jewel Canyon Lot 4',x:110,z:6652.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:6625},
+ {id:'ss1',n:'Sunrise Summit Lot 1',x:-110,z:6973.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:7000},
+ {id:'ss2',n:'Sunrise Summit Lot 2',x:-110,z:7037.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:7010},
+ {id:'ss3',n:'Sunrise Summit Lot 3',x:110,z:6973.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:7000},
+ {id:'ss4',n:'Sunrise Summit Lot 4',x:110,z:7037.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:7010},
+ {id:'ic1',n:'Ice Crystal Palace Lot 1',x:-110,z:7368.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:7395},
+ {id:'ic2',n:'Ice Crystal Palace Lot 2',x:-110,z:7432.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:7405},
+ {id:'ic3',n:'Ice Crystal Palace Lot 3',x:110,z:7368.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:7395},
+ {id:'ic4',n:'Ice Crystal Palace Lot 4',x:110,z:7432.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:7405},
+ {id:'tk1',n:'Treehouse Kingdom Lot 1',x:-110,z:7773.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:7800},
+ {id:'tk2',n:'Treehouse Kingdom Lot 2',x:-110,z:7837.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:7810},
+ {id:'tk3',n:'Treehouse Kingdom Lot 3',x:110,z:7773.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:7800},
+ {id:'tk4',n:'Treehouse Kingdom Lot 4',x:110,z:7837.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:7810},
+ {id:'tt1',n:'Thunder Towers Lot 1',x:-110,z:8188.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:8215},
+ {id:'tt2',n:'Thunder Towers Lot 2',x:-110,z:8252.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:8225},
+ {id:'tt3',n:'Thunder Towers Lot 3',x:110,z:8188.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:8215},
+ {id:'tt4',n:'Thunder Towers Lot 4',x:110,z:8252.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:8225},
+ {id:'ll1',n:'Lantern Lake Lot 1',x:-110,z:8613.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:8640},
+ {id:'ll2',n:'Lantern Lake Lot 2',x:-110,z:8677.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:8650},
+ {id:'ll3',n:'Lantern Lake Lot 3',x:110,z:8613.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:8640},
+ {id:'ll4',n:'Lantern Lake Lot 4',x:110,z:8677.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:8650},
+ {id:'rc1',n:'Robot City Lot 1',x:-110,z:9048.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:9075},
+ {id:'rc2',n:'Robot City Lot 2',x:-110,z:9112.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:9085},
+ {id:'rc3',n:'Robot City Lot 3',x:110,z:9048.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:9075},
+ {id:'rc4',n:'Robot City Lot 4',x:110,z:9112.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:9085},
+ {id:'rp1',n:'Rainbow Palace Lot 1',x:-110,z:9493.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:9520},
+ {id:'rp2',n:'Rainbow Palace Lot 2',x:-110,z:9557.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:9530},
+ {id:'rp3',n:'Rainbow Palace Lot 3',x:110,z:9493.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:9520},
+ {id:'rp4',n:'Rainbow Palace Lot 4',x:110,z:9557.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:9530}];
+const HOODS=[['Sunset Ridge',520,690,600,1],['Golden Hills',690,870,780,2],['Royal Gardens',870,1060,960,3],['Skyline Palace',1060,1260,1150,4],['Crystal Bay',1260,1470,1365,5],['Diamond Heights',1470,1690,1580,6],['Emerald Isle',1690,1920,1805,7],['Cloud Kingdom',1920,2160,2040,8],['Starlight Shores',2160,2400,2280,9],['Aurora Peaks',2400,2650,2525,10],['Golden Empire',2650,2910,2780,11],['Galaxy Gardens',2910,3180,3045,12],['Rainbow Falls',3180,3460,3320,13],['Castle Crest',3460,3750,3605,14],['Neon Bay',3750,4050,3900,15],['Dragon Gardens',4050,4360,4205,16],['Ocean Palace',4360,4680,4520,17],['Heavenly Crown',4680,5010,4845,18],['Sky Garden Towers',5010,5350,5180,19],['Volcano Vista',5350,5700,5525,20],['Fairy Forest',5700,6060,5880,21],['Space Port',6060,6430,6245,22],['Jewel Canyon',6430,6810,6620,23],['Sunrise Summit',6810,7200,7005,24],['Ice Crystal Palace',7200,7600,7400,25],['Treehouse Kingdom',7600,8010,7805,26],['Thunder Towers',8010,8430,8220,27],['Lantern Lake',8430,8860,8645,28],['Robot City',8860,9300,9080,29],['Rainbow Palace',9300,9750,9525,30]];
 const HZE=HOODS[HOODS.length-1][2];let SKY=null;
 const TIERS=['Apartment','Cottage','House','Big House','Gigantic House','Mansion','Dream Home'];
 const DREAMS=[{id:'cabin',n:'Giant log cabin',price:3000000},{id:'beach',n:'Beach house with palm trees',price:3500000},{id:'tree',n:'Treehouse',price:4000000},{id:'modern',n:'Modern glass villa with a pool',price:5000000},
@@ -773,7 +821,7 @@ B.forEach(building);
  const statue=(x,z,c)=>{box(1.6,1.6,1.6,'#e8e4dc',x,0.8,z,HG);const b2=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,10),mat(c));b2.position.set(x,2.7,z);HG.add(b2);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),mat(c));hd.position.set(x,4.1,z);HG.add(hd);addSolid(x,z,1.6,1.6)};
  const fgeo=new THREE.SphereGeometry(0.28,6,5);
  const flowers=(x,z,w,d)=>{box(w,0.35,d,'#5a3d2b',x,0.18,z,HG,false);const C=['#ff5d8f','#ffd166','#c77dff','#ff8c42','#ffffff'];for(let i=0;i<w-0.5;i+=1.2)for(let j=0;j<d-0.5;j+=1.2){const f=new THREE.Mesh(fgeo,mat(C[(i*7+j*3|0)%5]));f.position.set(x-w/2+0.6+i,0.5,z-d/2+0.6+j);HG.add(f)}};
- const crystal=(x,z,h,c)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(h*0.18,h,6),glass(c,0.65));m.position.set(x,h/2,z);HG.add(m);for(const k of[-1,1]){const s=new THREE.Mesh(new THREE.ConeGeometry(h*0.1,h*0.55,6),glass(c,0.65));s.position.set(x+k*h*0.16,h*0.27,z+k*0.3);s.rotation.z=-k*0.3;HG.add(s)}addSolid(x,z,h*0.36,h*0.36)};
+ const crystal=(x,z,h,c)=>{h=Math.min(h,25);const m=new THREE.Mesh(new THREE.ConeGeometry(h*0.18,h,6),glass(c,0.65));m.position.set(x,h/2,z);HG.add(m);for(const k of[-1,1]){const s=new THREE.Mesh(new THREE.ConeGeometry(h*0.1,h*0.55,6),glass(c,0.65));s.position.set(x+k*h*0.16,h*0.27,z+k*0.3);s.rotation.z=-k*0.3;HG.add(s)}addSolid(x,z,h*0.36,h*0.36)};
  const diamond=(x,z,s,c)=>{box(2.4,1.8,2.4,'#f4f1ea',x,0.9,z,HG);addSolid(x,z,2.4,2.4);const d=new THREE.Mesh(new THREE.OctahedronGeometry(s,0),new THREE.MeshStandardMaterial({color:c,roughness:0.02,metalness:0.6,transparent:true,opacity:0.85}));d.scale.y=1.4;d.position.set(x,2.6+s*1.4,z);HG.add(d);spin(d,0.8,0.4)};
  const balloon=(x,y,z,c)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(3,14,12),mat(c));b.scale.y=1.2;b.position.set(x,y,z);HG.add(b);const k=box(1.4,1,1.4,'#8a6a45',x,y-5,z,HG,false);spin(b,0,1.2);spin(k,0,1.2)};
  const island=(x,y,z,r)=>{const top=new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.9,1.5,18),mat('#6dbb4f'));top.position.set(x,y,z);HG.add(top);const rock=new THREE.Mesh(new THREE.ConeGeometry(r*0.9,r*1.6,18),mat('#8d7b68'));rock.rotation.x=Math.PI;rock.position.set(x,y-0.75-r*0.8,z);HG.add(rock);
@@ -904,6 +952,60 @@ B.forEach(building);
      for(const sx of[-1,1]){const x=sx*SX,z=SZ;box(44,2,34,'#ffffff',x,1,z,G);addSolid(x,z,44,34);box(38,1.5,28,'#ffffff',x,2.7,z,G,false);for(let i=-3;i<=3;i++)for(const ez of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.2,18,12),mat('#ffffff'));c.position.set(x+i*5.5,12.5,z+ez*12);G.add(c)}
        box(42,2.4,32,gm,x,22.6,z,G,false);const rf=new THREE.Mesh(new THREE.ConeGeometry(25,8,4),gm);rf.rotation.y=Math.PI/4;rf.scale.z=0.75;rf.position.set(x,27.8,z);G.add(rf)}
      for(let k=0;k<8;k++){const cl=new THREE.Group();for(let j=0;j<4;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(4-j*0.5,10,8),new THREE.MeshBasicMaterial({color:j%2?'#fff3c4':'#ffffff'}));s.position.set(j*4-6,Math.sin(j)*1.5,0);cl.add(s)}cl.position.set((k%2?1:-1)*(40+k*6),45+(k%3)*8,z0+20+k*((z1-z0-40)/8));G.add(cl);spin(cl,0,2)}}
+   // 21 Sky Garden Towers: tall towers with green garden terraces and waterfalls of leaves
+   if(lv===19){const tm=mat('#f4f1ea'),gm=mat('#4caf50');for(const sx of[-1,1]){const x=sx*SX;for(let k=0;k<8;k++){const w=20-k*1.4;box(w,6,w,tm,x,3+k*7,SZ,G,false);box(w+2,1,w+2,gm,x,6.5+k*7,SZ,G,false);for(const e of[-1,1]){const t=new THREE.Mesh(new THREE.SphereGeometry(1.6,8,6),mat('#2e7d32'));t.position.set(x+e*(w/2),8.5+k*7,SZ+e*(w/3));G.add(t)}}addSolid(x,SZ,20,20);
+     const top=new THREE.Mesh(new THREE.SphereGeometry(5,16,12,0,Math.PI*2,0,Math.PI/2),glass('#bff5c8',0.5));top.position.set(x,59,SZ);G.add(top)}
+     for(let z=z0+30;z<z1-20;z+=45){if(Math.abs(z-zs)<25)continue;const b=new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),mat(['#ff5d8f','#ffd166','#c77dff'][Math.floor(z)%3]));b.position.set(0,14,z);G.add(b);spin(b,0,2)}}
+   // 22 Volcano Vista: a friendly volcano with glowing lava and puffs of smoke
+   if(lv===20){for(const sx of[-1,1]){const x=sx*SX;const v=new THREE.Mesh(new THREE.ConeGeometry(30,46,24,1,true),mat('#6d4c41'));v.position.set(x,23,SZ);G.add(v);addSolid(x,SZ,40,40);
+       const lava=new THREE.Mesh(new THREE.CylinderGeometry(6,6,1,20),new THREE.MeshBasicMaterial({color:'#ff6a00'}));lava.position.set(x,40,SZ);G.add(lava);lava.onBeforeRender=()=>lava.material.color.setHSL(0.06+Math.sin(performance.now()/400)*0.02,1,0.5);
+       for(let k=0;k<3;k++){const fl=box(2.2,0.3,22,new THREE.MeshBasicMaterial({color:'#ff7b1a'}),x+(k-1)*5,22,SZ+12,G,false);fl.rotation.x=-0.9}
+       for(let k=0;k<6;k++){const sm=new THREE.Mesh(new THREE.SphereGeometry(3,10,8),new THREE.MeshBasicMaterial({color:'#e0e0e0',transparent:true,opacity:0.6}));G.add(sm);const off=k*1.5;sm.onBeforeRender=()=>{const t=(performance.now()/1000+off)%9;sm.position.set(x+Math.sin(t+k)*3,46+t*4,SZ);sm.scale.setScalar(1+t*0.25);sm.material.opacity=0.6*(1-t/9)}}}}
+   // 23 Fairy Forest: giant glowing mushrooms and twinkling fireflies
+   if(lv===21){const caps=['#ff5d8f','#c77dff','#5cc3f0','#ffd166'];for(const sx of[-1,1])for(let k=0;k<5;k++){const x=sx*(80+(k%2)*35),z=z0+30+k*((zs-z0-80)/5),H=8+k*3;const st=new THREE.Mesh(new THREE.CylinderGeometry(H*0.1,H*0.14,H,10),mat('#fff3e0'));st.position.set(x,H/2,z);G.add(st);
+       const cp=new THREE.Mesh(new THREE.SphereGeometry(H*0.45,16,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:caps[k%4],emissive:caps[k%4],emissiveIntensity:0.35}));cp.position.set(x,H,z);G.add(cp);addSolid(x,z,H*0.3,H*0.3)}
+     const fg=new THREE.BufferGeometry(),fp=[];for(let i=0;i<300;i++)fp.push((Math.random()-0.5)*260,1+Math.random()*12,z0+Math.random()*(z1-z0));fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));const ff=new THREE.Points(fg,new THREE.PointsMaterial({color:'#fff59d',size:0.6,transparent:true}));G.add(ff);ff.onBeforeRender=()=>{ff.material.opacity=0.6+Math.sin(performance.now()/300)*0.35}}
+   // 24 Space Port: rockets that blast off and land again, and giant satellite dishes
+   if(lv===22){for(const sx of[-1,1]){const x=sx*SX;box(30,1,30,'#9aa3ad',x,0.5,SZ,G);addSolid(x,SZ,30,30);const rk=new THREE.Group();const bd=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,18,16),mat('#ffffff'));bd.position.y=9;rk.add(bd);const ns=new THREE.Mesh(new THREE.ConeGeometry(2.4,6,16),mat('#e74c3c'));ns.position.y=21;rk.add(ns);
+       for(let k=0;k<3;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.4,5,3),mat('#e74c3c'));const a=k/3*Math.PI*2;f.position.set(Math.cos(a)*2.6,2.5,Math.sin(a)*2.6);f.rotation.y=-a;rk.add(f)}
+       const fire=new THREE.Mesh(new THREE.ConeGeometry(1.8,6,12),new THREE.MeshBasicMaterial({color:'#ffb347'}));fire.rotation.x=Math.PI;fire.position.y=-3;rk.add(fire);rk.position.set(x,1,SZ);G.add(rk);const ph=sx>0?0:6;
+       rk.onBeforeRender=()=>{}; bd.onBeforeRender=()=>{const t=(performance.now()/1000+ph)%14;const up=t<2?0:t<7?Math.pow(t-2,2)*5:t<12?Math.pow(12-t,2)*5:0;rk.position.y=1+up;fire.visible=t>1.5&&t<12.5};
+       const dish=new THREE.Mesh(new THREE.SphereGeometry(9,20,10,0,Math.PI*2,0,Math.PI/3),mat('#e8e8e8'));dish.material.side=THREE.DoubleSide;dish.rotation.x=Math.PI*0.7;dish.position.set(x-sx*28,12,SZ+20);G.add(dish);box(1.2,10,1.2,'#9aa3ad',x-sx*28,5,SZ+20,G);addSolid(x-sx*28,SZ+20,2,2);spin(dish,0.2)}}
+   // 25 Jewel Canyon: giant floating jewels and sparkling gem arches
+   if(lv===23){const JC=['#ff2e63','#08d9d6','#ffd700','#7b2ff7','#2ecc71'];for(const sx of[-1,1])for(let k=0;k<3;k++){const j=new THREE.Mesh(new THREE.OctahedronGeometry(7+k*2,0),new THREE.MeshStandardMaterial({color:JC[(k+(sx>0?2:0))%5],roughness:0.05,metalness:0.4,emissive:JC[(k+(sx>0?2:0))%5],emissiveIntensity:0.25,transparent:true,opacity:0.85}));j.scale.y=1.5;j.position.set(sx*(SX-15+k*12),18+k*8,SZ-30+k*30);G.add(j);spin(j,0.5,2)}
+     for(let z=z0+40;z<z1-20;z+=60){if(Math.abs(z-zs)<30)continue;for(let i=0;i<9;i++){const a=i/8*Math.PI;const g2=new THREE.Mesh(new THREE.OctahedronGeometry(1,0),new THREE.MeshBasicMaterial({color:JC[i%5]}));g2.position.set(Math.cos(a)*14,Math.sin(a)*14,z);G.add(g2);spin(g2,2)}}}
+   // 26 Sunrise Summit: a giant golden Ferris wheel and a huge glowing sun
+   if(lv===24){const gm=new THREE.MeshStandardMaterial({color:'#f5c542',roughness:0.35,metalness:0.2,emissive:'#5a4000',emissiveIntensity:0.3});
+     for(const sx of[-1,1]){const x=sx*SX,wh=new THREE.Group();const R=24;wh.add(new THREE.Mesh(new THREE.TorusGeometry(R,0.8,8,48),gm));for(let k=0;k<12;k++){const a=k/12*Math.PI*2;const sp=new THREE.Mesh(new THREE.BoxGeometry(0.4,R,0.4),gm);sp.position.set(Math.cos(a)*R/2,Math.sin(a)*R/2,0);sp.rotation.z=a-Math.PI/2;wh.add(sp);const cab=new THREE.Mesh(new THREE.BoxGeometry(3,3,3),mat(['#ff5d8f','#5cc3f0','#6ee7a0','#c77dff'][k%4]));cab.position.set(Math.cos(a)*R,Math.sin(a)*R,0);wh.add(cab)}
+       wh.position.set(x,R+4,SZ);wh.rotation.y=Math.PI/2;G.add(wh);const inner=wh.children[0];inner.onBeforeRender=()=>{wh.rotation.x=performance.now()/1000*0.15};
+       for(const e of[-1,1]){const leg=box(1.2,R+6,1.2,gm,x,(R+6)/2,SZ+e*8,G,false);leg.rotation.x=e*0.3}addSolid(x,SZ,6,20)}
+     const sun=new THREE.Mesh(new THREE.CircleGeometry(30,40),new THREE.MeshBasicMaterial({color:'#ffb347',fog:false,transparent:true,opacity:0.9}));sun.position.set(0,60,z1+20);G.add(sun);sun.onBeforeRender=()=>{sun.position.y=50+Math.sin(performance.now()/8000)*12}}
+   // 27 Ice Crystal Palace: a shining ice palace with glass towers and gentle snowfall
+   if(lv===25){const ice=glass('#dff6ff',0.6);for(const sx of[-1,1]){const x=sx*SX;box(36,14,26,ice,x,7,SZ,G);addSolid(x,SZ,36,26);for(const ex of[-1,0,1])for(const ez of[-1,1]){const H=ex===0?44:30;const t=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.2,H,8),ice);t.position.set(x+ex*15,H/2,SZ+ez*11);G.add(t);const c=new THREE.Mesh(new THREE.ConeGeometry(3.6,10,8),glass('#bfe9ff',0.8));c.position.set(x+ex*15,H+5,SZ+ez*11);G.add(c)}}
+     const sg=new THREE.BufferGeometry(),pts=[];for(let i=0;i<500;i++)pts.push((Math.random()-0.5)*280,Math.random()*60,z0+Math.random()*(z1-z0));sg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const sn=new THREE.Points(sg,new THREE.PointsMaterial({color:'#ffffff',size:0.5}));G.add(sn);sn.onBeforeRender=()=>{sn.position.y=-((performance.now()/1000*2)%60)+30}}
+   // 28 Treehouse Kingdom: giant trees with treehouses joined by rope bridges
+   if(lv===26){const trees=[];for(const sx of[-1,1])for(let k=0;k<3;k++){const x=sx*(85+k*22),z=SZ-30+k*30,H=30+k*6;const tr=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.6,H,10),mat('#7a5230'));tr.position.set(x,H/2,z);G.add(tr);addSolid(x,z,6,6);
+       const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(12,1),mat('#3f9b3a'));cr.position.set(x,H+6,z);G.add(cr);box(10,0.6,10,'#a0744a',x,H*0.6,z,G,false);box(7,5,7,['#ff9f1c','#5cc3f0','#ff5d8f'][k],x,H*0.6+2.8,z,G,false);const rf=new THREE.Mesh(new THREE.ConeGeometry(6,4,4),mat('#c0392b'));rf.rotation.y=Math.PI/4;rf.position.set(x,H*0.6+7.3,z);G.add(rf);trees.push([x,H*0.6+0.3,z])}
+     for(let i=0;i<trees.length;i++){if(i%3===2)continue;const a=trees[i],b=trees[i+1];const dx=b[0]-a[0],dz=b[2]-a[2],L=Math.hypot(dx,dz);const br=box(1.6,0.2,L,'#c9a27a',(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,G,false);br.rotation.y=Math.atan2(dx,dz);br.rotation.x=-Math.atan2(b[1]-a[1],L)}}
+   // 29 Thunder Towers: tall towers with glowing orbs and friendly flashing sparks
+   if(lv===27){for(const sx of[-1,1])for(let k=0;k<2;k++){const x=sx*(SX-12+k*24),z=SZ-20+k*40;const t=new THREE.Mesh(new THREE.CylinderGeometry(1.2,3.5,40,8),mat('#5b6270'));t.position.set(x,20,z);G.add(t);addSolid(x,z,6,6);for(let r=0;r<4;r++){const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2-r*0.5,0.35,6,20),mat('#b8bec8'));ring.rotation.x=Math.PI/2;ring.position.set(x,12+r*8,z);G.add(ring)}
+       const orb=new THREE.Mesh(new THREE.SphereGeometry(4,18,14),new THREE.MeshBasicMaterial({color:'#8fd3ff'}));orb.position.set(x,44,z);G.add(orb);const ph=k*2+sx;orb.onBeforeRender=()=>{const f=Math.sin(performance.now()/90+ph)>0.93;orb.material.color.set(f?'#ffffff':'#8fd3ff');orb.scale.setScalar(f?1.25:1)}}
+     for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),new THREE.MeshBasicMaterial({color:'#fff36b'}));b.position.set(-40+i*20,30,(z0+zs)/2);G.add(b);spin(b,3,5)}}
+   // 30 Lantern Lake: a wide lake where glowing lanterns float up into the sky
+   if(lv===28){for(const sx of[-1,1]){const x=sx*SX;const lake=new THREE.Mesh(new THREE.CylinderGeometry(28,28,0.3,36),new THREE.MeshStandardMaterial({color:'#2a6fdb',roughness:0.05}));lake.position.set(x,0.12,SZ);G.add(lake);addSolid(x,SZ,44,44);
+       for(let k=0;k<18;k++){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.7,1.6,8),new THREE.MeshBasicMaterial({color:['#ffb347','#ff7b5c','#ffd166'][k%3]}));G.add(l);const lx=x+Math.cos(k*2.4)*(6+k%5*4),lz=SZ+Math.sin(k*2.4)*(6+k%5*4),off=k*3.1;l.onBeforeRender=()=>{const t=(performance.now()/1000*1.5+off)%60;l.position.set(lx+Math.sin(t*0.3)*2,0.8+t,lz)}}
+       const pav=box(8,0.6,8,'#c0392b',x,4,SZ,G,false);const pr=new THREE.Mesh(new THREE.ConeGeometry(7,3,4),mat('#1d2433'));pr.rotation.y=Math.PI/4;pr.position.set(x,6,SZ);G.add(pr)}}
+   // 31 Robot City: giant friendly robots that wave, and spinning gears
+   if(lv===29){for(const sx of[-1,1]){const x=sx*SX,z=SZ,c=sx>0?'#5cc3f0':'#ff9f1c',m=mat(c),gm=mat('#c9ced6');box(14,6,10,gm,x,3,z,G);addSolid(x,z,14,10);for(const e of[-1,1])box(4,18,4,m,x+e*3.5,15,z,G,false);box(16,16,9,m,x,32,z,G,false);box(10,9,9,gm,x,45,z,G,false);
+       for(const e of[-1,1]){const ey=new THREE.Mesh(new THREE.SphereGeometry(1.4,12,10),new THREE.MeshBasicMaterial({color:'#6ee7a0'}));ey.position.set(x+e*2.5,46,z-sx*4.6);G.add(ey)}box(5,1,0.5,'#1d2433',x,43,z-sx*4.6,G,false);
+       const armP=new THREE.Group();armP.position.set(x+sx*9.5,38,z);G.add(armP);const arm=box(3.5,16,3.5,m,0,8,0,armP,false);box(4.5,4.5,4.5,gm,0,17,0,armP,false);armP.onBeforeRender=()=>{};arm.onBeforeRender=()=>{armP.rotation.z=-sx*(2.4+Math.sin(performance.now()/500)*0.4)};box(3.5,16,3.5,m,x-sx*9.5,32,z,G,false);
+       const gear=new THREE.Mesh(new THREE.TorusGeometry(4,1.2,6,12),gm);gear.position.set(x,32,z-sx*4.7);G.add(gear);gear.onBeforeRender=()=>{gear.rotation.z=performance.now()/600}}}
+   // 32 Rainbow Palace: the grandest palace with rainbow domes, golden gates and fireworks
+   if(lv===30){const RC=['#ff5d5d','#ffb347','#ffe66d','#6ee7a0','#5cc3f0','#b28dff'];const gm=new THREE.MeshStandardMaterial({color:'#f5c542',roughness:0.35,metalness:0.2,emissive:'#5a4000',emissiveIntensity:0.3});
+     for(const sx of[-1,1]){const x=sx*SX;box(44,18,34,'#ffffff',x,9,SZ,G);addSolid(x,SZ,44,34);RC.forEach((c,i)=>{const a=i/6*Math.PI*2;const px=x+Math.cos(a)*15,pz=SZ+Math.sin(a)*11;const tw=new THREE.Mesh(new THREE.CylinderGeometry(3,3,14,12),mat('#ffffff'));tw.position.set(px,25,pz);G.add(tw);const d=new THREE.Mesh(new THREE.SphereGeometry(4,16,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.3}));d.position.set(px,32,pz);G.add(d)});
+       const big=new THREE.Mesh(new THREE.SphereGeometry(10,24,16,0,Math.PI*2,0,Math.PI/2),gm);big.position.set(x,18,SZ);G.add(big);const sp=new THREE.Mesh(new THREE.ConeGeometry(1.5,10,8),gm);sp.position.set(x,32,SZ);G.add(sp)}
+     for(let i=0;i<6;i++){const fw=new THREE.Group();for(let k=0;k<10;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.7,6,5),new THREE.MeshBasicMaterial({color:RC[(i+k)%6]}));const a=k/10*Math.PI*2;s.userData.d=[Math.cos(a),Math.sin(a)];fw.add(s)}fw.position.set(-60+i*24,55,(z0+zs)/2+(i%2)*30);G.add(fw);const off=i*0.7;fw.children[0].onBeforeRender=()=>{const t=(performance.now()/1000+off)%3;const r=t*6;fw.children.forEach(s=>{s.position.set(s.userData.d[0]*r,s.userData.d[1]*r,0);s.visible=t<2.4})}}
+     rainbowArch(z0+6,18);rainbowArch(z1-10,18)}
    // Cloud Kingdom and every fancier neighborhood: floating islands you can ride up to and live on
    if(lv>=9){const r=14+Math.min(lv-9,6);const net={isl:[],br:[]};[[-62,34+(lv%3)*3,z0+45,r],[62,40+(lv%2)*4,z0+82,r],[0,50,z1-28,r+2]].forEach((a,k)=>skyIsland(net,'sky'+lv+'_'+(k+1),n+' Sky Island '+(k+1),lv+k,...a));skyBridges(net)}
    // Farther down (Starlight Shores and beyond): parks with giant sculptures in every neighborhood
@@ -1076,7 +1178,8 @@ function stepNpc(n,dt){if(n.down>0){n.down-=dt;n.g.rotation.z=Math.min(Math.PI/2
 let me=null;
 function build(){const fit=S.fit??40;return{mus:Math.round(clamp((S.athlete.str-10)/60,0,1)*clamp(fit/50,0.3,1)*100)/100,soft:Math.round(clamp((35-fit)/35,0,1)*100)/100}}
 let lastBuild='';function bodyCheck(){const b=build(),k=b.mus.toFixed(1)+b.soft.toFixed(1);if(me&&k!==lastBuild){const old=lastBuild;lastBuild=k;if(old){const vis=me.visible;const pos=me.position.clone(),ry=me.rotation.y;buildMe();me.position.copy(pos);me.rotation.y=ry;me.visible=vis;toast(b.soft>0.3?'Your body is getting softer. Time to work out!':'Your body is changing: you look stronger!');pushPresence(true)}}}
-function buildMe(){if(me)scene.remove(me);me=person(Object.assign({style:S.look.style||0},S.look,build(),S.gym?{gym:1,shirt:S.look.shirt==='#1f9bd1'?'#e5484d':'#1f9bd1',pants:'#262b3a',shoes:'#f4f4f4'}:{}));lastBuild=build().mus.toFixed(1)+build().soft.toFixed(1);me.position.set(S.pos.x,0.15,S.pos.z)}
+const gymLook=()=>S.gym?{gym:1,shirt:S.look.shirt==='#1f9bd1'?'#e5484d':'#1f9bd1',pants:'#262b3a',shoes:'#f4f4f4'}:{};
+function buildMe(){if(me)scene.remove(me);me=person(Object.assign({style:S.look.style||0},S.look,build(),gymLook()));lastBuild=build().mus.toFixed(1)+build().soft.toFixed(1);me.position.set(S.pos.x,0.15,S.pos.z)}
 function nameTag(text,color){const t=canvasTex(256,64,(g,w,h)=>{g.fillStyle='rgba(29,36,51,.8)';g.beginPath();g.roundRect?g.roundRect(4,8,w-8,h-16,20):g.rect(4,8,w-8,h-16);g.fill();g.fillStyle=color||'#fff';g.font='800 32px Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text.slice(0,16),w/2,h/2+2)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(1.3,0.33,1);s.position.y=2.15;return s}
 
 /* ---------- controls ---------- */
@@ -1364,7 +1467,7 @@ function mirrorPanel(){if(!S.firstLook)S.firstLook=mirrorStats();const f=S.first
   const row=(lab,a,b,good)=>{const d=b-a,col=d===0?'#aab':((d>0)===good?'#2fb36d':'#ff8a65');return `<div style="display:grid;grid-template-columns:92px 1fr 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:14px"><b>${lab}</b>
    <div><div style="height:10px;border-radius:9px;background:#3a3680;overflow:hidden"><div style="height:100%;width:${clamp(a,0,100)}%;background:#8f8bd6"></div></div><small>${a}</small></div>
    <div><div style="height:10px;border-radius:9px;background:#3a3680;overflow:hidden"><div style="height:100%;width:${clamp(b,0,100)}%;background:#2fb36d"></div></div><small>${b}</small></div><b style="color:${col}">${d>0?'+':''}${d}</b></div>`};
-  const H={wear(){S.gym=!S.gym;const pos=me.position.clone(),ry=me.rotation.y,vis=me.visible;buildMe();me.position.copy(pos);me.rotation.y=ry;me.visible=vis;saveCloud();closePanel();
+  const H={wear(){S.gym=!S.gym;const pos=me.position.clone(),ry=me.rotation.y,vis=me.visible;buildMe();me.position.copy(pos);me.rotation.y=ry;me.visible=vis;saveCloud();pushPresence(true);closePanel();
       mirrorView();toast(S.gym?'💪 You changed into a tank top and athletic shorts. Look at those arms!':'👕 You changed back into your everyday clothes.')},
     flex(){closePanel();startActivity({label:'Flexing in the mirror',secs:2.5,x:me.position.x,z:me.position.z,ry:me.rotation.y,pose:'curl',done(){toast(n.mus>f.mus?'💪 Your muscles are bigger than on day '+f.day+'!':'💪 Keep training at the gym or with home push-ups to grow your muscles.')}})},
     reset(){S.firstLook=mirrorStats();closePanel();toast('Starting point saved. Your mirror now compares against today.')}};
@@ -1636,13 +1739,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)try{saveLoc
 addEventListener('pagehide',()=>{if(hosting&&db)db.doc('rooms/'+myId).delete().catch(()=>{});saveLocal()});
 let lastPres=0;
 function pushPresence(force){if(!room||!me)return;const now=performance.now();if(!force&&now-lastPres<120)return;lastPres=now;
-  room.presence({handle:S.handle,look:S.look,x:Math.round(me.position.x*10)/10,z:Math.round(me.position.z*10)/10,ry:Math.round(me.rotation.y*100)/100,y:Math.round(me.position.y*10)/10,rd:ride?ride.type:'',rh:ride?Math.round(ride.h*100)/100:0,look:Object.assign({},S.look,build()),mv:moving?1:0,in:where?where.b.id:null,drv:drive.on?1:0,car:S.car&&pcar?{x:Math.round(pcar.position.x*10)/10,z:Math.round(pcar.position.z*10)/10,h:Math.round(pcar.rotation.y*100)/100,m:S.car.m,c:S.car.c}:null,houses:S.houses,biz:S.biz?S.biz.n:null,employer:S.flags.employer||null,earned:Math.round(S.earned),lvl:S.athlete.level}).catch(()=>{})}
+  room.presence({handle:S.handle,look:S.look,x:Math.round(me.position.x*10)/10,z:Math.round(me.position.z*10)/10,ry:Math.round(me.rotation.y*100)/100,y:Math.round(me.position.y*10)/10,rd:ride?ride.type:'',rh:ride?Math.round(ride.h*100)/100:0,look:Object.assign({},S.look,build(),gymLook()),mv:moving?1:0,in:where?where.b.id:null,drv:drive.on?1:0,car:S.car&&pcar?{x:Math.round(pcar.position.x*10)/10,z:Math.round(pcar.position.z*10)/10,h:Math.round(pcar.rotation.y*100)/100,m:S.car.m,c:S.car.c}:null,houses:S.houses,biz:S.biz?S.biz.n:null,employer:S.flags.employer||null,earned:Math.round(S.earned),lvl:S.athlete.level}).catch(()=>{})}
 const okColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
 function syncAvatars(){const seen=new Set();for(const p of peersNow){if(p.sameTab||!p.presence||typeof p.presence.x!=='number')continue;seen.add(p.peer);let a=P[p.peer];const lk=p.presence.look||{};const sig=JSON.stringify(lk)+p.presence.handle;
-   if(!a||a.sig!==sig){if(a)scene.remove(a.g);const g=person({skin:okColor(lk.skin),hair:okColor(lk.hair),shirt:okColor(lk.shirt),pants:okColor(lk.pants),style:0,mus:+lk.mus||0,soft:+lk.soft||0});g.add(nameTag(String(p.presence.handle||'Player'),'#ffd166'));g.position.set(p.presence.x,0.15,p.presence.z);a=P[p.peer]={g,sig}}
-   a.tx=clamp(p.presence.x,-9500,9500);a.tz=clamp(p.presence.z,-9500,9500);a.ty=clamp(+p.presence.y||0.15,-5,700);a.rd=p.presence.rd==='plane'||p.presence.rd==='boat'?p.presence.rd:'';a.rh=+p.presence.rh||0;a.ry=+p.presence.ry||0;a.mv=!!p.presence.mv;
+   if(!a||a.sig!==sig){if(a)scene.remove(a.g);const g=person({skin:okColor(lk.skin),hair:okColor(lk.hair),shirt:okColor(lk.shirt),pants:okColor(lk.pants),style:0,gym:lk.gym?1:0,mus:+lk.mus||0,soft:+lk.soft||0});g.add(nameTag(String(p.presence.handle||'Player'),'#ffd166'));g.position.set(p.presence.x,0.15,p.presence.z);a=P[p.peer]={g,sig}}
+   a.tx=clamp(p.presence.x,-30000,30000);a.tz=clamp(p.presence.z,-30000,30000);a.ty=clamp(+p.presence.y||0.15,-5,700);a.rd=p.presence.rd==='plane'||p.presence.rd==='boat'?p.presence.rd:'';a.rh=+p.presence.rh||0;a.ry=+p.presence.ry||0;a.mv=!!p.presence.mv;
    const pin=typeof p.presence.in==='string'?p.presence.in:null,myIn=where?where.b.id:null;a.g.visible=pin===myIn&&!p.presence.drv&&!a.rd;if(a.rd){if(!a.vm||a.vmt!==a.rd){if(a.vm)scene.remove(a.vm);a.vm=a.rd==='plane'?planeMesh('#f4f4f4','#ffd166'):boatMesh('#ffd166');scene.add(a.vm);a.vmt=a.rd}}else if(a.vm){scene.remove(a.vm);a.vm=null}
-   const pc=p.presence.car;if(pc&&typeof pc.x==='number'&&CARM.some(x=>x.id===pc.m)){const csig=pc.m+okColor(pc.c);if(!a.car||a.csig!==csig){if(a.car)scene.remove(a.car);a.car=carMesh(pc.m,okColor(pc.c));a.csig=csig}{const qx=clamp(pc.x,-3100,3100),qz=clamp(pc.z,-3100,3100);a.car.position.set(qx,groundAt(qx,qz),qz)}a.car.rotation.y=+pc.h||0;a.car.visible=!myIn}else if(a.car){scene.remove(a.car);a.car=null}}
+   const pc=p.presence.car;if(pc&&typeof pc.x==='number'&&CARM.some(x=>x.id===pc.m)){const csig=pc.m+okColor(pc.c);if(!a.car||a.csig!==csig){if(a.car)scene.remove(a.car);a.car=carMesh(pc.m,okColor(pc.c));a.csig=csig}{const qx=clamp(pc.x,-30000,30000),qz=clamp(pc.z,-30000,30000);a.car.position.set(qx,groundAt(qx,qz),qz)}a.car.rotation.y=+pc.h||0;a.car.visible=!myIn}else if(a.car){scene.remove(a.car);a.car=null}}
   for(const k in P)if(!seen.has(k)){scene.remove(P[k].g);if(P[k].car)scene.remove(P[k].car);if(P[k].vm)scene.remove(P[k].vm);delete P[k]}}
 function roomList(){const list=peersNow.filter(p=>p.presence&&p.presence.handle).sort((a,b)=>(b.presence.earned||0)-(a.presence.earned||0));
   $('roomList').innerHTML=list.map(p=>`<li>${p.sameTab?'<b>':''}${esc(p.presence.handle)}${p.sameTab?' (you)</b>':''} · ${esc(fmt(+p.presence.earned||0))}</li>`).join('')||'<li>Just you so far</li>'}
