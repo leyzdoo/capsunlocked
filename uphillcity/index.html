@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#17153a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Uphill City</title>
-<meta name="game-version" content="72f33f46876e">
+<meta name="game-version" content="5f20f1bbded7">
 <meta name="description" content="Uphill City: a 3D city life game. Walk, drive, fly and sail, train at the gym, get a job and buy a house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -532,8 +532,56 @@ const B=[
  {id:'dk1',n:'Dream Kingdom Lot 1',x:-110,z:30418.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:30445},
  {id:'dk2',n:'Dream Kingdom Lot 2',x:-110,z:30482.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:30455},
  {id:'dk3',n:'Dream Kingdom Lot 3',x:110,z:30418.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:30445},
- {id:'dk4',n:'Dream Kingdom Lot 4',x:110,z:30482.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:30455}];
-const HOODS=[['Sunset Ridge',520,690,600,1],['Golden Hills',690,870,780,2],['Royal Gardens',870,1060,960,3],['Skyline Palace',1060,1260,1150,4],['Crystal Bay',1260,1470,1365,5],['Diamond Heights',1470,1690,1580,6],['Emerald Isle',1690,1920,1805,7],['Cloud Kingdom',1920,2160,2040,8],['Starlight Shores',2160,2400,2280,9],['Aurora Peaks',2400,2650,2525,10],['Golden Empire',2650,2910,2780,11],['Galaxy Gardens',2910,3180,3045,12],['Rainbow Falls',3180,3460,3320,13],['Castle Crest',3460,3750,3605,14],['Neon Bay',3750,4050,3900,15],['Dragon Gardens',4050,4360,4205,16],['Ocean Palace',4360,4680,4520,17],['Heavenly Crown',4680,5010,4845,18],['Sky Garden Towers',5010,5350,5180,19],['Volcano Vista',5350,5700,5525,20],['Fairy Forest',5700,6060,5880,21],['Space Port',6060,6430,6245,22],['Jewel Canyon',6430,6810,6620,23],['Sunrise Summit',6810,7200,7005,24],['Ice Crystal Palace',7200,7600,7400,25],['Treehouse Kingdom',7600,8010,7805,26],['Thunder Towers',8010,8430,8220,27],['Lantern Lake',8430,8860,8645,28],['Robot City',8860,9300,9080,29],['Rainbow Palace',9300,9750,9525,30],['Butterfly Meadow',9750,10210,9980,31],['Pirate Cove',10210,10680,10445,32],['Dino Valley',10680,11160,10920,33],['Carnival Kingdom',11160,11650,11405,34],['Starship Harbor',11650,12150,11900,35],['Diamond Sky City',12150,12660,12405,36],['Glow Garden',12660,13180,12920,37],['Sky Whale Bay',13180,13710,13445,38],['Music Park',13710,14250,13980,39],['Sweet Town',14250,14800,14525,40],['Moon Base',14800,15360,15080,41],['Phoenix Peak',15360,15930,15645,42],['Cherry Blossom Hill',15930,16510,16220,43],['Penguin Point',16510,17100,16805,44],['Bubble City',17100,17700,17400,45],['Safari Springs',17700,18310,18005,46],['Kite Festival',18310,18930,18620,47],['Galaxy Tower',18930,19560,19245,48],['Crystal Caves',19560,20200,19880,49],['Windmill Fields',20200,20850,20525,50],['Hot Spring Mountain',20850,21510,21180,51],['Coaster Park',21510,22180,21845,52],['Sky Temple',22180,22860,22520,53],['Cosmic Crown City',22860,23550,23205,54],['Lotus Lagoon',23550,24150,23850,55],['Cloud Castle',24150,24750,24450,56],['Balloon Sky Race',24750,25350,25050,57],['Mega Maze',25350,25950,25650,58],['Ice Cream Island',25950,26550,26250,59],['Star Palace',26550,27150,26850,60],['Chess Garden',27150,27750,27450,61],['Rainbow Slide Hill',27750,28350,28050,62],['Seashell Shore',28350,28950,28650,63],['Treasure Temple',28950,29550,29250,64],['Cotton Candy Clouds',29550,30150,29850,65],['Dream Kingdom',30150,30750,30450,66]];
+ {id:'dk4',n:'Dream Kingdom Lot 4',x:110,z:30482.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:30455},
+ {id:'sbh1',n:'Sailboat Harbor Lot 1',x:-110,z:31018.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:31045},
+ {id:'sbh2',n:'Sailboat Harbor Lot 2',x:-110,z:31082.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:31055},
+ {id:'sbh3',n:'Sailboat Harbor Lot 3',x:110,z:31018.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:31045},
+ {id:'sbh4',n:'Sailboat Harbor Lot 4',x:110,z:31082.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:31055},
+ {id:'pwp1',n:'Pinwheel Park Lot 1',x:-110,z:31618.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:31645},
+ {id:'pwp2',n:'Pinwheel Park Lot 2',x:-110,z:31682.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:31655},
+ {id:'pwp3',n:'Pinwheel Park Lot 3',x:110,z:31618.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:31645},
+ {id:'pwp4',n:'Pinwheel Park Lot 4',x:110,z:31682.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:31655},
+ {id:'gbv1',n:'Glass Bridge Valley Lot 1',x:-110,z:32218.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:32245},
+ {id:'gbv2',n:'Glass Bridge Valley Lot 2',x:-110,z:32282.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:32255},
+ {id:'gbv3',n:'Glass Bridge Valley Lot 3',x:110,z:32218.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:32245},
+ {id:'gbv4',n:'Glass Bridge Valley Lot 4',x:110,z:32282.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:32255},
+ {id:'ggd1',n:'Gumball Garden Lot 1',x:-110,z:32818.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:32845},
+ {id:'ggd2',n:'Gumball Garden Lot 2',x:-110,z:32882.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:32855},
+ {id:'ggd3',n:'Gumball Garden Lot 3',x:110,z:32818.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:32845},
+ {id:'ggd4',n:'Gumball Garden Lot 4',x:110,z:32882.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:32855},
+ {id:'aqt1',n:'Aquarium Tunnel Lot 1',x:-110,z:33418.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:33445},
+ {id:'aqt2',n:'Aquarium Tunnel Lot 2',x:-110,z:33482.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:33455},
+ {id:'aqt3',n:'Aquarium Tunnel Lot 3',x:110,z:33418.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:33445},
+ {id:'aqt4',n:'Aquarium Tunnel Lot 4',x:110,z:33482.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:33455},
+ {id:'sff1',n:'Sunflower Fields Lot 1',x:-110,z:34018.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:34045},
+ {id:'sff2',n:'Sunflower Fields Lot 2',x:-110,z:34082.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:34055},
+ {id:'sff3',n:'Sunflower Fields Lot 3',x:110,z:34018.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:34045},
+ {id:'sff4',n:'Sunflower Fields Lot 4',x:110,z:34082.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:34055},
+ {id:'sgs1',n:'Snow Globe Square Lot 1',x:-110,z:34618.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:34645},
+ {id:'sgs2',n:'Snow Globe Square Lot 2',x:-110,z:34682.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:34655},
+ {id:'sgs3',n:'Snow Globe Square Lot 3',x:110,z:34618.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:34645},
+ {id:'sgs4',n:'Snow Globe Square Lot 4',x:110,z:34682.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:34655},
+ {id:'tkl1',n:'Tiki Lagoon Lot 1',x:-110,z:35218.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:35245},
+ {id:'tkl2',n:'Tiki Lagoon Lot 2',x:-110,z:35282.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:35255},
+ {id:'tkl3',n:'Tiki Lagoon Lot 3',x:110,z:35218.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:35245},
+ {id:'tkl4',n:'Tiki Lagoon Lot 4',x:110,z:35282.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:35255},
+ {id:'asd1',n:'Airship Dock Lot 1',x:-110,z:35818.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:35845},
+ {id:'asd2',n:'Airship Dock Lot 2',x:-110,z:35882.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:35855},
+ {id:'asd3',n:'Airship Dock Lot 3',x:110,z:35818.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:35845},
+ {id:'asd4',n:'Airship Dock Lot 4',x:110,z:35882.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:35855},
+ {id:'sbl1',n:'Storybook Library Lot 1',x:-110,z:36418.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:36445},
+ {id:'sbl2',n:'Storybook Library Lot 2',x:-110,z:36482.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:36455},
+ {id:'sbl3',n:'Storybook Library Lot 3',x:110,z:36418.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:36445},
+ {id:'sbl4',n:'Storybook Library Lot 4',x:110,z:36482.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:36455},
+ {id:'hch1',n:'Honeycomb Hills Lot 1',x:-110,z:37018.0,w:78,d:44,h:10,c:'#e0f4ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:37045},
+ {id:'hch2',n:'Honeycomb Hills Lot 2',x:-110,z:37082.0,w:78,d:44,h:10,c:'#f4e9ff',door:'n',house:1,tier:6,dream:1,price:3000000,street:37055},
+ {id:'hch3',n:'Honeycomb Hills Lot 3',x:110,z:37018.0,w:78,d:44,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:37045},
+ {id:'hch4',n:'Honeycomb Hills Lot 4',x:110,z:37082.0,w:78,d:44,h:10,c:'#fff3d6',door:'n',house:1,tier:6,dream:1,price:3000000,street:37055},
+ {id:'cjc1',n:'Crown Jewel Citadel Lot 1',x:-110,z:37618.0,w:78,d:44,h:10,c:'#d9fff2',door:'s',house:1,tier:6,dream:1,price:3000000,street:37645},
+ {id:'cjc2',n:'Crown Jewel Citadel Lot 2',x:-110,z:37682.0,w:78,d:44,h:10,c:'#ffe3ef',door:'n',house:1,tier:6,dream:1,price:3000000,street:37655},
+ {id:'cjc3',n:'Crown Jewel Citadel Lot 3',x:110,z:37618.0,w:78,d:44,h:10,c:'#e8f0ff',door:'s',house:1,tier:6,dream:1,price:3000000,street:37645},
+ {id:'cjc4',n:'Crown Jewel Citadel Lot 4',x:110,z:37682.0,w:78,d:44,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:37655}];
+const HOODS=[['Sunset Ridge',520,690,600,1],['Golden Hills',690,870,780,2],['Royal Gardens',870,1060,960,3],['Skyline Palace',1060,1260,1150,4],['Crystal Bay',1260,1470,1365,5],['Diamond Heights',1470,1690,1580,6],['Emerald Isle',1690,1920,1805,7],['Cloud Kingdom',1920,2160,2040,8],['Starlight Shores',2160,2400,2280,9],['Aurora Peaks',2400,2650,2525,10],['Golden Empire',2650,2910,2780,11],['Galaxy Gardens',2910,3180,3045,12],['Rainbow Falls',3180,3460,3320,13],['Castle Crest',3460,3750,3605,14],['Neon Bay',3750,4050,3900,15],['Dragon Gardens',4050,4360,4205,16],['Ocean Palace',4360,4680,4520,17],['Heavenly Crown',4680,5010,4845,18],['Sky Garden Towers',5010,5350,5180,19],['Volcano Vista',5350,5700,5525,20],['Fairy Forest',5700,6060,5880,21],['Space Port',6060,6430,6245,22],['Jewel Canyon',6430,6810,6620,23],['Sunrise Summit',6810,7200,7005,24],['Ice Crystal Palace',7200,7600,7400,25],['Treehouse Kingdom',7600,8010,7805,26],['Thunder Towers',8010,8430,8220,27],['Lantern Lake',8430,8860,8645,28],['Robot City',8860,9300,9080,29],['Rainbow Palace',9300,9750,9525,30],['Butterfly Meadow',9750,10210,9980,31],['Pirate Cove',10210,10680,10445,32],['Dino Valley',10680,11160,10920,33],['Carnival Kingdom',11160,11650,11405,34],['Starship Harbor',11650,12150,11900,35],['Diamond Sky City',12150,12660,12405,36],['Glow Garden',12660,13180,12920,37],['Sky Whale Bay',13180,13710,13445,38],['Music Park',13710,14250,13980,39],['Sweet Town',14250,14800,14525,40],['Moon Base',14800,15360,15080,41],['Phoenix Peak',15360,15930,15645,42],['Cherry Blossom Hill',15930,16510,16220,43],['Penguin Point',16510,17100,16805,44],['Bubble City',17100,17700,17400,45],['Safari Springs',17700,18310,18005,46],['Kite Festival',18310,18930,18620,47],['Galaxy Tower',18930,19560,19245,48],['Crystal Caves',19560,20200,19880,49],['Windmill Fields',20200,20850,20525,50],['Hot Spring Mountain',20850,21510,21180,51],['Coaster Park',21510,22180,21845,52],['Sky Temple',22180,22860,22520,53],['Cosmic Crown City',22860,23550,23205,54],['Lotus Lagoon',23550,24150,23850,55],['Cloud Castle',24150,24750,24450,56],['Balloon Sky Race',24750,25350,25050,57],['Mega Maze',25350,25950,25650,58],['Ice Cream Island',25950,26550,26250,59],['Star Palace',26550,27150,26850,60],['Chess Garden',27150,27750,27450,61],['Rainbow Slide Hill',27750,28350,28050,62],['Seashell Shore',28350,28950,28650,63],['Treasure Temple',28950,29550,29250,64],['Cotton Candy Clouds',29550,30150,29850,65],['Dream Kingdom',30150,30750,30450,66],['Sailboat Harbor',30750,31350,31050,67],['Pinwheel Park',31350,31950,31650,68],['Glass Bridge Valley',31950,32550,32250,69],['Gumball Garden',32550,33150,32850,70],['Aquarium Tunnel',33150,33750,33450,71],['Sunflower Fields',33750,34350,34050,72],['Snow Globe Square',34350,34950,34650,73],['Tiki Lagoon',34950,35550,35250,74],['Airship Dock',35550,36150,35850,75],['Storybook Library',36150,36750,36450,76],['Honeycomb Hills',36750,37350,37050,77],['Crown Jewel Citadel',37350,37950,37650,78]];
 const HZE=HOODS[HOODS.length-1][2];let SKY=null;
 const TIERS=['Apartment','Cottage','House','Big House','Gigantic House','Mansion','Dream Home'];
 const DREAMS=[{id:'cabin',n:'Giant log cabin',price:3000000},{id:'beach',n:'Beach house with palm trees',price:3500000},{id:'tree',n:'Treehouse',price:4000000},{id:'modern',n:'Modern glass villa with a pool',price:5000000},
@@ -866,7 +914,7 @@ const brickT=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#d8cfc4';g.fillRect(0,0,w,h
 const picketG=new THREE.BoxGeometry(0.09,1.0,0.03),pickets=[];
 function fence(x0,x1,z,gap){for(let x=x0;x<=x1;x+=0.16){if(Math.abs(x-gap)<1.4)continue;pickets.push([x,z])}box(gap-1.4-x0,0.12,0.06,'#ffffff',(x0+gap-1.4)/2,0.72,z,scene,false);box(x1-gap-1.4,0.12,0.06,'#ffffff',(gap+1.4+x1)/2,0.72,z,scene,false);addSolid((x0+gap-1.4)/2,z,gap-1.4-x0,0.3);addSolid((gap+1.4+x1)/2,z,x1-gap-1.4,0.3)}
 const labels=[];
-function addSolid(x,z,w,d){if(typeof LAZY!=='undefined'&&LAZY)return;solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2})}
+function addSolid(x,z,w,d){if(typeof CURH!=='undefined'&&CURH){const o={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2};solids.push(o);(CURH.sol||(CURH.sol=[])).push(o);return}solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2})}
 fenceS.forEach(a=>addSolid(...a));
 function sign(b,text,bg,fg){const dp=doorPos(b);const t=signTex(text,bg,fg);const m=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.9),new THREE.MeshBasicMaterial({map:t}));
   const y=b.house?Math.min(b.h-1,7):5.2;if(b.door==='s'){m.position.set(b.x,y,b.z+b.d/2+0.06)}else if(b.door==='n'){m.position.set(b.x,y,b.z-b.d/2-0.06);m.rotation.y=Math.PI}scene.add(m)}
@@ -985,30 +1033,33 @@ B.forEach(building);
    const a0=arm.rotation.z;arm.onBeforeRender=()=>{arm.rotation.z=a0+Math.sin(performance.now()/900)*0.25}};
  // Cloud Kingdom sky islands: each floating island is its own free property. Ride a balloon up, walk around, move in.
  const skyIsland=(net,id,nm,i,x,y,z,r)=>{const sg=x>0?1:x<0?-1:-1;
+   let ring=null;if(!DATAONLY){
    const top=new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.92,1.5,28),mat('#6dbb4f'));top.position.set(x,y,z);HG.add(top);
    const rock=new THREE.Mesh(new THREE.ConeGeometry(r*0.92,r*1.5,22),mat('#8d7b68'));rock.rotation.x=Math.PI;rock.position.set(x,y-0.75-r*0.75,z);HG.add(rock);
    const fall=new THREE.Mesh(new THREE.PlaneGeometry(r*0.35,y),glass('#bfe9ff',0.45));fall.position.set(x+sg*r*0.3,y/2,z+r*0.9);HG.add(fall);
    const rail=new THREE.Mesh(new THREE.TorusGeometry(r-0.6,0.12,6,48),mat('#ffffff'));rail.rotation.x=Math.PI/2;rail.position.set(x,y+1.7,z);HG.add(rail);
-   for(let k=0;k<16;k++){const a=k/16*Math.PI*2;box(0.15,1,0.15,'#ffffff',x+Math.cos(a)*(r-0.6),y+1.25,z+Math.sin(a)*(r-0.6),HG,false)}
+   for(let k=0;k<16;k++){const a=k/16*Math.PI*2;box(0.15,1,0.15,'#ffffff',x+Math.cos(a)*(r-0.6),y+1.25,z+Math.sin(a)*(r-0.6),HG,false)}}
    // the sky villa
    const vx=x+sg*2.5,vz=z-3,vc=['#fff7e6','#e8f4ff','#fde7f3','#eafff3','#fff3c4'][i%5];
+   if(!DATAONLY){
    box(10,5,8,vc,vx,y+0.75+2.5,vz,HG);const roof=new THREE.Mesh(new THREE.ConeGeometry(7.6,3.6,4),mat(['#5b7cfa','#e85d75','#2ecc71','#f39c12','#8e44ad'][i%5]));roof.rotation.y=Math.PI/4;roof.position.set(vx,y+0.75+5+1.8,vz);HG.add(roof);
    box(1.6,2.6,0.2,'#7a4a2a',vx,y+0.75+1.3,vz+4.05,HG,false);for(const e of[-1,1])box(1.8,1.4,0.15,glass('#bfe9ff',0.8),vx+e*3,y+0.75+3,vz+4.05,HG,false);
    for(const e of[-1,1]){const t=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),mat('#3f9b3a'));t.position.set(x-sg*(r*0.45),y+3.6,z+e*r*0.35);HG.add(t);box(0.35,2.2,0.35,'#6b4a2b',x-sg*(r*0.45),y+1.9,z+e*r*0.35,HG,false)}
    flowersAt(x,y,z+r*0.55,5,2);
-   const ring=new THREE.Mesh(new THREE.RingGeometry(0.8,1.05,32),new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:0.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(vx,y+0.8,vz+5.2);HG.add(ring);
-   if(LAZY&&byId[id]){const ob=byId[id];ob.ring=ring;net.isl.push(ob);return}const b={id,n:nm,x:vx,z:vz,w:10,d:8,h:6,c:vc,door:'s',house:1,tier:6,sky:1,y,r,cx:x,cz:z,price:3000000,dp:{x:vx,z:vz+5.2},ring,net};b.x=x;b.z=z;B.push(b);byId[b.id]=b;net.isl.push(b);
+   ring=new THREE.Mesh(new THREE.RingGeometry(0.8,1.05,32),new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:0.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(vx,y+0.8,vz+5.2);HG.add(ring);}
+   const REB=LAZY&&!!byId[id];let b;if(REB){b=byId[id];b.ring=ring;net.isl.push(b)}else{b={id,n:nm,x:vx,z:vz,w:10,d:8,h:6,c:vc,door:'s',house:1,tier:6,sky:1,y,r,cx:x,cz:z,price:3000000,dp:{x:vx,z:vz+5.2},ring,net};b.x=x;b.z=z;B.push(b);byId[b.id]=b;net.isl.push(b)}
    // balloon ride up from the ground, and back down from the island
    const dx=x===0?0:-sg,dz=x===0?-1:0,gx=x+dx*(r+6),gz=z+dz*(r+6),ux=x+dx*(r-3.5),uz=z+dz*(r-3.5)+(x===0?0:2);const gy=terrain(gx,gz);
-   box(2.6,1.2,2.6,'#8a5a35',gx,gy+0.6,gz,HG);const bb=new THREE.Mesh(new THREE.SphereGeometry(3,14,12),mat(['#ff5d8f','#5cc3f0','#ffd166','#6ee7a0','#b28dff'][i%5]));bb.scale.y=1.2;bb.position.set(gx,gy+6.5,gz);HG.add(bb);spin(bb,0,0.3);
-   box(2.6,1.2,2.6,'#8a5a35',ux,y+1.35,uz,HG,false);
+   if(!DATAONLY){box(2.6,1.2,2.6,'#8a5a35',gx,gy+0.6,gz,HG);const bb=new THREE.Mesh(new THREE.SphereGeometry(3,14,12),mat(['#ff5d8f','#5cc3f0','#ffd166','#6ee7a0','#b28dff'][i%5]));bb.scale.y=1.2;bb.position.set(gx,gy+6.5,gz);HG.add(bb);spin(bb,0,0.3);
+   box(2.6,1.2,2.6,'#8a5a35',ux,y+1.35,uz,HG,false)}
+   if(REB)return;
    WSPOTS.push({x:gx+dx*2.5,z:gz+dz*2.5,r:3.4,label:'🎈 Ride the balloon up to '+b.n,fn:()=>{closePanel();fade(()=>{if(drive.on)exitCar(true);SKY=b;S.sky=b.id;me.position.set(ux-dx*5.5,y+0.9,uz-dz*5.5);phys.vx=phys.vz=0;yaw=Math.atan2(dx,dz);toast('🎈 Welcome to '+b.n+'! Walk to the villa door to make it your home.')})}});
    WSPOTS.push({x:ux-dx*2.4,z:uz-dz*2.4,r:3,sky:b,label:'🎈 Ride the balloon back down',fn:()=>{fade(()=>{SKY=null;S.sky=null;me.position.set(gx+dx*3.5,gy+0.15,gz+dz*3.5);phys.vx=phys.vz=0})}})};
  // bridges that join every floating island in a neighborhood into one loop you can walk around
  const skyBridges=net=>{const I=net.isl;if(I.length<2)return;const realNet=I[0].net;const addBr=!LAZY||realNet===net;const cx=I.reduce((a,b)=>a+b.cx,0)/I.length,cz=I.reduce((a,b)=>a+b.cz,0)/I.length;const O=I.slice().sort((a,b)=>Math.atan2(a.cz-cz,a.cx-cx)-Math.atan2(b.cz-cz,b.cx-cx));
    const pairs=O.length===2?[[O[0],O[1]]]:O.map((a,i)=>[a,O[(i+1)%O.length]]);
    for(const [a,b] of pairs){const dx=b.cx-a.cx,dz=b.cz-a.cz,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;const ax=a.cx+ux*(a.r-1.2),az=a.cz+uz*(a.r-1.2),bx=b.cx-ux*(b.r-1.2),bz=b.cz-uz*(b.r-1.2),ay=a.y+0.75,by=b.y+0.75,Lb=Math.hypot(bx-ax,bz-az);
-     if(addBr)net.br.push({a,b,ux,uz,L});
+     if(addBr)net.br.push({a,b,ux,uz,L});if(DATAONLY)continue;
      const g=new THREE.Group();g.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);g.rotation.y=Math.atan2(-dz,dx);HG.add(g);const k=new THREE.Group();k.rotation.z=Math.atan2(by-ay,Lb);g.add(k);const SL=Math.hypot(Lb,by-ay);
      box(SL,0.35,3.2,'#c9a27a',0,-0.1,0,k,false);for(const e of[-1,1]){box(SL,0.12,0.12,'#ffffff',0,1.05,e*1.55,k,false);for(let t=-SL/2;t<=SL/2;t+=4)box(0.12,1.1,0.12,'#ffffff',t,0.5,e*1.55,k,false)}
      for(let t=-SL/2+2;t<SL/2;t+=8){const l=new THREE.Mesh(new THREE.SphereGeometry(0.25,8,6),new THREE.MeshBasicMaterial({color:'#fff3c4'}));l.position.set(t,1.35,1.55);k.add(l)}}};
@@ -1019,8 +1070,11 @@ B.forEach(building);
  // share identical shapes across all neighborhoods so the iPad uses far less memory
  let __GC={};const __GO={};const GEOK=['BoxGeometry','SphereGeometry','CylinderGeometry','ConeGeometry','TorusGeometry','OctahedronGeometry','IcosahedronGeometry','PlaneGeometry','CircleGeometry','TorusKnotGeometry','DodecahedronGeometry','RingGeometry'];GEOK.forEach(k=>{if(THREE[k])__GO[k]=THREE[k]});
  const __GP={};GEOK.forEach(k=>{const C=__GO[k];if(C)__GP[k]=new Proxy(C,{construct(t,a){const key=k+':'+a.map(v=>typeof v==='number'?Math.round(v*100)/100:v).join(',');return __GC[key]||(__GC[key]=new t(...a))}})});
- let LAZY=false;
- const buildHood=(HH,[n,z0,z1,zs,lv])=>{__GC={};Object.assign(THREE,__GP);const G=new THREE.Group();scene.add(G);HG=G;HH.g=G;try{
+ let LAZY=false,DATAONLY=false;
+ const hoodIslands=(n,z0,z1,zs,lv)=>{const net={isl:[],br:[]};if(lv===8)[[-62,30,z0+55,15],[62,36,z0+95,15],[-58,42,zs+55,16],[62,34,zs+75,15],[0,48,z1-40,17]].forEach((a,i)=>skyIsland(net,'sky'+(i+1),'Sky Island '+(i+1),i,...a));
+   else if(lv>=9){const r=14+Math.min(lv-9,6);[[-62,34+(lv%3)*3,z0+45,r],[62,40+(lv%2)*4,z0+82,r],[0,50,z1-28,r+2]].forEach((a,k)=>skyIsland(net,'sky'+lv+'_'+(k+1),n+' Sky Island '+(k+1),lv+k,...a))}skyBridges(net)};
+ let CURH=null;
+ const buildHood=(HH,[n,z0,z1,zs,lv])=>{__GC={};Object.assign(THREE,__GP);const G=new THREE.Group();scene.add(G);HG=G;HH.g=G;CURH=HH;HH.sol=[];try{
    hsign(lv+2,12,z0+8,lv>=3?'#1d2433':'#ffffff',lv>=3?'#ffd166':'#1d2433');
    const lc=lv>=7?'#1abc9c':lv>=5?'#bfe9ff':lv>=3?'#d4af37':lv>=2?'#e8e8e8':'#555';
    for(let z=z0+15;z<z1-5;z+=lv>=2?18:26){if(Math.abs(z-zs)<10)continue;for(const sx of[-1,1]){lampP(sx*7.5,z,lc,lv>=3?6:5);if(lv>=2)palmT(sx*11,z+9,lv>=4?1.2:1);else tree(sx*11,z+9,0.9)}}
@@ -1043,7 +1097,7 @@ B.forEach(building);
        box(8,0.4,12,'#c9a27a',sx*32,0.25,zs,G,false);
        const boat=box(2,0.8,4.5,'#ffffff',sx*32,0.45,(z0+zs)/2,G,false);const bz0=boat.position.z,Lh=(zs-z0)/2-10,ph=sx;boat.onBeforeRender=()=>{boat.position.z=bz0+Math.sin(performance.now()/6000+ph)*Lh}}}
    // Cloud Kingdom: floating islands with waterfalls, a rainbow gate and hot air balloons
-   if(lv===8||lv===12){rainbowArch(z0+4,16);if(lv===8){const net={isl:[],br:[]};[[-62,30,z0+55,15],[62,36,z0+95,15],[-58,42,zs+55,16],[62,34,zs+75,15],[0,48,z1-40,17]].forEach((a,i)=>skyIsland(net,'sky'+(i+1),'Sky Island '+(i+1),i,...a));skyBridges(net)}
+   if(lv===8||lv===12){rainbowArch(z0+4,16);if(lv===8)hoodIslands(n,z0,z1,zs,lv);
      if(lv===8)['#ff5d8f','#ffd166','#5cc3f0','#b28dff','#6ee7a0'].forEach((c,i)=>balloon(-80+i*40,22+(i%3)*6,z0+30+i*40,c))}
    // Starlight Shores and up: sandy beaches, a lighthouse with a spinning light, star lamps
    if(lv===9){const sand=mat('#f3e1b0');for(const sx of[-1,1]){box(14,0.08,z1-z0-20,sand,sx*50,0.06,(z0+z1)/2,G,false)}
@@ -1320,8 +1374,52 @@ B.forEach(building);
        RC.forEach((c,i)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(14+i*2,0.5,6,48),new THREE.MeshBasicMaterial({color:c}));r.position.set(x,20+i*10,SZ);G.add(r);const p0=i;r.onBeforeRender=()=>{const t=performance.now()/1000;r.rotation.x=Math.PI/2+Math.sin(t*0.5+p0)*0.5;r.rotation.y=t*0.2+p0}});
        for(const e of[-1,1])box(3,20,3,gm,x-sx*30,10,SZ+e*12,G);box(3,3,27,gm,x-sx*30,21,SZ,G,false);addSolid(x-sx*30,SZ-12,3,3);addSolid(x-sx*30,SZ+12,3,3)}
      rainbowArch(z0+6,18);rainbowArch(zs-30,18);rainbowArch(z1-10,18)}
+   // 69 Sailboat Harbor: a harbor with colorful sailboats gliding in circles
+   if(lv===67){for(const sx of[-1,1]){const x=sx*SX;const hb=new THREE.Mesh(new THREE.CylinderGeometry(38,38,0.3,40),new THREE.MeshStandardMaterial({color:'#2a8fdb',roughness:0.05}));hb.position.set(x,0.12,SZ);G.add(hb);addSolid(x,SZ,54,54);
+       for(let k=0;k<5;k++){const b=new THREE.Group();box(2.4,1.2,7,'#ffffff',0,0.6,0,b,false);box(0.3,10,0.3,'#8a6a45',0,6,0,b,false);const sl=new THREE.Mesh(new THREE.PlaneGeometry(4,7),new THREE.MeshLambertMaterial({color:['#ff5d8f','#ffd166','#5cc3f0','#6ee7a0','#c77dff'][k],side:THREE.DoubleSide}));sl.position.set(0,6,1.6);sl.rotation.y=Math.PI/2;b.add(sl);G.add(b);
+         const R=10+k*5,p0=k*1.3,w=0.12+k*0.03;sl.onBeforeRender=()=>{const a=performance.now()/1000*w+p0;b.position.set(x+Math.cos(a)*R,0.3,SZ+Math.sin(a)*R);b.rotation.y=-a}}}}
+   // 70 Pinwheel Park: giant colorful pinwheels spinning in the breeze
+   if(lv===68){const PC=['#ff5d8f','#ffd166','#5cc3f0','#6ee7a0'];for(const sx of[-1,1])for(let k=0;k<4;k++){const x=sx*(SX-18+(k%2)*36),z=SZ-30+Math.floor(k/2)*60,H=16+k*3;box(0.8,H,0.8,'#ffffff',x,H/2,z,G);addSolid(x,z,1.5,1.5);const pw=new THREE.Group();pw.position.set(x,H,z+0.8);
+       for(let b=0;b<4;b++){const bl=new THREE.Mesh(new THREE.CircleGeometry(5,3),new THREE.MeshBasicMaterial({color:PC[(b+k)%4],side:THREE.DoubleSide}));bl.rotation.z=b*Math.PI/2;bl.position.set(Math.cos(b*Math.PI/2)*2.5,Math.sin(b*Math.PI/2)*2.5,0);pw.add(bl)}G.add(pw);const p0=k;box(0.1,0.1,0.1,'#fff',x,H,z,G,false).onBeforeRender=()=>{pw.rotation.z=performance.now()/1000*(1+p0*0.3)}}}
+   // 71 Glass Bridge Valley: glowing glass bridges arching high over the boulevard
+   if(lv===69){for(let z=z0+40;z<z1-20;z+=60){if(Math.abs(z-zs)<30)continue;for(let k=0;k<24;k++){const a=k/23*Math.PI,x=-Math.cos(a)*40,y=Math.sin(a)*26;const seg=box(4,0.5,5,glass(['#bfe9ff','#e0d4ff','#c8fff0'][Math.floor(z/60)%3],0.6),x,y,z,G,false);seg.rotation.z=Math.cos(a)*0.55*(1)}}}
+   // 72 Gumball Garden: giant gumball machines full of colorful balls
+   if(lv===70){const GC=['#ff5d8f','#ffd166','#5cc3f0','#6ee7a0','#c77dff','#ff9f1c'];for(const sx of[-1,1])for(let k=0;k<2;k++){const x=sx*(SX-12+k*24),z=SZ-20+k*40;box(10,10,10,'#e74c3c',x,5,z,G);addSolid(x,z,10,10);const gl=new THREE.Mesh(new THREE.SphereGeometry(8,20,16),glass('#ffffff',0.3));gl.position.set(x,17,z);G.add(gl);
+       for(let i=0;i<30;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(1.3,8,6),mat(GC[i%6]));const a=i*2.4,r=Math.sqrt(i/30)*6;b.position.set(x+Math.cos(a)*r,11+(i%5)*1.5,z+Math.sin(a)*r);G.add(b)}const cp=new THREE.Mesh(new THREE.CylinderGeometry(2,3,2,12),mat('#e74c3c'));cp.position.set(x,26,z);G.add(cp)}}
+   // 73 Aquarium Tunnel: a glass tunnel over the boulevard with fish swimming all around
+   if(lv===71){const L=zs-z0-60,cz=z0+30+L/2;const tn=new THREE.Mesh(new THREE.CylinderGeometry(14,14,L,24,1,true,0,Math.PI),glass('#8fe3ff',0.25));tn.material.side=THREE.DoubleSide;tn.rotation.x=Math.PI/2;tn.rotation.y=Math.PI/2;tn.rotation.order='YXZ';tn.position.set(0,0,cz);G.add(tn);
+     for(let k=0;k<24;k++){const f=new THREE.Mesh(new THREE.SphereGeometry(0.9,10,8),mat(['#ffd166','#5cc3f0','#ff5d8f','#6ee7a0','#ff9f1c'][k%5]));f.scale.set(0.6,0.8,1.6);G.add(f);const a0=k*0.9,zz=z0+40+(k/24)*(L-20),p0=k;f.onBeforeRender=()=>{const t=performance.now()/1000;const a=a0+Math.sin(t*0.5+p0)*0.4;f.position.set(Math.cos(a)*15.5,Math.abs(Math.sin(a))*15.5+1,zz+Math.sin(t*0.6+p0)*8);f.rotation.y=Math.cos(t*0.6+p0)>0?0:Math.PI}}
+     for(let k=0;k<10;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.2,4+k%3*2,6),mat(['#ff6f91','#ff9671','#c77dff'][k%3]));c.position.set((k%2?1:-1)*16,2,z0+40+k*(L/10));G.add(c)}}
+   // 74 Sunflower Fields: giant sunflowers that slowly turn to follow the sun
+   if(lv===72){const fl=[];for(const sx of[-1,1])for(let k=0;k<10;k++){const x=sx*(75+(k%3)*28),z=z0+30+k*((zs-z0-70)/10),H=12+(k%4)*3;const st=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.8,H,8),mat('#4caf50'));st.position.set(x,H/2,z);G.add(st);addSolid(x,z,2,2);
+       const hd=new THREE.Group();hd.position.set(x,H,z);const c=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,0.8,20),mat('#6b4a2b'));c.rotation.x=Math.PI/2;hd.add(c);for(let p=0;p<12;p++){const pe=new THREE.Mesh(new THREE.SphereGeometry(1.4,8,6),mat('#ffd21f'));pe.scale.set(0.6,1.5,0.3);const a=p/12*Math.PI*2;pe.position.set(Math.cos(a)*3.6,Math.sin(a)*3.6,0);pe.rotation.z=a-Math.PI/2;hd.add(pe)}G.add(hd);fl.push(hd)}
+     if(fl[0])fl[0].children[0].onBeforeRender=()=>{const a=Math.sin(performance.now()/6000)*0.8;fl.forEach(h=>h.rotation.y=a)}}
+   // 75 Snow Globe Square: huge snow globes with tiny towns inside
+   if(lv===73){for(const sx of[-1,1])for(let k=0;k<2;k++){const x=sx*(SX-12+k*24),z=SZ-22+k*44;const bs=new THREE.Mesh(new THREE.CylinderGeometry(9,10,4,20),mat('#8a5a35'));bs.position.set(x,2,z);G.add(bs);addSolid(x,z,20,20);const gl=new THREE.Mesh(new THREE.SphereGeometry(10,24,18),glass('#e8f6ff',0.25));gl.position.set(x,12,z);G.add(gl);
+       box(14,0.4,14,'#ffffff',x,4.2,z,G,false);for(let h=0;h<3;h++){box(2.4,2,2.4,['#e74c3c','#5cc3f0','#ffd166'][h],x-4+h*4,5.4,z+(h%2)*2,G,false);const r=new THREE.Mesh(new THREE.ConeGeometry(2,1.6,4),mat('#ffffff'));r.rotation.y=Math.PI/4;r.position.set(x-4+h*4,7.2,z+(h%2)*2);G.add(r)}
+       const tr=new THREE.Mesh(new THREE.ConeGeometry(1.6,5,8),mat('#2e7d32'));tr.position.set(x+2,7,z-4);G.add(tr);const sg=new THREE.BufferGeometry(),pts=[];for(let i=0;i<120;i++){const a=Math.random()*6.28,r=Math.random()*8;pts.push(Math.cos(a)*r,Math.random()*14,Math.sin(a)*r)}sg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const sn=new THREE.Points(sg,new THREE.PointsMaterial({color:'#ffffff',size:0.35}));sn.position.set(x,5,z);G.add(sn);sn.onBeforeRender=()=>{sn.rotation.y=performance.now()/4000}}}
+   // 76 Tiki Lagoon: tiki torches with dancing flames, grass huts and a blue lagoon
+   if(lv===74){for(const sx of[-1,1]){const x=sx*SX;const lg=new THREE.Mesh(new THREE.CylinderGeometry(24,24,0.3,32),new THREE.MeshStandardMaterial({color:'#22c1c3',roughness:0.05}));lg.position.set(x,0.12,SZ);G.add(lg);addSolid(x,SZ,36,36);
+       for(let k=0;k<4;k++){const a=k*1.57+0.6,hx=x+Math.cos(a)*32,hz=SZ+Math.sin(a)*32;box(7,4,7,'#c9a27a',hx,2,hz,G);addSolid(hx,hz,7,7);const rf=new THREE.Mesh(new THREE.ConeGeometry(6.5,5,8),mat('#d8b25a'));rf.position.set(hx,6.5,hz);G.add(rf)}
+       for(let k=0;k<8;k++){const a=k/8*Math.PI*2,tx=x+Math.cos(a)*26,tz=SZ+Math.sin(a)*26;box(0.5,5,0.5,'#6b4a2b',tx,2.5,tz,G,false);const fl=new THREE.Mesh(new THREE.ConeGeometry(0.7,1.8,8),new THREE.MeshBasicMaterial({color:'#ff8c1a'}));fl.position.set(tx,5.9,tz);G.add(fl);const p0=k;fl.onBeforeRender=()=>{fl.scale.y=1+Math.sin(performance.now()/100+p0)*0.25}}}}
+   // 77 Airship Dock: big friendly airships floating around a tall docking tower
+   if(lv===75){for(const sx of[-1,1]){const x=sx*SX;box(4,50,4,'#9aa3ad',x,25,SZ,G);addSolid(x,SZ,6,6);box(12,1,12,'#c9ced6',x,50,SZ,G,false)}
+     for(let i=0;i<4;i++){const a=new THREE.Group();const bd=new THREE.Mesh(new THREE.SphereGeometry(6,20,14),mat(['#ff9f1c','#5cc3f0','#ff5d8f','#6ee7a0'][i]));bd.scale.set(1,1,2.6);a.add(bd);box(3,2.4,6,'#8a5a35',0,-7,0,a,false);for(const e of[-1,1]){const fn=box(0.3,5,4,'#ffffff',e*3,0,14,a,false);fn.rotation.z=e*0.3}G.add(a);
+       const R=60+i*15,h=55+i*8,sp=0.06+i*0.02,cz=(z0+z1)/2,p0=i*1.5;bd.onBeforeRender=()=>{const t=performance.now()/1000;const an=t*sp+p0;a.position.set(Math.cos(an)*R*0.7,h+Math.sin(t*0.5+p0)*2,cz+Math.sin(an)*R*1.5);a.rotation.y=-an}}}
+   // 78 Storybook Library: giant books standing on a great shelf, with an open book you can walk under
+   if(lv===76){const BCOL=['#c0392b','#2e86de','#27ae60','#8e44ad','#f39c12','#16a085','#d35400'];for(const sx of[-1,1]){const x=sx*SX;box(60,2,14,'#8a5a35',x,1,SZ-20,G);addSolid(x,SZ-20,60,14);for(let k=0;k<12;k++){const H=14+(k*7)%9;box(4,H,11,BCOL[k%7],x-26+k*4.6,2+H/2,SZ-20,G,false);box(4.1,0.6,11.1,'#ffd166',x-26+k*4.6,2+H*0.8,SZ-20,G,false)}
+       const ob=new THREE.Group();for(const e of[-1,1]){const pg=box(14,0.6,18,'#fff8e7',e*7,0,0,ob,false);pg.rotation.z=-e*0.35;const cv=box(14.4,0.3,18.4,'#c0392b',e*7,-0.45,0,ob,false);cv.rotation.z=-e*0.35}ob.position.set(x,10,SZ+24);G.add(ob);box(1,10,1,'#8a5a35',x-10,5,SZ+24,G);box(1,10,1,'#8a5a35',x+10,5,SZ+24,G)}}
+   // 79 Honeycomb Hills: golden hexagon towers with friendly bees buzzing around
+   if(lv===77){const hm=new THREE.MeshStandardMaterial({color:'#f5b316',roughness:0.4,emissive:'#5a3a00',emissiveIntensity:0.25});for(const sx of[-1,1]){const x=sx*SX;for(let k=0;k<7;k++){const a=k/6*Math.PI*2,r=k?11:0,H=14+((k*5)%4)*6;const hx=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,H,6),hm);hx.position.set(x+Math.cos(a)*r,H/2,SZ+Math.sin(a)*r);G.add(hx)}addSolid(x,SZ,34,34);
+       for(let b=0;b<6;b++){const bee=new THREE.Group();const bd=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),mat('#ffd21f'));bd.scale.z=1.5;bee.add(bd);for(let st=0;st<2;st++){const s2=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.18,6,16),mat('#1d2433'));s2.position.z=-0.4+st*0.7;bee.add(s2)}for(const e of[-1,1]){const w=new THREE.Mesh(new THREE.CircleGeometry(1,10),glass('#ffffff',0.7));w.position.set(e*0.9,0.8,0);w.rotation.x=-1.2;bee.add(w)}G.add(bee);
+         const R=18+b*2,h=16+b*3,p0=b;bd.onBeforeRender=()=>{const t=performance.now()/1000;const an=t*(0.5+b*0.08)+p0;bee.position.set(x+Math.cos(an)*R,h+Math.sin(t*3+p0),SZ+Math.sin(an)*R);bee.rotation.y=-an}}}}
+   // 80 Crown Jewel Citadel: the grandest city yet, a jeweled citadel with golden spires and a glowing crown above
+   if(lv===78){const gm=new THREE.MeshStandardMaterial({color:'#f5c542',roughness:0.35,metalness:0.2,emissive:'#5a4000',emissiveIntensity:0.35});const JC=['#ff2e63','#08d9d6','#7b2ff7','#2ecc71'];
+     for(const sx of[-1,1]){const x=sx*SX;box(56,16,40,'#ffffff',x,8,SZ,G);addSolid(x,SZ,56,40);for(let k=0;k<5;k++){const tx=x-24+k*12,H=30+(k===2?30:k%2*10);const t=new THREE.Mesh(new THREE.CylinderGeometry(3,3.6,H,12),mat('#fff8ee'));t.position.set(tx,H/2,SZ);G.add(t);const sp=new THREE.Mesh(new THREE.ConeGeometry(4,12,12),gm);sp.position.set(tx,H+6,SZ);G.add(sp);const j=new THREE.Mesh(new THREE.OctahedronGeometry(2,0),new THREE.MeshStandardMaterial({color:JC[k%4],emissive:JC[k%4],emissiveIntensity:0.6}));j.position.set(tx,H+14,SZ);G.add(j);spin(j,1,0.6)}}
+     const cr=new THREE.Group();const band=new THREE.Mesh(new THREE.CylinderGeometry(20,20,7,40,1,true),gm);band.material.side=THREE.DoubleSide;cr.add(band);for(let k=0;k<10;k++){const a=k/10*Math.PI*2;const p=new THREE.Mesh(new THREE.ConeGeometry(3,10,4),gm);p.position.set(Math.cos(a)*20,8.5,Math.sin(a)*20);cr.add(p);const g2=new THREE.Mesh(new THREE.OctahedronGeometry(1.8,0),new THREE.MeshBasicMaterial({color:JC[k%4]}));g2.position.set(Math.cos(a)*20.3,0,Math.sin(a)*20.3);cr.add(g2)}
+     cr.position.set(0,85,(z0+zs)/2);G.add(cr);spin(cr,0.25,3);rainbowArch(z0+6,18);rainbowArch(z1-10,18)}
    // Cloud Kingdom and every fancier neighborhood: floating islands you can ride up to and live on
-   if(lv>=9){const r=14+Math.min(lv-9,6);const net={isl:[],br:[]};[[-62,34+(lv%3)*3,z0+45,r],[62,40+(lv%2)*4,z0+82,r],[0,50,z1-28,r+2]].forEach((a,k)=>skyIsland(net,'sky'+lv+'_'+(k+1),n+' Sky Island '+(k+1),lv+k,...a));skyBridges(net)}
+   if(lv>=9)hoodIslands(n,z0,z1,zs,lv);
    // Farther down (Starlight Shores and beyond): parks with giant sculptures in every neighborhood
    if(lv>=9){const pz0=zs+50,pz1=z1-15,pc=(pz0+pz1)/2,pl=pz1-pz0;
      for(const sx of[-1,1]){const px=sx*50;box(26,0.1,pl,'#5fbf4a',px,0.07,pc,G,false);box(2.4,0.12,pl-6,'#e8dcc0',px,0.1,pc,G,false);box(22,0.12,2.4,'#e8dcc0',px,0.1,pc,G,false);
@@ -1332,11 +1430,11 @@ B.forEach(building);
      const H=24+(Math.min(lv,20)-9)*6,sc=['#b07a3c','#dff6ff','#f5c542','#ffffff'][(lv-9)%4];giant(-50,pc,H,sc,lv);
      const ab=(lv-9)%4;const am=new THREE.MeshStandardMaterial({color:['#ff5d8f','#5cc3f0','#f5c542','#c77dff'][ab],roughness:0.3,metalness:0.3});box(6,2,6,'#e8e4dc',50,1,pc,G);addSolid(50,pc,6,6);
      let art;if(ab===0){art=new THREE.Mesh(new THREE.TorusKnotGeometry(H*0.22,H*0.06,96,12),am);art.position.set(50,2+H*0.35,pc)}else if(ab===1){art=new THREE.Mesh(new THREE.TorusGeometry(H*0.35,H*0.05,12,48),am);art.position.set(50,2+H*0.38,pc)}else if(ab===2){art=new THREE.Mesh(new THREE.DodecahedronGeometry(H*0.25,0),am);art.position.set(50,2+H*0.3,pc)}else{art=new THREE.Mesh(new THREE.IcosahedronGeometry(H*0.25,0),am);art.position.set(50,2+H*0.3,pc)}G.add(art);spin(art,0.25)}
- }finally{HG=scene;Object.assign(THREE,__GO);flushInst();__GC={}}};
+ }finally{HG=scene;CURH=null;Object.assign(THREE,__GO);flushInst();__GC={}}};
  // neighborhoods are built only when you get near them and cleared away when you leave, so the iPad stays light
  const keepG=()=>new Set([...Object.values(mats),bulbM,flowerM,palmG1,palmG2,poleG,bulbG,fgeo]);
- const disposeHood=HH=>{if(!HH.g)return;const keep=keepG();HH.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(keep.has(m))continue;if(m.map&&!m.map.userData.keep)m.map.dispose();m.dispose()}});scene.remove(HH.g);const G0=HH.g;for(const b of B)if(b.ring&&b.ring.parent===G0)b.ring=null;HH.g=null};
- for(const h of HOODS){rd(h[4]>=9?330:h[4]>=5?270:230,10,0,h[3]);const HH={g:null,z0:h[1],z1:h[2],h};HOODG.push(HH);buildHood(HH,h);disposeHood(HH)}
+ const disposeHood=HH=>{if(!HH.g)return;const keep=keepG();HH.g.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(keep.has(m))continue;if(m.map&&!m.map.userData.keep)m.map.dispose();m.dispose()}});scene.remove(HH.g);if(HH.sol&&HH.sol.length){const rm=new Set(HH.sol);for(let i=solids.length-1;i>=0;i--)if(rm.has(solids[i]))solids.splice(i,1);HH.sol=[]}const G0=HH.g;for(const b of B)if(b.ring&&b.ring.parent===G0)b.ring=null;HH.g=null};
+ {const tmp=new THREE.Group();for(const h of HOODS){rd(h[4]>=9?330:h[4]>=5?270:230,10,0,h[3]);const HH={g:null,z0:h[1],z1:h[2],h};HOODG.push(HH);if(h[4]>=8){HG=tmp;DATAONLY=true;hoodIslands(...h);DATAONLY=false;HG=scene;tmp.clear()}}for(const b of B)if(b.sky)b.ring=null}
  LAZY=true;window.__buildHood=buildHood;window.__disposeHood=disposeHood;
  // free ride line: a stop in town and in every neighborhood, pick any stop and ride there
  const STOPS=[{n:'Uphill City',num:0,x:-9.5,z:128},{n:'Uphill Heights',num:1,x:-9.5,z:190},{n:'Lakeside Estates',num:2,x:-9.5,z:300},...HOODS.map(h=>({n:h[0],num:h[4]+2,x:-9.5,z:h[1]+32}))];window.__STOPS=STOPS;
