@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#17153a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Uphill City</title>
-<meta name="game-version" content="4fd5ce632e8e">
+<meta name="game-version" content="249e12bd58fa">
 <meta name="description" content="Uphill City: a 3D city life game. Walk, drive, fly and sail, train at the gym, get a job and buy a house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -3381,7 +3381,7 @@ function openPanel(title,html,map){$('ptitle').textContent=title;$('pbody').inne
 function closePanel(){$('panel').classList.remove('on');meter.stop()}
 $('pclose').onclick=closePanel;
 $('panel').addEventListener('click',e=>{if(e.target.id==='panel')closePanel();const b=e.target.closest('[data-a]');if(b&&acts[b.dataset.a]&&!b.disabled)acts[b.dataset.a](b.dataset.v)});
-const opt=(a,t,sub,right,dis,v)=>{if(FREE&&typeof right==='string'&&/^[\d,.]+ [UPAeLE](\b| |$)/.test(right.trim()))right='Free';return optH(a,t,sub,right,dis,v)};const optH=(a,t,sub,right,dis,v)=>`<button class="opt" data-a="${a}" ${v!=null?`data-v="${esc(v)}"`:''} ${dis?'disabled':''}><span>${t}${sub?`<small>${sub}</small>`:''}</span><em>${right||''}</em></button>`;
+const opt=(a,t,sub,right,dis,v)=>{if(FREE&&typeof right==='string'&&(/^[\d,.]+ [UPAeLE](\b| |$)/.test(right.trim())||/^\$[\d,.]+$/.test(right.trim())))right='Free';return optH(a,t,sub,right,dis,v)};const optH=(a,t,sub,right,dis,v)=>`<button class="opt" data-a="${a}" ${v!=null?`data-v="${esc(v)}"`:''} ${dis?'disabled':''}><span>${t}${sub?`<small>${sub}</small>`:''}</span><em>${right||''}</em></button>`;
 /* James (2027-01-02): nothing costs money. Everything is free; jobs still pay coins. */
 const FREE=true,prc=n=>FREE?'Free':fmt(n);
 const can=(cost)=>FREE||S.money>=cost;
@@ -3418,10 +3418,10 @@ const PLACES={
      let promo='';const nx=LEVELS[a.level+1];if(nx&&a.perf>=6&&avg(a)>=nx.need){a.level++;a.perf=0;promo=`<p class="tier">Promoted to ${nx.n}!</p><p>New match pay: ${fmt(nx.pay)}.</p>`}else if(nx&&a.perf>=6)promo=`<p class="sub">Enough points for ${nx.n}. Raise your stats average to ${nx.need} to get promoted.</p>`;
      openPanel(win?'You won!':'You lost',`<p>Hawks ${hits} – ${opp} Visitors.</p><p>You earned <b>${fmt(pay)}</b> (${usd(pay)}).</p>${promo}<button class="go" data-a="ok">Nice</button>`,{ok:closePanel});saveCloud(true)})}})},
  gym(){const a=S.athlete;openPanel('Gym front desk',`<p>Day pass included with every workout. The gym has a weight room, a cardio room, a yoga studio, a pool and locker rooms: walk to each one to train.</p>${statsHtml()}<div class="opts" style="margin-top:12px">${opt('w','Lift weights here','+ Strength, + Stamina','$10')}${opt('t','Cardio here','+ Stamina, + Speed','$10')}${workOpt('gym')}</div>`,{w:()=>gymDo('weights'),t:()=>gymDo('cardio'),work:doShift})},
- diner(){openPanel('Diner',`<p>Hot food, open 6 AM to midnight.</p><div class="opts">${opt('snack','Coffee and donut','+15 food','$6')}${opt('meal','Burger and fries','+45 food','$14')}${opt('feast','Steak dinner','+80 food, +10 energy','$32')}${workOpt('diner')}</div>`,
+ diner(){openPanel('Diner',`<p>Hot food, open 24 hours, every day.</p><div class="opts">${opt('snack','Coffee and donut','+15 food','$6')}${opt('meal','Burger and fries','+45 food','$14')}${opt('feast','Steak dinner','+80 food, +10 energy','$32')}${workOpt('diner')}</div>`,
   {snack(){eat(6,15)},meal(){eat(14,45)},feast(){if(eat(32,80))S.energy=clamp(S.energy+10,0,100)},work:doShift})},
  market(){openPanel('Supermarket',`<p>Groceries to cook at home (each bag is one meal, +40 food). You have ${S.groceries}.</p><div class="opts">${opt('g1','1 bag of groceries','','$9')}${opt('g5','5 bags','','$40')}${opt('apple','Apple, eat now','+8 food','$1')}${workOpt('market')}</div>`,
-  {g1(){if(spend(9)){S.groceries++;PLACES.market()}},g5(){if(spend(40)){S.groceries+=5;PLACES.market()}},apple(){eat(1,8)},work:doShift})},
+  {g1(){if(spend(9)){S.groceries++;saveCloud(true);PLACES.market();toast('🛒 Bought 1 bag of groceries. You have '+S.groceries+'. Cook them at home.')}},g5(){if(spend(40)){S.groceries+=5;saveCloud(true);PLACES.market();toast('🛒 Bought 5 bags of groceries. You have '+S.groceries+'. Cook them at home.')}},apple(){eat(1,8)},work:doShift})},
  bank(){const m=S.mortgage;const ts=tiers(S.money);
   openPanel('Bank of Uphill',`<p>Your wallet: <span class="tier">${fmt(S.money)}</span> <span class="sub">(${usd(S.money)})</span></p>
    <p>Savings: <b>${fmt(S.savings)}</b>, earns 0.1% a day.</p>${m?`<p>Mortgage on ${esc(byId[m.house].n)}: ${fmt(m.left)} left, ${fmt(m.daily)} taken each morning.</p>`:''}
@@ -3513,7 +3513,7 @@ function gain(v,base){return Math.max(0.35,base*(1.4-v/90))}
 function statsHtml(){const a=S.athlete;return['spd:Speed','str:Strength','sta:Stamina','skl:Skill'].map(s=>{const[k,n]=s.split(':');return`<div class="stat"><span>${n}</span><i><u style="width:${a[k]}%"></u></i><span>${a[k].toFixed(0)}</span></div>`}).join('')}
 function workOpt(place){const j=JOBS.find(x=>x.id===S.job);if(!j||j.at!==place)return'';const ok=open([6,22]);return opt('work','Work a 4-hour shift as '+j.n,ok?'Costs energy and food.':'Shifts run 6 AM to 10 PM.',fmt(j.pay*4),!ok)}
 function doShift(){const j=JOBS.find(x=>x.id===S.job);if(!j||tired(25))return;advance(240,'work');S.energy=clamp(S.energy-12,0,100);earn(j.pay*4,'for your shift');saveCloud(true);closePanel()}
-function eat(cost,f){if(!spend(cost))return false;if(S.food>85)S.fit=Math.max(0,(S.fit??40)-1.5);S.food=clamp(S.food+f,0,100);toast('Yum!');hud();return true}
+function eat(cost,f){if(!spend(cost))return false;if(S.food>85)S.fit=Math.max(0,(S.fit??40)-1.5);S.food=clamp(S.food+f,0,100);toast('Yum! Food is now '+Math.round(S.food)+'.');hud();return true}
 function cook(){if(!S.groceries)return;S.groceries--;advance(30,'awake');S.food=clamp(S.food+40,0,100);toast('Home cooking! '+S.groceries+' bags left.');closePanel()}
 function sleep(){let mins=S.min>=1200?(1440-S.min)+420:S.min<420?420-S.min:480;mins=Math.max(mins,240);closePanel();fade(()=>{advance(mins,'sleep');toast('Good morning! Day '+S.day+'.')})}
 function fade(fn){canvas.style.transition='filter .4s';canvas.style.filter='brightness(0)';setTimeout(()=>{fn();canvas.style.filter=''},450)}
