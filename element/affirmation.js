@@ -17,5 +17,13 @@ const lines={
  villages:["Life moves at a human scale, with familiar paths and stories held close.","Your choices point toward the intimacy and texture of smaller communities.","I cultivate belonging and honor the beauty of everyday life."],
  waterborne:["Water carries the world in motion, reflecting the light of every passing moment.","Your choices point toward places shaped by water and their changing rhythms.","I move with life rather than against it, finding freedom in the flow."]
 };
-window.elementAffirmation=s=>((s.attributes.visible_neglect>.5||s.attributes.industrial_character>.7)?lines.industrial:lines[s.family_id]||lines.frontiers).join(' ');
+const specific={
+ "great-plains-farmhouse":["Under an immense sky, the land unfolds in patient, generous space.","Your choices point toward the grounded rhythm of a farmstead, where home and the open horizon meet.","I am rooted in the land, with room to breathe and grow."],
+ "farmstead-amid-patchwork-fields":["The fields unfold like a quiet tapestry, held together by the warmth of a place to call home.","Your choices point toward cultivated land, shelter, and the freedom of wide open space.","I tend what matters and let the seasons guide me."],
+ "woodland-creek":["In the shelter of the trees, a clear stream carries its own quiet song.","Your choices point toward the intimacy of flowing water and the embrace of the woodland.","I let the noise fall away and return to my own natural rhythm."],
+ "mountain-creek-cabin":["Between the mountain and the stream, a small refuge offers room for stillness.","Your choices point toward flowing water, wild elevation, and the comfort of shelter.","I make room for quiet, and let life flow around me."],
+ "tropical-waterfall-gorge":["Water spills through the green cathedral of the forest, carrying the energy of life.","Your choices point toward living abundance, movement, and the refuge of nature.","I welcome the flow of life and trust the strength within me."],
+ "open-prairie-grassland":["Beneath the vast sky, the earth stretches without interruption.","Your choices point toward an unbounded horizon and the freedom of wild grassland.","I allow myself space, and stand grounded in the open."]
+};
+window.elementAffirmation=s=>specific[s.id]?specific[s.id].join(' '):((s.attributes.visible_neglect>.5||s.attributes.industrial_character>.7)?lines.industrial:lines[s.family_id]||lines.frontiers).join(' ');
 })();

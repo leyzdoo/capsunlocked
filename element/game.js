@@ -1,10 +1,11 @@
 (() => {
 'use strict';
 const catalog=window.ATLAS_CATALOG, settings=catalog.settings, byId=Object.fromEntries(settings.map(s=>[s.id,s]));
-const rounds=window.ElementStudy.TOTAL, key='element.study.v2', canonical='https://www.capsunlocked.com/element';
+const rounds=window.ElementStudy.TOTAL, key='element.study.v3', canonical='https://www.capsunlocked.com/element';
 const challenge=new URLSearchParams(location.hash.slice(1)).get('challenge');
 const el=id=>document.getElementById(id);
-const image=s=>'./images/'+s.id+'.jpg';
+const image=(s,n=0)=>'./images/'+(s.views?.[n%s.views.length]||s.id+'.jpg');
+function comparisonImage(p,side){const id=p[side],prior=p.kind==='repeat'?study.votes.findIndex(v=>v.left===p.right&&v.right===p.left):study.votes.length;const n=study.votes.slice(0,prior<0?study.votes.length:prior).filter(v=>v.left===id||v.right===id).length;return image(byId[id],n);}
 const freshSeed=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0];}catch{return Math.floor(Math.random()*4294967296);}};
 let study=new window.ElementStudy(catalog,freshSeed()),pair=null,busy=false,playerName='',primerSeen=false,revealShown=false,cinematicActive=false;
 let sessionId=window.ElementFeedback.uuid(),feedback=null;
@@ -34,7 +35,7 @@ function render(){
  if(study.votes.length>=rounds||!(pair=study.nextPair())){reveal();return;}
  el('app').classList.remove('revealed');el('result').classList.add('hidden');for(const id of ['pair','question','progress'])el(id).classList.remove('hidden');
  el('count').textContent=(study.votes.length+1)+' / '+rounds;el('bar').style.width=(study.votes.length/rounds*100)+'%';el('progress').setAttribute('aria-valuenow',String(study.votes.length));
- for(const side of ['left','right']){const img=el(side).querySelector('img');img.src=image(byId[pair[side]]);}
+ for(const side of ['left','right']){const img=el(side).querySelector('img');img.src=comparisonImage(pair,side);}
 }
 function pick(side){if(busy||cinematicActive||!playerName||!pair||study.votes.length>=rounds)return;busy=true;if(study.record(pair,side)){persist();render();}else busy=false;}
 function showResultLayout(){
@@ -65,6 +66,7 @@ function reveal(){
   for(const s of rest.slice(0,3)){
    const b=button(options,s.name,()=>revise(s.id));const img=document.createElement('img');img.src=image(s);img.alt='';b.append(img);
   }
+  const browse=add('details','browse','');const browseTitle=document.createElement('summary');browseTitle.textContent='Explore all environments';browse.append(browseTitle);const all=document.createElement('div');all.className='alternate-options all-options';browse.append(all);for(const s of settings.filter(s=>s.id!==predicted.id).sort((a,b)=>a.family_id.localeCompare(b.family_id)||a.name.localeCompare(b.name))){const b=button(all,s.name,()=>revise(s.id));const img=document.createElement('img');img.src=image(s);img.alt='';img.loading='lazy';b.append(img)}
   const actions=add('div','actions','');button(actions,'None of these',()=>revise(null));
  }else{
   add('p','confirmation',feedback.selectedId?'Thank you for finding your element.':'Thank you for telling us. Only you can know your element.');
