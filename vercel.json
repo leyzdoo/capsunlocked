@@ -20,6 +20,10 @@
   },
   "rewrites": [
     {
+      "source": "/atlas",
+      "destination": "/atlas/index.html"
+    },
+    {
       "source": "/fieldnotes/inspiration",
       "destination": "/api/learningjournal?view=inspiration"
     },
