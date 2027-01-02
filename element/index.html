@@ -8,8 +8,8 @@
 @media(max-height:450px) and (orientation:landscape){.app{gap:5px;padding-top:5px;padding-bottom:5px}.pair,.progress{max-width:calc((100svh - 62px) * 2)}.head{min-height:20px}.logo{font-size:19px}.story{gap:5px}.fortune{font-size:12px}.eyebrow,.friend{font-size:10px}.alt img{height:26px;width:34px}.actions button{padding:6px 9px}.notice{font-size:10px}}
 
 /* Name-only start and cinematic finale */
-.intro{align-self:center;width:min(100%,420px);display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:28px 16px}
-.intro .wordmark{font:normal clamp(48px,9vw,84px)/.95 Georgia,serif;letter-spacing:-.065em}
+.intro{transition:opacity .65s ease;align-self:center;width:min(100%,420px);display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:28px 16px}
+.intro.fade-out{opacity:0}.primer{align-self:center;width:min(100%,760px);padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;opacity:0;transition:opacity .85s ease}.primer.visible{opacity:1}.primer p{font:normal clamp(21px,3.4vw,33px)/1.5 Georgia,serif;letter-spacing:-.025em;color:#f3f2ee}.primer button{font-size:14px;background:transparent;color:#f3f2ee;border:1px solid #ddd;padding:11px 28px}.game-enter{animation:game-in .8s ease both}@keyframes game-in{from{opacity:0}to{opacity:1}}.intro .wordmark{font:normal clamp(48px,9vw,84px)/.95 Georgia,serif;letter-spacing:-.065em}
 .intro label{font-size:14px;color:#c8c8c2}
 .intro form{width:100%;display:flex;flex-direction:column;gap:12px}
 .intro input{font:inherit;font-size:18px;color:#f3f2ee;background:#090909;border:1px solid #aaa;padding:14px 16px;text-align:center;border-radius:0;outline-offset:3px}
@@ -25,15 +25,34 @@
 .reveal-photo.show{opacity:1}
 .reveal-controls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));z-index:4;background:rgba(0,0,0,.64);color:#fff;border:1px solid rgba(255,255,255,.8);padding:10px 17px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .6s ease}
 .reveal-controls.show{opacity:1;pointer-events:auto}
-@media(prefers-reduced-motion:reduce){.reveal-screen,.reveal-message,.reveal-photo,.reveal-controls,.photo img{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.reveal-screen,.reveal-message,.reveal-photo,.reveal-controls,.photo img,.intro,.primer{transition:none!important}.game-enter{animation:none!important}}
+
+/* A restrained monochrome gallery: intentional negative space, not chrome. */
+body{transition:background-color .75s ease}
+body.primer-mode{background:#f9f9f7;color:#070707}
+body.primer-mode .primer p{color:#070707}
+body.primer-mode .primer button{color:#070707;border-color:#070707}
+.app{max-width:1440px;padding-left:max(clamp(18px,4vw,72px),env(safe-area-inset-left));padding-right:max(clamp(18px,4vw,72px),env(safe-area-inset-right));gap:12px}
+.head,.pair,.progress{width:100%;max-width:min(1160px,calc((100svh - 130px) * 2));margin-left:auto;margin-right:auto}
+.pair{gap:14px}
+.question{margin:3px auto 0;max-width:100%;line-height:1.55}
+.progress{margin-top:6px;margin-bottom:6px}
+@media(orientation:portrait){.head,.pair,.progress{max-width:100%}.app{gap:16px}.pair{gap:12px}}
+@media(max-width:600px) and (orientation:portrait){.app{padding-left:10px;padding-right:10px;gap:8px}.pair{gap:6px}}
+@media(max-height:450px) and (orientation:landscape){.app{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:5px}.head,.pair,.progress{max-width:calc((100svh - 78px) * 2)}.pair{gap:8px}.question{margin:0}.progress{margin:2px auto}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
 </style></head><body><main id="app" class="app intro-mode">
 <section id="intro" class="intro">
  <div class="wordmark">element.</div>
  <form id="name-form">
   <label for="player-name">What should we call you?</label>
   <input id="player-name" name="player-name" type="text" autocomplete="given-name" maxlength="40" placeholder="Your name" required>
-  <button id="begin" type="submit" disabled>Begin</button>
+  <button id="begin" type="submit" disabled>Continue</button>
  </form>
+</section>
+<section id="primer" class="primer hidden" aria-labelledby="primer-copy">
+ <p id="primer-copy">Element is an exploration of the environments that feel most naturally right to you. Across 30 comparisons, imagine yourself in each place and choose the one you would rather be in—not simply the prettier photograph. There are no right or wrong answers; trust your own preference, even when the choice feels difficult.</p>
+ <button id="start-choices" type="button">Begin</button>
 </section>
 <header class="head"><div class="logo">element.</div><span id="count" class="count" aria-live="polite"></span></header>
 <div id="pair" class="pair"><button id="left" class="photo" aria-label="Choose left environment"><img alt="" draggable="false"></button><button id="right" class="photo" aria-label="Choose right environment"><img alt="" draggable="false"></button></div>
