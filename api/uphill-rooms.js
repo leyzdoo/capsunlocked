@@ -2,10 +2,12 @@
 // Play-together rooms for Uphill City (/uphillcity).
 //   GET  /api/uphill-rooms  lists the open rooms.
 //   WebSocket on the same path joins a room and relays player positions and gifts.
+//   POST does the same by asking again and again, for networks that block WebSockets.
 // Nothing is stored: a room lives in memory while someone is in it. Vercel can run more than one
 // copy of this function, so copies share short-lived snapshots through the Runtime Cache.
 const http = require('node:http');
 const { createHash, randomUUID } = require('node:crypto');
+const { EventEmitter } = require('node:events');
 const { WebSocketServer } = require('ws');
 const { getCache } = require('@vercel/functions');
 
@@ -130,21 +132,54 @@ function tick() {
       if (n || del.length) send(p.ws, { t: 's', set, del });
     }
   }
-  for (const ws of wss.clients) if (now - ws.active > IDLE) ws.close(4002, 'idle');
+  for (const ws of [...wss.clients, ...polls.values()]) if (now - ws.active > IDLE) ws.close(4002, 'idle');
+  for (const [id, ws] of polls) if (now - ws.last > 6000) { ws.close(1006); polls.delete(id); }
   if (now - lastSync > (others_n ? 1000 : BEAT)) { lastSync = now; sync(false); }
-  if (!wss.clients.size && !rooms.size) { clearInterval(timer); timer = null; if (store) store.set(SNAP + me, { at: now, rooms: [], mail: [] }, { ttl: 60 }).catch(() => {}); lastBeat = 0; lastIndex = 0; }
+  if (!sockets() && !rooms.size) { clearInterval(timer); timer = null; if (store) store.set(SNAP + me, { at: now, rooms: [], mail: [] }, { ttl: 60 }).catch(() => {}); lastBeat = 0; lastIndex = 0; }
 }
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Content-Type', 'application/json');
+  if (req.method === 'POST') return poll(req, res);
   if (req.method !== 'GET') { res.statusCode = 405; return res.end('{"error":"GET only"}'); }
   useCache(); await sync(!timer);
   res.end(JSON.stringify({ rooms: listRooms(), shared: cacheOk === true }));
 });
-const wss = new WebSocketServer({ server, maxPayload: 8192, perMessageDeflate: false, verifyClient: ({ origin, req }) => {
-  let host = ''; try { host = new URL(origin).host; } catch { return false; }
+function ownPage(req) {
+  let host = ''; try { host = new URL(req.headers.origin).host; } catch { return false; }
   return host === (req.headers['x-forwarded-host'] || req.headers.host);
-} });
+}
+const wss = new WebSocketServer({ server, maxPayload: 8192, perMessageDeflate: false, verifyClient: ({ req }) => ownPage(req) });
+const sockets = () => wss.clients.size + polls.size;
+
+// A polled player gets a stand-in socket that holds messages until the next request.
+const polls = new Map(), POLL_COST = 1.5; // each request also counts as this many seconds, since requests have a monthly limit too
+class Polled extends EventEmitter {
+  constructor() { super(); this.readyState = 1; this.bufferedAmount = 0; this.box = []; this.last = Date.now(); }
+  send(s) { this.box.push(s); if (this.box.length > 200) this.close(4005); }
+  close(code) { if (this.readyState !== 1) return; this.readyState = 3; this.code = code; this.emit('close'); }
+  ping() {}
+}
+function poll(req, res) {
+  if (!ownPage(req)) { res.statusCode = 403; return res.end('{}'); }
+  let body = ''; req.setEncoding('utf8');
+  req.on('data', d => { body += d; if (body.length > 20000) req.destroy(); });
+  req.on('end', () => {
+    let b; try { b = JSON.parse(body); } catch { b = null; }
+    if (!b || typeof b.id !== 'string' || !/^[a-f0-9]{32}$/.test(b.id) || !Array.isArray(b.m)) { res.statusCode = 400; return res.end('{}'); }
+    let ws = polls.get(b.id);
+    if (!ws) {
+      if (!b.first) return res.end('{"code":1006}'); // another copy of this function had this player: join again
+      ws = new Polled(); polls.set(b.id, ws); wss.emit('connection', ws, req);
+    }
+    ws.last = Date.now(); used += POLL_COST;
+    for (const m of b.m.slice(0, 20)) if (ws.readyState === 1) ws.emit('message', JSON.stringify(m));
+    if (b.end) ws.close(1000);
+    const out = { m: ws.box.splice(0).map(x => JSON.parse(x)) };
+    if (ws.readyState !== 1) { out.code = ws.code || 1006; polls.delete(b.id); }
+    res.end(JSON.stringify(out));
+  });
+}
 const ipOf = req => String(req.headers['x-vercel-forwarded-for'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
 wss.on('connection', (ws, req) => {
@@ -158,7 +193,7 @@ wss.on('connection', (ws, req) => {
     const n = (ips.get(ip) || 1) - 1; if (n) ips.set(ip, n); else ips.delete(ip);
     if (player && player.ws === ws) { player.ws = null; player.gone = Date.now(); }
   });
-  if (wss.clients.size > MAX_SOCKETS || ips.get(ip) > MAX_PER_IP) return ws.close(4003, 'busy');
+  if (sockets() > MAX_SOCKETS || ips.get(ip) > MAX_PER_IP) return ws.close(4003, 'busy');
   if (budgetLeft <= 0) return ws.close(4004, 'limit');
   useCache(); if (!timer) { timer = setInterval(tick, TICK); sync(true); } else if (!others_n) sync(false);
 

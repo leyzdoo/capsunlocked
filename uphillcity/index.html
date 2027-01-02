@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#17153a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Uphill City</title>
-<meta name="game-version" content="e4dbdd776518">
+<meta name="game-version" content="2f04b7b4e03d">
 <meta name="description" content="Uphill City: a 3D city life game. Walk, drive, fly and sail, train at the gym, get a job and buy a house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -104,6 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .room b{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="/uphillcity/rooms.js"></script>
 </head>
 <body>
 <canvas id="c" aria-label="3D view of Uphill City"></canvas>
@@ -852,12 +853,32 @@ B.forEach(building);
  HG=scene;
  // free ride line: a stop in town and in every neighborhood, pick any stop and ride there
  const STOPS=[{n:'Uphill City',num:0,x:-9.5,z:128},{n:'Uphill Heights',num:1,x:-9.5,z:190},{n:'Lakeside Estates',num:2,x:-9.5,z:300},...HOODS.map(h=>({n:h[0],num:h[4]+2,x:-9.5,z:h[1]+32}))];window.__STOPS=STOPS;
- const stopPanel=st=>{const H={};STOPS.forEach((o,i)=>H['s'+i]=()=>rideTo(o));
-   openPanel('🚉 Free ride line',`<p>You're at the <b>${esc(st.n)}</b> stop. Pick where to go. Every ride is free. Higher numbers are fancier.</p><div class="opts">${STOPS.map((o,i)=>o===st?'':opt('s'+i,(o.num?o.num+' · ':'🏙️ ')+o.n,o.z>st.z?'↓ South':'↑ North','Free')).join('')}</div>`,H)};
- const rideTo=o=>{closePanel();fade(()=>{if(drive.on)exitCar(true);SKY=null;S.sky=null;where=null;me.position.set(o.x+2.5,0.15,o.z);phys.vx=phys.vz=0;yaw=Math.PI;S.pos={x:o.x+2.5,z:o.z};advance(Math.max(3,Math.round(Math.abs(o.z-me.position.z)/200)),'awake');toast('🚉 Welcome to '+(o.num?o.num+' · ':'')+o.n+'!')})};
+ // the bullet train: an elevated track down the boulevard, a station at every stop, zooms you there by itself
+ const TX=-17,TY=8;{const z0=118,z1=HZE+25,L=z1-z0;const tm=mat('#c9ced6');box(1.6,0.8,L,tm,TX,TY-0.6,(z0+z1)/2,scene,false);for(const e of[-0.55,0.55])box(0.15,0.2,L,'#8a8f98',TX+e,TY-0.1,(z0+z1)/2,scene,false);
+   for(let z=z0+10;z<z1;z+=40){box(0.9,TY-1,0.9,'#b8bec8',TX,(TY-1)/2,z,scene,false)}
+   for(const st of STOPS){box(5,0.4,22,'#e8e4dc',TX-3.4,TY-0.9,st.z,scene,false);box(0.15,1,22,'#2f6fd6',TX-5.8,TY-0.3,st.z,scene,false);box(0.5,TY-1,0.5,'#b8bec8',TX-5.4,(TY-1)/2,st.z-9,scene,false);box(0.5,TY-1,0.5,'#b8bec8',TX-5.4,(TY-1)/2,st.z+9,scene,false)}}
+ const trainMesh=()=>{const g=new THREE.Group();const W=mat('#fbfbfd'),Bl=mat('#2f6fd6'),Gl=new THREE.MeshStandardMaterial({color:'#1d2433',roughness:0.1,metalness:0.4});
+   for(let c=0;c<3;c++){const z=-c*15;box(3,3,14,W,0,1.6,z,g,false);box(3.05,0.4,14,Bl,0,1.1,z,g,false);box(3.08,0.9,12,Gl,0,2.2,z,g,false)}
+   const nose=new THREE.Mesh(new THREE.ConeGeometry(1.55,6,12),W);nose.rotation.x=Math.PI/2;nose.scale.x=1;nose.position.set(0,1.5,10);g.add(nose);const tail=nose.clone();tail.rotation.x=-Math.PI/2;tail.position.z=-40;g.add(tail);scene.add(g);return g};
+ let TRAIN=null;window.__TRAIN=()=>TRAIN;
+ window.trainStep=dt=>{const T=TRAIN;T.t+=dt;const s=Math.min(1,T.t/T.dur),e=s<0.5?2*s*s:1-Math.pow(-2*s+2,2)/2,z=T.z0+(T.z1-T.z0)*e;const dir=Math.sign(T.z1-T.z0)||1;
+   T.g.position.set(TX,TY-0.4,z);T.g.rotation.y=dir>0?0:Math.PI;me.position.set(TX,TY+1.5,z);yaw=(dir>0?Math.PI:0)+0.55;
+   const sp=Math.abs(T.z1-T.z0)*(s<0.5?4*s:4*(1-s))/T.dur*2.237;$('flyTxt').textContent='🚄 '+(T.to.num?T.to.num+' · ':'')+T.to.n+' · '+Math.round(sp)+' mph';
+   if(s>=1){const o=T.to;scene.remove(T.g);TRAIN=null;$('flyBar').classList.remove('on');$('bAuto').style.display='';dist=T.d0;pitch=T.p0;fade(()=>{me.visible=true;me.position.set(o.x+2.5,0.15,o.z);phys.vx=phys.vz=0;S.pos={x:o.x+2.5,z:o.z};yaw=Math.PI;toast('🚄 Welcome to '+(o.num?o.num+' · ':'')+o.n+'!')})}};
+ const takeTrain=(from,o)=>{closePanel();fade(()=>{if(drive.on)exitCar(true);SKY=null;S.sky=null;where=null;me.visible=false;const d0=dist,p0=pitch;dist=34;pitch=0.32;
+   TRAIN={g:trainMesh(),z0:from.z,z1:o.z,t:0,dur:3+Math.abs(o.z-from.z)/140,to:o,d0,p0};$('flyBar').classList.add('on');$('bAuto').style.display='none';advance(Math.max(2,Math.round(Math.abs(o.z-from.z)/400)),'awake');toast('🚄 All aboard! Next stop: '+(o.num?o.num+' · ':'')+o.n)})};
+ // free cars: grab one at any train station or by Rose Apartments and drive away
+ const freeCarPanel=(x,z)=>{const H={};CARM.forEach((m,i)=>H['c'+i]=()=>{const md=CARM[i];S.car={m:md.id,c:pick(['#c0392b','#1f6feb','#f4f4f4','#333a48','#2fb36d','#ffb020','#ff5d8f','#8e44ad']),x,z,h:Math.PI/2,fuel:md.tank,dmg:0,rented:false,h:-Math.PI/2};spawnPcar();closePanel();if(S.lic&&S.lic.until>S.day)S.lic.until=0;enterCar();saveCloud(true);toast('🚗 Your free '+md.n.toLowerCase()+' is ready. Drive with the arrows or W A S D, and tap E to get out.')});
+   openPanel('🚗 Free cars',`<p>Pick any car. It's free, and it appears right here. ${S.car?'Your old car goes back to the lot.':''}</p><div class="opts">${CARM.map((m,i)=>opt('c'+i,m.n,'Top speed '+Math.round(m.max*2.237)+' mph','Free')).join('')}</div>`,H)};
+ const carSpot=(x,z,px,pz)=>{const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,0.8),new THREE.MeshBasicMaterial({map:signTex('🚗 FREE CARS','#2fb36d','#ffffff'),side:THREE.DoubleSide}));sg.position.set(x,2.6,z);scene.add(sg);box(0.15,2.2,0.15,'#555',x,1.1,z,scene,false);
+   WSPOTS.push({x,z,r:2.6,label:'🚗 Get a free car',fn:()=>freeCarPanel(px,pz)})};
+ for(const st of STOPS)carSpot(st.x+4.5,st.z+7,st.x+9.5,st.z+7);
+ carSpot(-74,-50,-70,-58);
+ const stopPanel=st=>{const i=STOPS.indexOf(st),nx=STOPS[i+1],pv=STOPS[i-1],H={};STOPS.forEach((o,k)=>H['s'+k]=()=>takeTrain(st,o));const nm=o=>(o.num?o.num+' · ':'🏙️ ')+o.n;
+   openPanel('🚄 Bullet train',`<p>You're at the <b>${esc(nm(st))}</b> station. The train zooms you there by itself, and it's free. Higher numbers are fancier.</p><div class="opts">${nx?opt('s'+(i+1),'↓ Next stop: '+esc(nm(nx)),'Fancier','Free'):''}${pv?opt('s'+(i-1),'↑ Back: '+esc(nm(pv)),'Less fancy','Free'):''}</div><p class="sub">Or ride straight to any station:</p><div class="opts">${STOPS.map((o,k)=>o===st||o===nx||o===pv?'':opt('s'+k,nm(o),o.z>st.z?'↓ South':'↑ North','Free')).join('')}</div>`,H)};
  for(const st of STOPS){const g=st.x,z=st.z;box(0.2,2.8,0.2,'#555',g-1.6,1.4,z-1.2,scene,false);box(0.2,2.8,0.2,'#555',g-1.6,1.4,z+1.2,scene,false);box(1.8,0.15,3.2,'#2f6fd6',g-1.2,2.85,z,scene,false);box(0.6,0.5,2.4,'#8a5a35',g-1.6,0.5,z,scene,false);
-   twoSign(scene,g-1.2,3.55,z,2.2,0.9,signTex('🚉 STOP '+(st.num||'·'),'#2f6fd6','#ffffff'),signTex('🚉 STOP '+(st.num||'·'),'#2f6fd6','#ffffff'));
-   wspot(g+0.6,z,'🚉 Free ride to any neighborhood',()=>stopPanel(st))}
+   twoSign(scene,g-1.2,3.55,z,2.2,0.9,signTex('🚄 TRAIN '+(st.num||'·'),'#2f6fd6','#ffffff'),signTex('🚄 TRAIN '+(st.num||'·'),'#2f6fd6','#ffffff'));
+   WSPOTS.push({x:g+0.6,z,r:3,label:'🚄 Take the bullet train',fn:()=>stopPanel(st)})}
  // far neighborhoods are hidden so the iPad stays smooth
  setInterval(()=>{const pz=me?me.position.z:0,px=me?me.position.x:0;for(const h of HOODG)h.g.visible=!where&&Math.abs(px)<700&&pz>h.z0-520&&pz<h.z1+520},500);
 
@@ -945,13 +966,13 @@ function person(o){
   const mk=(geo,c,p,x,y,z)=>{const m=new THREE.Mesh(geo,tmat(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m};
   const mus=clamp(+o.mus||0,0,1),soft=clamp(+o.soft||0,0,1);
   const legL=new THREE.Group(),legR=new THREE.Group(),kneeL=new THREE.Group(),kneeR=new THREE.Group();
-  for(const [L,K,x] of[[legL,kneeL,-0.095],[legR,kneeR,0.095]]){mk(G.thigh,o.pants,L,0,-0.21,0).scale.set(1+soft*0.3+mus*0.15,1,1+soft*0.3+mus*0.15);K.position.y=-0.42;L.add(K);mk(G.shin,o.pants,K,0,-0.2,0);const sh=mk(G.shoe,o.shoes||'#2b2b2b',K,0,-0.44,0.035);sh.scale.set(1,0.62,1.9);L.position.set(x,0.93,0);g.add(L)}
+  for(const [L,K,x] of[[legL,kneeL,-0.095],[legR,kneeR,0.095]]){mk(G.thigh,o.pants,L,0,-0.21,0).scale.set(1+soft*0.3+mus*0.15,1,1+soft*0.3+mus*0.15);K.position.y=-0.42;L.add(K);mk(G.shin,o.gym?o.skin:o.pants,K,0,-0.2,0);const sh=mk(G.shoe,o.shoes||'#2b2b2b',K,0,-0.44,0.035);sh.scale.set(1,0.62,1.9);L.position.set(x,0.93,0);g.add(L)}
   mk(G.hips,o.pants,g,0,0.95,0).scale.set(1.15+soft*0.25,1,0.78+soft*0.3);
   const torso=mk(G.torso,o.shirt,g,0,1.2,0);torso.scale.set(1.18*(1+mus*0.2+soft*0.18),1,0.72*(1+soft*0.38+mus*0.12));
   const col=mk(G.collar,o.shirt,g,0,1.48,0);col.rotation.x=Math.PI/2;
   mk(G.neck,o.skin,g,0,1.52,0);
   const armL=new THREE.Group(),armR=new THREE.Group(),elbL=new THREE.Group(),elbR=new THREE.Group();let handL,handR;
-  for(const [A,E,x,sx] of[[armL,elbL,-0.215,1],[armR,elbR,0.215,-1]]){const ua=mk(G.uarm,o.shirt,A,0,-0.13,0);ua.scale.set(1+mus*0.55+soft*0.2,1,1+mus*0.55+soft*0.2);E.position.y=-0.28;A.add(E);
+  for(const [A,E,x,sx] of[[armL,elbL,-0.215,1],[armR,elbR,0.215,-1]]){const ua=mk(G.uarm,o.gym?o.skin:o.shirt,A,0,-0.13,0);ua.scale.set(1+mus*0.55+soft*0.2,1,1+mus*0.55+soft*0.2);E.position.y=-0.28;A.add(E);
     mk(G.farm,o.skin,E,0,-0.13,0).scale.set(1+mus*0.35,1,1+mus*0.35);const h=mk(G.hand,o.skin,E,0,-0.29,0.01);h.scale.set(0.85,1.1,0.7);if(sx>0)handL=h;else handR=h;
     A.position.set(x*(1+mus*0.16+soft*0.14),1.44,0);A.rotation.z=-0.07*sx;E.rotation.x=-0.18;g.add(A)}
   const head=new THREE.Group();head.position.y=1.65;g.add(head);
@@ -988,7 +1009,7 @@ function stepNpc(n,dt){if(n.down>0){n.down-=dt;n.g.rotation.z=Math.min(Math.PI/2
 let me=null;
 function build(){const fit=S.fit??40;return{mus:Math.round(clamp((S.athlete.str-10)/60,0,1)*clamp(fit/50,0.3,1)*100)/100,soft:Math.round(clamp((35-fit)/35,0,1)*100)/100}}
 let lastBuild='';function bodyCheck(){const b=build(),k=b.mus.toFixed(1)+b.soft.toFixed(1);if(me&&k!==lastBuild){const old=lastBuild;lastBuild=k;if(old){const vis=me.visible;const pos=me.position.clone(),ry=me.rotation.y;buildMe();me.position.copy(pos);me.rotation.y=ry;me.visible=vis;toast(b.soft>0.3?'Your body is getting softer. Time to work out!':'Your body is changing: you look stronger!');pushPresence(true)}}}
-function buildMe(){if(me)scene.remove(me);me=person(Object.assign({style:S.look.style||0},S.look,build()));lastBuild=build().mus.toFixed(1)+build().soft.toFixed(1);me.position.set(S.pos.x,0.15,S.pos.z)}
+function buildMe(){if(me)scene.remove(me);me=person(Object.assign({style:S.look.style||0},S.look,build(),S.gym?{gym:1,shirt:S.look.shirt==='#1f9bd1'?'#e5484d':'#1f9bd1',pants:'#262b3a',shoes:'#f4f4f4'}:{}));lastBuild=build().mus.toFixed(1)+build().soft.toFixed(1);me.position.set(S.pos.x,0.15,S.pos.z)}
 function nameTag(text,color){const t=canvasTex(256,64,(g,w,h)=>{g.fillStyle='rgba(29,36,51,.8)';g.beginPath();g.roundRect?g.roundRect(4,8,w-8,h-16,20):g.rect(4,8,w-8,h-16);g.fill();g.fillStyle=color||'#fff';g.font='800 32px Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text.slice(0,16),w/2,h/2+2)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(1.3,0.33,1);s.position.y=2.15;return s}
 
 /* ---------- controls ---------- */
@@ -1269,6 +1290,23 @@ let where=null;const interiors={};const IX=9000,IZ=9000;
 const checkTex=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#222';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)});checkTex.wrapS=checkTex.wrapT=THREE.RepeatWrapping;
 const bookTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#5a3a22';g.fillRect(0,0,w,h);for(let x=2;x<w;x+=7){g.fillStyle=pick(['#b33','#36a','#3a6','#d92','#639','#eee','#333']);g.fillRect(x,4+Math.random()*6,6,26);g.fillRect(x,36+Math.random()*6,6,24)}});bookTex.wrapS=THREE.RepeatWrapping;
 const prodTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#ddd';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<8;x++){g.fillStyle=pick(['#e5484d','#ffb020','#2fb36d','#1f6feb','#f4f4f4','#8e4ec6','#ff8fa3']);g.fillRect(2+x*16,4+y*32,13,24)}});prodTex.wrapS=THREE.RepeatWrapping;
+// mirror room: change into workout clothes (always dressed) and compare strength with when you started
+function mirrorStats(){const a=S.athlete,b=build();return{str:Math.round(a.str),fit:Math.round(S.fit??40),mus:Math.round(b.mus*100),soft:Math.round(b.soft*100),day:S.day}}
+let mirF=[0,1];const mirrorView=()=>{const[fx,fz]=mirF;yaw=Math.atan2(fx,fz);pitch=0.3;dist=4.2;if(me)me.rotation.y=Math.atan2(fx,fz)};
+function mirrorPanel(){if(!S.firstLook)S.firstLook=mirrorStats();const f=S.firstLook,n=mirrorStats();
+  const row=(lab,a,b,good)=>{const d=b-a,col=d===0?'#aab':((d>0)===good?'#2fb36d':'#ff8a65');return `<div style="display:grid;grid-template-columns:92px 1fr 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:14px"><b>${lab}</b>
+   <div><div style="height:10px;border-radius:9px;background:#3a3680;overflow:hidden"><div style="height:100%;width:${clamp(a,0,100)}%;background:#8f8bd6"></div></div><small>${a}</small></div>
+   <div><div style="height:10px;border-radius:9px;background:#3a3680;overflow:hidden"><div style="height:100%;width:${clamp(b,0,100)}%;background:#2fb36d"></div></div><small>${b}</small></div><b style="color:${col}">${d>0?'+':''}${d}</b></div>`};
+  const H={wear(){S.gym=!S.gym;const pos=me.position.clone(),ry=me.rotation.y,vis=me.visible;buildMe();me.position.copy(pos);me.rotation.y=ry;me.visible=vis;saveCloud();closePanel();
+      mirrorView();toast(S.gym?'💪 You changed into a tank top and athletic shorts. Look at those arms!':'👕 You changed back into your everyday clothes.')},
+    flex(){closePanel();startActivity({label:'Flexing in the mirror',secs:2.5,x:me.position.x,z:me.position.z,ry:me.rotation.y,pose:'curl',done(){toast(n.mus>f.mus?'💪 Your muscles are bigger than on day '+f.day+'!':'💪 Keep training at the gym or with home push-ups to grow your muscles.')}})},
+    reset(){S.firstLook=mirrorStats();closePanel();toast('Starting point saved. Your mirror now compares against today.')}};
+  openPanel('🪞 Mirror room',`<p>${S.gym?'You are in your workout clothes.':'Change into your workout clothes to see your arms and legs.'} Here is how your body has changed since day ${f.day}.</p>
+   <div style="display:grid;grid-template-columns:92px 1fr 1fr 54px;gap:8px;font-size:12px;opacity:.8"><span></span><span>Day ${f.day} (before)</span><span>Now</span><span>Change</span></div>
+   ${row('💪 Strength',f.str,n.str,true)}${row('❤️ Fitness',f.fit,n.fit,true)}${row('🏋️ Muscle',f.mus,n.mus,true)}${row('🍩 Softness',f.soft,n.soft,false)}
+   <div class="opts">${optH('wear',S.gym?'👕 Change back into everyday clothes':'🎽 Change into workout clothes','Tank top and athletic shorts','')}${optH('flex','Flex in the mirror','See your muscles','')}${optH('reset','Start a new comparison','Save today as the new "before"','')}</div>`,H)}
+const mirrorAt=(Pp,spot,lbl,x,z,fx,fz)=>{const sx=fz?1:0,sz=fx?1:0;Pp(sx?1.5:0.08,2.3,sz?1.5:0.08,'#c9a86a',x,1.35,z,false);const m=Pp(sx?1.3:0.05,2.1,sz?1.3:0.05,'#cfe8f5',x+0.05*fx,1.35,z+0.05*fz,false);m.material=new THREE.MeshPhongMaterial({color:'#d8eef8',emissive:'#4a6a80',shininess:120,specular:'#ffffff'});
+  const l=lbl('🪞 MIRROR',x+0.07*fx,2.85,z+0.07*fz,1.6);l.rotation.y=Math.atan2(fx,fz);spot(x+1.4*fx,z+1.4*fz,'🪞 Mirror room: see your muscles',()=>{mirF=[fx,fz];mirrorPanel()})};
 function interiorFor(b){if(interiors[b.id])return interiors[b.id];
   const i=Object.keys(interiors).length;const cx=IX+(i%6)*60,cz=IZ+Math.floor(i/6)*60;
   const big=b.id==='gym';const W=big?34:clamp(b.w-2,14,26),D=big?28:clamp(b.d-2,12,20);
@@ -1367,7 +1405,7 @@ function interiorFor(b){if(interiors[b.id])return interiors[b.id];
   case 'stadium':for(let k=0;k<8;k++)Pp(1,2.4,0.6,'#1f4e79',-W/2+2+k*1.2,1.2,N+0.6);Pp(6,0.5,1.2,'#7a5230',0,0.45,0);staff(4,N+2.5,0,{skin:pick(SKIN),hair:'#9aa0a6',shirt:'#e5484d',pants:'#333',style:0});spot(4,N+5,'Talk to the coach',()=>PLACES.stadium());lbl('LOCKER ROOM',-4,3.3,N+0.25,5);spot(-W/2+3,3,'Field drills',()=>PLACES.stadium());break;
   case 'apartments':for(let k=0;k<6;k++)Pp(0.9,0.6,0.1,'#b8a46a',-W/2+1.5+k*1,1.6,N+0.3,false);Pp(2.4,3,0.1,'#9aa3ad',4,1.5,N+0.3,false);counter(D/2-5,5);staff(W/2-5,D/2-6.2);spot(W/2-5,D/2-3.6,'Leasing office',()=>PLACES.apartments());
     wall(0.4,D-6,-1,N+(D-6)/2);Pp(2.6,0.7,3.2,'#ffffff',-W/2+2.5,0.5,N+2.6);Pp(3,0.9,1.2,'#556',-W/2+3,0.5,N+7.5);Pp(3,1,0.8,'#ddd',-W/2+3,0.5,N+10.5);lbl('UNIT 4B',-W/2+4,3.3,N+0.25,3.5);
-    spot(-W/2+5.5,N+3,'Your bed',()=>S.apt?homeRest('apartments'):toast('Rent a unit at the leasing office first.'));spot(-W/2+3,N+12.5,'Kitchen',()=>S.apt?cook():toast('Rent a unit at the leasing office first.'));break;
+    spot(-W/2+5.5,N+3,'Your bed',()=>S.apt?homeRest('apartments'):toast('Rent a unit at the leasing office first.'));mirrorAt(Pp,spot,lbl,-1.22,N+9,-1,0);spot(-W/2+3,N+12.5,'Kitchen',()=>S.apt?cook():toast('Rent a unit at the leasing office first.'));break;
   case 'coffee':Pp(W*0.5,1.2,1,'#5a3a22',0,0.6,N+3);Pp(1,0.8,0.7,'#999',-2,1.6,N+3,false);staff(0,N+1.8);spot(0,N+4.6,'Order coffee',()=>PLACES.coffee());for(const [x,z] of[[-4,2],[4,2],[0,3.5]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.9,14),mat('#3b2a20'));t.position.set(x,0.6,z);g.add(t);S2(1.4,1.4,x,z)}break;
   case 'cinema':plane(W*0.8,D*0.3,'#dfe8ff',0,2.4,N+0.25,new THREE.MeshBasicMaterial({color:'#cfe0ff'}));for(let r=0;r<3;r++)Pp(W*0.7,0.6+r*0.3,1.2,'#8b1e2e',0,0.4+r*0.15,N+4+r*2.4);counter(D/2-4,5);staff(W/2-4.5,D/2-5.2);spot(W/2-4.5,D/2-2.8,'Tickets and snacks',()=>PLACES.cinema());break;
   case 'library':for(const z of[N+0.7])for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(5,3,0.8),[mat('#5a3a22'),mat('#5a3a22'),mat('#5a3a22'),mat('#5a3a22'),new THREE.MeshLambertMaterial({map:bookTex}),mat('#5a3a22')]);m.position.set(-6+k*6,1.5,z);g.add(m);S2(5,0.8,-6+k*6,z)}
@@ -1381,7 +1419,7 @@ function interiorFor(b){if(interiors[b.id])return interiors[b.id];
     wall(0.3,4,-W/2+3.5,D/2-3.4,2.6);Pp(1.4,0.04,0.04,'#999',-W/2+1.8,2.25,D/2-5.4,false);lbl('BATHROOM',-W/2+1.8,3.2,D/2-5.45,2.6);
     const hcur=Pp(1.2,2.0,0.03,'#bfe3f0',-W/2+1.8,1.2,D/2-5.4,false);hcur.scale.x=0.35;hcur.position.x=-W/2+1.4;Pp(0.9,0.05,0.9,'#f4f4f4',-W/2+1.8,0.23,D/2-4.6,false);Pp(0.05,0.05,0.3,'#c0c0c0',-W/2+1.8,2.0,D/2-4.2,false);
     spot(-W/2+1.8,D/2-3.6,'Shower',()=>startActivity({label:'Showering',secs:3.5,x:cx-W/2+1.8,z:cz+D/2-4.6,ry:0,pose:'hide',curtain:hcur,curOpen:-W/2+1.4,curShut:-W/2+1.8,done(){advance(20,'awake');S.energy=clamp(S.energy+6,0,100);toast('Nice hot shower behind the curtain. +6 energy')}}));
-    Pp(0.7,0.02,1.8,'#8e4ec6',0,0.21,-1.5,false);spot(0,-1.5,'Home workout',()=>{if(tired(8))return;startActivity({label:'Push-ups',secs:4,x:cx,z:cz-0.6,ry:0,pose:'pushup',done(){S.fit=Math.min(100,(S.fit??40)+3);const a=S.athlete;a.str=Math.min(100,a.str+gain(a.str,1));advance(45,'work');S.energy=clamp(S.energy-6,0,100);toast('Push-ups done! Fitness up.');bodyCheck()}})});break;
+    mirrorAt(Pp,spot,lbl,0,N+0.25,0,1);Pp(0.7,0.02,1.8,'#8e4ec6',0,0.21,-1.5,false);spot(0,-1.5,'Home workout',()=>{if(tired(8))return;startActivity({label:'Push-ups',secs:4,x:cx,z:cz-0.6,ry:0,pose:'pushup',done(){S.fit=Math.min(100,(S.fit??40)+3);const a=S.athlete;a.str=Math.min(100,a.str+gain(a.str,1));advance(45,'work');S.energy=clamp(S.energy-6,0,100);toast('Push-ups done! Fitness up.');bodyCheck()}})});break;
   }
   return interiors[b.id]=it}
 function homeRest(id){openPanel('Your bed',`<p>Sleep until morning or take a nap.</p><div class="opts">${opt('sleep','Sleep until morning','Free in your own home','Free')}${opt('nap','Nap 2 hours','+25 energy','Free')}</div>`,{sleep(){S.home=id;sleep()},nap(){advance(120,'sleep');closePanel()}})}
@@ -1427,7 +1465,7 @@ function driveStep(dt){const c=S.car,md=CARM.find(x=>x.id===c.m);let th=0,st=0;
   // people
   for(const n of npcs){if(n.down>0)continue;for(const k of[-1.5,0,1.5]){if(Math.hypot(nx+fx*k-n.g.position.x,nz+fz*k-n.g.position.z)<1.5){if(Math.abs(v)>2.5){hitPedestrian(n,Math.abs(v));v*=0.4}else{n.pause=1.5;v=0;nx=ox;nz=oz}break}}}
   drive.v=v;pcar.position.set(nx,groundAt(nx,nz),nz);pcar.rotation.y=h;pcar.children[0].rotation.x=-drive.st*Math.min(1,Math.abs(v)/15)*0.06;
-  c.fuel=Math.max(0,c.fuel-Math.abs(v)*dt/320);c.x=nx;c.z=nz;c.h=h;me.position.set(nx,groundAt(nx,nz)+0.15,nz);me.rotation.y=h+Math.PI/2;S.pos={x:nx,z:nz};
+  c.fuel=FREE?CARM.find(q=>q.id===c.m).tank:Math.max(0,c.fuel-Math.abs(v)*dt/320);c.x=nx;c.z=nz;c.h=h;me.position.set(nx,groundAt(nx,nz)+0.15,nz);me.rotation.y=h+Math.PI/2;S.pos={x:nx,z:nz};
   // red lights: crossing a stop line while red
   const pv=drive.prev;drive.prev={x:nx,z:nz};drive.tick-=dt;
   if(pv&&Math.abs(v)>3&&drive.tick<=0)for(const r of ROADS)for(const q of ROADS){
@@ -1501,10 +1539,10 @@ $('bBackLogin').onclick=()=>{saveCloud(true);profKey=null;$('sLobby').classList.
 function showLobby(){$('hud').classList.remove('on');$('sLogin').classList.remove('on');$('sLobby').classList.add('on');$('hello').textContent='Hi, '+S.handle+'!';$('roomArea').innerHTML='';$('roomNote').textContent=''}
 function startGame(){if(!S.flags.ladder){S.flags.ladder=1;if(!S.houses.length&&S.home==='motel'){S.apt=true;S.home='apartments';S.worldV=0;setTimeout(()=>toast('🏠 Welcome to your starter apartment at Rose Apartments! Every home is free, so move into any house you like.'),1500)}}$('sLobby').classList.remove('on');$('hud').classList.add('on');where=null;drive.on=false;if(ride){scene.remove(ride.mesh);ride=null}buildMe();SKY=S.sky&&byId[S.sky]&&byId[S.sky].sky?byId[S.sky]:null;{const gp=groundAt(S.pos.x,S.pos.z);if(gp<WY+0.05||S.worldV!==9){S.worldV=9;goHome()}}for(let k=0;k<6;k++)worldTick(me.position.x,me.position.z,false,3);spawnPcar();refreshSigns();hud();if(!S.flags.intro){S.flags.intro=1;openPanel('Welcome to Uphill City',`<p>You just arrived with ${fmt(S.money)} (${usd(S.money)}) and a free starter apartment at Rose Apartments. Everything in town is free, and jobs pay you coins. Move up the home ladder one step at a time: cottage, house, big house, gigantic house, mansion, then a dream home that can be anything you want.</p><p><b>Your first goal:</b> walk to <b>City Hall</b> and sign up as an athlete. Follow the glowing rings to enter buildings.</p><p class="sub">Each real second is one town minute. Keep your energy and food up: sleep at home, eat at the Diner.</p><button class="go" data-a="ok">Start</button>`,{ok:closePanel})}}
 $('bSolo').onclick=()=>{leaveRoom();$('roomBar').classList.remove('on');startGame()};
-$('bCreate').onclick=async()=>{if(!roomCap||!db){$('roomNote').textContent='Playing with friends is not on Caps Unlocked yet. You can still play solo.';return}
+$('bCreate').onclick=async()=>{if(!roomCap||!db){$('roomNote').textContent='Rooms could not load. Reload the page to try again, or play solo.';return}
   $('roomArea').innerHTML=`<label for="rname">Room name</label><div class="row"><input id="rname" maxlength="28" value="${esc(S.handle)}'s town" style="flex:1"><button class="warm" id="rgo">Open room</button></div>`;
   $('rgo').onclick=async()=>{const name=$('rname').value.trim().slice(0,28)||S.handle+"'s town";$('rgo').disabled=true;const ok=await joinRoom(myId,name,true);if(ok)startGame();else{$('rgo').disabled=false}}};
-$('bJoin').onclick=async()=>{if(!roomCap||!db){$('roomNote').textContent='Playing with friends is not on Caps Unlocked yet. You can still play solo.';return}
+$('bJoin').onclick=async()=>{if(!roomCap||!db){$('roomNote').textContent='Rooms could not load. Reload the page to try again, or play solo.';return}
   $('roomArea').innerHTML='<p class="sub">Loading open rooms…</p>';
   let rows=[];try{const q=await db.collection('rooms').orderBy('updated','desc').limit(30).get();rows=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>Date.now()-(r.updated||0)<120000&&r.id!==myId)}catch(e){$('roomArea').innerHTML='<p class="sub">Could not load rooms right now.</p>';return}
   if(!rows.length){$('roomArea').innerHTML='<p class="sub" style="margin-top:10px">No open rooms right now. Create one and invite friends.</p>';return}
@@ -1585,7 +1623,7 @@ function afterHit(){const mph=phys.lastHit||20;const bill=mph>25?1800:750;const 
 function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
   if(me&&$('hud').classList.contains('on')){
     let ix=0,iz=0;if(!paused()){if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;ix+=jv.x;iz+=jv.y}
-    if(activity){stepActivity(dt);moving=false}else if(ride){rideStep(dt);moving=false;$('drv').style.display='none'}else if(drive.on&&pcar){driveStep(dt);moving=Math.abs(drive.v)>0.5}else{$('drv').style.display='none';
+    if(window.__TRAIN&&__TRAIN()){trainStep(dt);moving=false}else if(activity){stepActivity(dt);moving=false}else if(ride){rideStep(dt);moving=false;$('drv').style.display='none'}else if(drive.on&&pcar){driveStep(dt);moving=Math.abs(drive.v)>0.5}else{$('drv').style.display='none';
     let l=Math.hypot(ix,iz);if(phys.down>0){l=0;ix=iz=0}moving=l>0.1;
     const onGround=phys.y<=0.001;
     const run=keys.ShiftLeft||keys.ShiftRight||runOn||l>0.9&&jid!=null;const sp=(run?15:3.4)*(S.food<=0?0.6:1)*(S.energy<10?0.7:1)*Math.min(1,run&&l>0.05?1:l);

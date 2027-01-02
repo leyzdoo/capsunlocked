@@ -24,10 +24,14 @@ swap('the three.js link', /https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.149\.0\/b
 swap('the saved-profile line', /Playing with a profile saved on this device\./,
   'Your player is saved in this browser on this device.');
 swap('the rooms message', /Rooms need the Claude sign-in on a shared copy of this game\. You can still play solo\./,
-  'Playing with friends is not on Caps Unlocked yet. You can still play solo.');
+  'Rooms could not load. Reload the page to try again, or play solo.');
 swap('the sign-in check', /Checking your Claude sign-in…/, 'Loading…');
 swap('the spot for the home link', /<p class="sub" id="acct">/,
   '<p class="sub"><a href="/" style="color:inherit">← Caps Unlocked</a></p>\n    <p class="sub" id="acct">');
+
+// rooms.js gives the game its room list and its rooms, so it has to run before the game does.
+swap('the head', /<\/head>/, '<script src="/uphillcity/rooms.js"></script>\n</head>');
+for (const need of ["use?.('db')", "use?.('room')", "roomCap.join('up-'", "db.collection('rooms')", "db.doc('rooms/'+myId)"]) if (!html.includes(need)) throw new Error(`rooms.js needs ${need}, which is gone.`);
 
 // The page is served at /uphillcity with no trailing slash, so a relative file would load from the wrong folder.
 swap('the Earth maps', /(?<=['"(])earth\/(?=[\w-]+\.(?:jpg|png))/, '/uphillcity/earth/');
