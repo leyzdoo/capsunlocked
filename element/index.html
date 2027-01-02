@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><base href="/element/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="description" content="Two places. Thirty choices. Find your element."><title>Element — find yours</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#090909;color:#f3f2ee;font-family:system-ui,-apple-system,sans-serif}body{min-height:100svh}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #d9e3e6;outline-offset:3px}.app{min-height:100svh;height:auto;max-width:1440px;margin:auto;display:flex;flex-direction:column;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:9px}.head{display:flex;align-items:center;justify-content:space-between;min-height:28px}.logo{font-family:Georgia,serif;font-size:27px;letter-spacing:-1.8px}.count{font-size:12px;color:#b7b7b1;font-variant-numeric:tabular-nums}.pair{flex:none;width:100%;max-width:calc((100svh - 90px) * 2);aspect-ratio:2 / 1;min-height:0;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{padding:0;position:relative;background:#161616;border:1px solid #e7e6df;overflow:hidden;min-height:0;min-width:0}.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}.photo:hover img{transform:scale(1.012)}.photo:active{opacity:.8}.question{text-align:center;letter-spacing:.02em;font-size:12px;color:#b7b7b1;margin:0}.progress{height:4px;flex-shrink:0;overflow:hidden;background:#2d2d2d;border-radius:2px;width:100%;max-width:calc((100svh - 90px) * 2);margin:2px auto 0}.progress>i{display:block;background:#f0f0eb;height:100%;width:0;border-radius:2px;transition:width .35s ease}.result{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);min-height:0;align-items:center}.hero{width:100%;height:auto;max-height:78svh;aspect-ratio:1;min-height:0;object-fit:cover;border:1px solid #f3f2ee}.story{display:flex;flex-direction:column;gap:10px;max-width:570px}.eyebrow{font-size:11px;letter-spacing:.25em;color:#b2b2ad;margin:0}h1{font:normal clamp(25px,4.8vw,56px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0}p{line-height:1.55;margin:0}.fortune{font-size:clamp(13px,2vw,19px);color:#e2e1da}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{border:1px solid #999;background:transparent;padding:9px 14px;font-size:13px}.actions .primary{background:#eee;color:#101010;border-color:#eee}.alternates{display:flex;gap:8px}.alt{display:flex;gap:6px;align-items:center;min-width:0;font-size:11px;color:#aaa}.alt img{width:45px;height:36px;object-fit:cover;border:1px solid #777}.friend{font-size:12px;color:#ddd}.keyboard-hint{display:none}.touch-hint{display:inline}.notice{font-size:11px;color:#aaa}.hidden{display:none!important}
+@media (hover:hover) and (pointer:fine){.keyboard-hint{display:inline}.touch-hint{display:none}}
+@media (orientation:portrait){.result{display:flex;flex-direction:column;align-items:stretch;gap:24px;max-width:650px;margin:0 auto}.hero{height:auto;max-height:55svh;aspect-ratio:1.2}.app.revealed{justify-content:flex-start}.pair,.progress{max-width:100%}}
+@media (max-width:600px) and (orientation:portrait){.pair{aspect-ratio:4 / 3;gap:5px}.app{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}.story{gap:12px}.hero{max-height:48svh}}
+@media(max-height:450px) and (orientation:landscape){.app{gap:5px;padding-top:5px;padding-bottom:5px}.pair,.progress{max-width:calc((100svh - 62px) * 2)}.head{min-height:20px}.logo{font-size:19px}.story{gap:5px}.fortune{font-size:12px}.eyebrow,.friend{font-size:10px}.alt img{height:26px;width:34px}.actions button{padding:6px 9px}.notice{font-size:10px}}
+
+/* Name-only start and cinematic finale */
+.intro{transition:opacity .65s ease;align-self:center;width:min(100%,420px);display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:28px 16px}
+.intro.fade-out{opacity:0}.primer{align-self:center;width:min(100%,760px);padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;opacity:0;transition:opacity .85s ease}.primer.visible{opacity:1}.primer p{font:normal clamp(21px,3.4vw,33px)/1.5 Georgia,serif;letter-spacing:-.025em;color:#f3f2ee}.primer button{font-size:14px;background:transparent;color:#f3f2ee;border:1px solid #ddd;padding:11px 28px}.game-enter{animation:game-in .8s ease both}@keyframes game-in{from{opacity:0}to{opacity:1}}.intro .wordmark{font:normal clamp(48px,9vw,84px)/.95 Georgia,serif;letter-spacing:-.065em}
+.intro label{font-size:14px;color:#c8c8c2}
+.intro form{width:100%;display:flex;flex-direction:column;gap:12px}
+.intro input{font:inherit;font-size:18px;color:#f3f2ee;background:#090909;border:1px solid #aaa;padding:14px 16px;text-align:center;border-radius:0;outline-offset:3px}
+.intro button{background:#f3f2ee;color:#090909;border:1px solid #f3f2ee;border-radius:0;padding:13px;font-weight:500;font-size:15px}
+.intro button:disabled{opacity:.4;cursor:default}
+.intro-mode .head,.intro-mode .progress,.intro-mode .pair,.intro-mode .question{display:none}
+.reveal-screen{position:fixed;inset:0;z-index:50;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000;color:#000;opacity:0;transition:opacity .9s ease,background-color 1.2s ease}
+.reveal-screen.visible{opacity:1}
+.reveal-screen.white{background:#f9f9f7}
+.reveal-message{position:relative;z-index:2;color:#070707;width:min(94vw,1250px);text-align:center;font:normal clamp(27px,5vw,70px)/1.17 Georgia,serif;letter-spacing:-.04em;opacity:0;transition:opacity 1.1s ease;padding:20px}
+.reveal-message.show{opacity:1}
+.reveal-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s ease;z-index:3}
+.reveal-photo.show{opacity:1}
+.reveal-controls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));z-index:4;background:rgba(0,0,0,.64);color:#fff;border:1px solid rgba(255,255,255,.8);padding:10px 17px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.reveal-controls.show{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.reveal-screen,.reveal-message,.reveal-photo,.reveal-controls,.photo img,.intro,.primer{transition:none!important}.game-enter{animation:none!important}}
+
+/* A restrained monochrome gallery: intentional negative space, not chrome. */
+body{transition:background-color .75s ease}
+body.primer-mode{background:#f9f9f7;color:#070707}
+body.primer-mode .primer p{color:#070707}
+body.primer-mode .primer button{color:#070707;border-color:#070707}
+.app{max-width:1440px;padding-left:max(clamp(18px,4vw,72px),env(safe-area-inset-left));padding-right:max(clamp(18px,4vw,72px),env(safe-area-inset-right));gap:12px}
+.head,.pair,.progress{width:100%;max-width:min(1160px,calc((100svh - 130px) * 2));margin-left:auto;margin-right:auto}
+.pair{gap:14px}
+.question{margin:3px auto 0;max-width:100%;line-height:1.55}
+.progress{margin-top:6px;margin-bottom:6px}
+@media(orientation:portrait){.head,.pair,.progress{max-width:100%}.app{gap:16px}.pair{gap:12px}}
+@media(max-width:600px) and (orientation:portrait){.app{padding-left:10px;padding-right:10px;gap:8px}.pair{gap:6px}}
+@media(max-height:450px) and (orientation:landscape){.app{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:5px}.head,.pair,.progress{max-width:calc((100svh - 78px) * 2)}.pair{gap:8px}.question{margin:0}.progress{margin:2px auto}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+.affirmation{font:normal clamp(17px,2vw,24px)/1.5 Georgia,serif;color:#e2e1da}.confirmation{font-size:15px;margin-top:6px}.alternate-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.alternate-options button{display:flex;flex-direction:column-reverse;gap:5px;background:transparent;border:1px solid #aaa;padding:5px;font-size:11px;text-align:left}.alternate-options img{width:100%;aspect-ratio:1.4;object-fit:cover}@media(max-height:450px) and (orientation:landscape){.affirmation{font-size:15px}.story{gap:7px}.alternate-options img{max-height:70px}}
+</style></head><body><main id="app" class="app intro-mode">
+<section id="intro" class="intro">
+ <div class="wordmark">element.</div>
+ <form id="name-form">
+  <label for="player-name">What should we call you?</label>
+  <input id="player-name" name="player-name" type="text" autocomplete="given-name" maxlength="40" placeholder="Your name" required>
+  <button id="begin" type="submit" disabled>Continue</button>
+ </form>
+</section>
+<section id="primer" class="primer hidden" aria-labelledby="primer-copy">
+ <p id="primer-copy">Element is an exploration of the environments that feel most naturally right to you. Across 30 comparisons, imagine yourself in each place and choose the one you would rather be in—not simply the prettier photograph. There are no right or wrong answers; trust your own preference, even when the choice feels difficult.</p>
+ <button id="start-choices" type="button">Begin</button>
+</section>
+<header class="head"><div class="logo">element.</div><span id="count" class="count" aria-live="polite"></span></header>
+<div id="pair" class="pair"><button id="left" class="photo" aria-label="Choose left environment"><img alt="" draggable="false"></button><button id="right" class="photo" aria-label="Choose right environment"><img alt="" draggable="false"></button></div>
+<p id="question" class="question">Where would you rather be? Imagine being there, not just looking at the photo. <span class="keyboard-hint"> · Click a photo or use ← / →</span></p>
+<div id="progress" class="progress" role="progressbar" aria-label="Selection progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i id="bar"></i></div>
+<section id="result" class="result hidden"></section>
+</main><section id="reveal-screen" class="reveal-screen hidden" aria-label="Your personal Element reveal">
+<div id="reveal-message" class="reveal-message" aria-live="polite"></div>
+<img id="reveal-photo" class="reveal-photo" alt="">
+<button id="reveal-controls" class="reveal-controls" type="button">See your result</button>
+</section><script src="./catalog.js"></script><script src="./study.js"></script><script src="./affirmation.js"></script><script src="./feedback-config.js"></script><script src="./feedback.js"></script><script src="./game.js"></script></body></html>
