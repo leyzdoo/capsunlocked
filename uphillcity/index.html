@@ -265,7 +265,25 @@ const B=[
  {id:'d3',n:'Lakeside Lot 1',x:-50,z:322,w:30,d:20,h:10,c:'#cfe3f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:335},
  {id:'d4',n:'Lakeside Lot 2',x:50,z:322,w:30,d:20,h:10,c:'#f3c9a8',door:'s',house:1,tier:6,dream:1,price:3000000,street:335},
  {id:'d5',n:'Lakeside Lot 3',x:-55,z:405,w:30,d:20,h:10,c:'#d9f0d0',door:'s',house:1,tier:6,dream:1,price:3000000,street:420},
- {id:'d6',n:'Lakeside Lot 4',x:55,z:405,w:30,d:20,h:10,c:'#e9d6f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:420}];
+ {id:'d6',n:'Lakeside Lot 4',x:55,z:405,w:30,d:20,h:10,c:'#e9d6f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:420},
+ // more neighborhoods past the lake, each one fancier than the last
+ {id:'sr1',n:'Sunset Ridge Lot 1',x:-55,z:580.0,w:30,d:20,h:10,c:'#f6e7c1',door:'s',house:1,tier:6,dream:1,price:3000000,street:595},
+ {id:'sr2',n:'Sunset Ridge Lot 2',x:-55,z:620.0,w:30,d:20,h:10,c:'#cfe3f5',door:'n',house:1,tier:6,dream:1,price:3000000,street:605},
+ {id:'sr3',n:'Sunset Ridge Lot 3',x:55,z:580.0,w:30,d:20,h:10,c:'#f3c9a8',door:'s',house:1,tier:6,dream:1,price:3000000,street:595},
+ {id:'sr4',n:'Sunset Ridge Lot 4',x:55,z:620.0,w:30,d:20,h:10,c:'#d9f0d0',door:'n',house:1,tier:6,dream:1,price:3000000,street:605},
+ {id:'gh1',n:'Golden Hills Lot 1',x:-60,z:759.0,w:34,d:22,h:10,c:'#e9d6f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:775},
+ {id:'gh2',n:'Golden Hills Lot 2',x:-60,z:801.0,w:34,d:22,h:10,c:'#ffd166',door:'n',house:1,tier:6,dream:1,price:3000000,street:785},
+ {id:'gh3',n:'Golden Hills Lot 3',x:60,z:759.0,w:34,d:22,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:775},
+ {id:'gh4',n:'Golden Hills Lot 4',x:60,z:801.0,w:34,d:22,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:785},
+ {id:'rg1',n:'Royal Gardens Lot 1',x:-65,z:938.0,w:38,d:24,h:10,c:'#f6e7c1',door:'s',house:1,tier:6,dream:1,price:3000000,street:955},
+ {id:'rg2',n:'Royal Gardens Lot 2',x:-65,z:982.0,w:38,d:24,h:10,c:'#cfe3f5',door:'n',house:1,tier:6,dream:1,price:3000000,street:965},
+ {id:'rg3',n:'Royal Gardens Lot 3',x:65,z:938.0,w:38,d:24,h:10,c:'#f3c9a8',door:'s',house:1,tier:6,dream:1,price:3000000,street:955},
+ {id:'rg4',n:'Royal Gardens Lot 4',x:65,z:982.0,w:38,d:24,h:10,c:'#d9f0d0',door:'n',house:1,tier:6,dream:1,price:3000000,street:965},
+ {id:'sp1',n:'Skyline Palace Lot 1',x:-70,z:1127.0,w:42,d:26,h:10,c:'#e9d6f5',door:'s',house:1,tier:6,dream:1,price:3000000,street:1145},
+ {id:'sp2',n:'Skyline Palace Lot 2',x:-70,z:1173.0,w:42,d:26,h:10,c:'#ffd166',door:'n',house:1,tier:6,dream:1,price:3000000,street:1155},
+ {id:'sp3',n:'Skyline Palace Lot 3',x:70,z:1127.0,w:42,d:26,h:10,c:'#ffffff',door:'s',house:1,tier:6,dream:1,price:3000000,street:1145},
+ {id:'sp4',n:'Skyline Palace Lot 4',x:70,z:1173.0,w:42,d:26,h:10,c:'#fbe08a',door:'n',house:1,tier:6,dream:1,price:3000000,street:1155}];
+const HOODS=[['Sunset Ridge',520,690,600,1],['Golden Hills',690,870,780,2],['Royal Gardens',870,1060,960,3],['Skyline Palace',1060,1260,1150,4]];
 const TIERS=['Apartment','Cottage','House','Big House','Gigantic House','Mansion','Dream Home'];
 const DREAMS=[{id:'cabin',n:'Giant log cabin',price:3000000},{id:'beach',n:'Beach house with palm trees',price:3500000},{id:'tree',n:'Treehouse',price:4000000},{id:'modern',n:'Modern glass villa with a pool',price:5000000},
  {id:'dome',n:'Space dome',price:6000000},{id:'castle',n:'Castle',price:8000000},{id:'tower',n:'Sky tower penthouse',price:12000000}];
@@ -402,7 +420,7 @@ function terrain(x,z){if(!EARTH.ready)return -0.05;
   const sq=Math.max(Math.abs(x),Math.abs(z));if(sq<122)return -0.05;
   let h=landRaw(x,z)-BASE;
   if(sq<320){const w=1-sstep(122,320,sq);h=h*(1-w)-0.05*w}
-  if(Math.abs(x)<150&&z>100&&z<530){const w=(1-sstep(125,150,Math.abs(x)))*(1-sstep(505,530,z));h=h*(1-w)-0.05*w}
+  if(Math.abs(x)<150&&z>100&&z<1300){const w=(1-sstep(125,150,Math.abs(x)))*(1-sstep(1270,1300,z));h=h*(1-w)-0.05*w}
   if(x>110&&x<520&&Math.abs(z)<60){const w=(1-sstep(7,30,Math.abs(z)))*(1-sstep(480,520,x));h=h*(1-w)-0.05*w}
   for(const c of CITIES){const dx=wrapD(x-c.x),dz=z-c.z;if(Math.abs(dx)>CR+400||Math.abs(dz)>CR+400)continue;if(c.h==null)c.h=Math.max(WY+0.9,landRaw(c.x,c.z)-BASE);const dc=Math.hypot(dx,dz);if(dc<CR+80){const w=1-sstep(CR,CR+70,dc);h=h*(1-w)+c.h*w}}
   for(const a of AIR){const ax=a.city?wrapD(x-a.I.x)+a.I.x:x;if(Math.abs(ax-a.I.x)+Math.abs(z-a.I.z)>520)continue;const gy=a.city?(a.city.h??0):0;const s=segDist(ax,z,a.I,a.L);const along=Math.max(0,-s.t*a.len,(s.t-1)*a.len);const d=Math.max(s.d,along*0.6);const w=1-sstep(40,80,d);if(w>0)h=h*(1-w)+gy*w;
@@ -438,7 +456,7 @@ function buildTerrain(i,j,seg){const g=new THREE.PlaneGeometry(CH,CH,seg,seg);g.
     if(x>110&&x<500&&Math.abs(z)<6)_c.copy(C_ROAD);
     _c.offsetHSL(0,0,(nz-0.5)*0.05);col[k*3]=_c.r;col[k*3+1]=_c.g;col[k*3+2]=_c.b}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,terrMat);m.position.set(cx,0,cz);m.receiveShadow=true;scene.add(m);return m}
-function treeOK(x,z,h){if(h<WY+0.8)return false;if(Math.abs(x)<140&&z>100&&z<520)return false;const sq=Math.max(Math.abs(x),Math.abs(z));if(sq<140)return false;if(x>100&&x<520&&Math.abs(z)<16)return false;
+function treeOK(x,z,h){if(h<WY+0.8)return false;if(Math.abs(x)<140&&z>100&&z<1290)return false;const sq=Math.max(Math.abs(x),Math.abs(z));if(sq<140)return false;if(x>100&&x<520&&Math.abs(z)<16)return false;
   for(const a of AIR){if(Math.abs(wrapD(x-a.I.x))>500)continue;const s=segDist(wrapD(x-a.I.x)+a.I.x,z,a.I,a.L);if(s.d<95&&s.t>-0.5&&s.t<1.5)return false;if(a.id==='home'&&z>-5&&z<70&&Math.abs(x-a.I.x-40)<30)return false}
   for(const c of CITIES)if(Math.hypot(wrapD(x-c.x),z-c.z)<CR+20)return false;return true}
 function buildTrees(i,j){if(!EARTH.ready)return null;const R=rng(i*7919+j*104729+11),cx=i*CH,cz=j*CH,pine=[],leaf=[];const lat=latOf(cz);
@@ -673,6 +691,29 @@ B.forEach(building);
  const t=signTex('UPHILL HEIGHTS','#1d2433','#ffd166');const m=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(14,3.6,124);scene.add(m);box(0.2,3,0.2,'#666',14,1.5,124);
  const t2=signTex('LAKESIDE ESTATES ↓','#1d2433','#7fd3ff'),m2=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t2,side:THREE.DoubleSide}));m2.position.set(12,3.6,256);scene.add(m2);box(0.2,3,0.2,'#666',12,1.5,256);
  const t3=signTex('LAKESIDE ESTATES','#1d2433','#7fd3ff'),m3=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({map:t3,side:THREE.DoubleSide}));m3.position.set(12,3.6,300);scene.add(m3);box(0.2,3,0.2,'#666',12,1.5,300);
+ // road around the lake, then the boulevard south through the fancy neighborhoods
+ rd(10,100,-70,475);rd(80,10,-35,520);rd(10,745,0,892);
+ const lampP=(x,z,c,h)=>{box(0.25,h,0.25,c,x,h/2,z,scene,false);const bl=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,6),new THREE.MeshBasicMaterial({color:'#fff3c4'}));bl.position.set(x,h+0.3,z);scene.add(bl)};
+ const hsign=(t,x,z,bg,fg)=>{const tx=signTex(t,bg,fg),m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.set(x,4,z);scene.add(m);box(0.25,3,0.25,'#666',x,1.5,z,scene,false)};
+ const palmT=(x,z,s=1)=>{box(0.5*s,7*s,0.5*s,'#8a6a45',x,3.5*s,z,scene,false);for(let k=0;k<6;k++){const l=box(0.6*s,0.12,4*s,'#2f9e4a',x+Math.sin(k)*1.6*s,7*s,z+Math.cos(k)*1.6*s,scene,false);l.rotation.y=k;l.rotation.x=0.35}};
+ const fountain=(x,z,r,c)=>{const b1=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.05,0.9,24),mat(c));b1.position.set(x,0.45,z);scene.add(b1);const w=new THREE.Mesh(new THREE.CylinderGeometry(r*0.9,r*0.9,0.2,24),new THREE.MeshStandardMaterial({color:'#5cc3f0',roughness:0.1}));w.position.set(x,0.85,z);scene.add(w);
+   const p=new THREE.Mesh(new THREE.CylinderGeometry(r*0.12,r*0.18,r*0.9,12),mat(c));p.position.set(x,0.9+r*0.45,z);scene.add(p);const t=new THREE.Mesh(new THREE.CylinderGeometry(r*0.4,r*0.3,0.3,16),mat(c));t.position.set(x,0.9+r*0.9,z);scene.add(t);
+   const sp=new THREE.Mesh(new THREE.ConeGeometry(r*0.25,r*0.8,12),new THREE.MeshStandardMaterial({color:'#bfe9ff',transparent:true,opacity:0.7}));sp.position.set(x,1.3+r*1.2,z);scene.add(sp);addSolid(x,z,r*2,r*2)};
+ const arch=(z,c,t,w=22)=>{for(const sx of[-1,1]){box(2,10,2,c,sx*w/2,5,z,scene);addSolid(sx*w/2,z,2,2)}box(w+2,2,2.2,c,0,10.5,z,scene);const gold=c==='#d4af37';const tx=signTex(t,gold?'#1d2433':'#ffffff',gold?'#ffd166':'#1d2433'),m=new THREE.Mesh(new THREE.PlaneGeometry(w*0.7,1.6),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.set(0,10.5,z-1.15);scene.add(m)};
+ const statue=(x,z,c)=>{box(1.6,1.6,1.6,'#e8e4dc',x,0.8,z,scene);const b2=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,10),mat(c));b2.position.set(x,2.7,z);scene.add(b2);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),mat(c));hd.position.set(x,4.1,z);scene.add(hd);addSolid(x,z,1.6,1.6)};
+ const flowers=(x,z,w,d)=>{box(w,0.35,d,'#5a3d2b',x,0.18,z,scene,false);const C=['#ff5d8f','#ffd166','#c77dff','#ff8c42','#ffffff'],fg=new THREE.SphereGeometry(0.28,6,5);for(let i=0;i<w-0.5;i+=1.2)for(let j=0;j<d-0.5;j+=1.2){const f=new THREE.Mesh(fg,mat(C[(i*7+j*3|0)%5]));f.position.set(x-w/2+0.6+i,0.5,z-d/2+0.6+j);scene.add(f)}};
+ for(const [n,z0,z1,zs,lv] of HOODS){rd(230,10,0,zs);
+   hsign(n.toUpperCase(),12,z0+8,lv>=3?'#1d2433':'#ffffff',lv>=3?'#ffd166':'#1d2433');
+   const lc=lv>=3?'#d4af37':lv>=2?'#e8e8e8':'#555';for(let z=z0+15;z<z1-5;z+=lv>=2?18:26){if(Math.abs(z-zs)<10)continue;for(const sx of[-1,1]){lampP(sx*7.5,z,lc,lv>=3?6:5);if(lv>=2)palmT(sx*11,z+9,lv>=4?1.2:1);else tree(sx*11,z+9,0.9)}}
+   for(const sx of[-1,1])for(let x=20;x<=110;x+=lv>=2?18:26){lampP(sx*x,zs-6.5,lc,5);lampP(sx*x,zs+6.5,lc,5)}
+   if(lv===1){for(const sx of[-1,1])box(90,1.1,1.2,'#3f8f3a',sx*60,0.55,z0+4,scene,false)}
+   if(lv>=2){arch(z0+2,lv>=4?'#d4af37':lv>=3?'#f4f1ea':'#f1e3c8',n.toUpperCase(),lv>=4?26:22);fountain(14,zs+14,lv*1.2+1.5,lv>=3?'#f4f1ea':'#d8cbb4');fountain(-14,zs-14,lv*1.2+1.5,lv>=3?'#f4f1ea':'#d8cbb4')}
+   if(lv>=3){for(let z=z0+20;z<z1-10;z+=30){if(Math.abs(z-zs)<22)continue;flowers(-17,z,5,8);flowers(17,z,5,8);statue(-21,z+14,lv>=4?'#d4af37':'#cfcfcf');statue(21,z+14,lv>=4?'#d4af37':'#cfcfcf')}}
+   if(lv>=4){const pm=new THREE.MeshStandardMaterial({color:'#4fc3f7',roughness:0.05,metalness:0.2});for(const sx of[-1,1]){const pool=new THREE.Mesh(new THREE.BoxGeometry(5,0.2,50),pm);pool.position.set(sx*15,0.12,z1-45);scene.add(pool)}
+     box(4,0.06,z1-z0-10,'#c0392b',0,0.1,(z0+z1)/2,scene,false);
+     const crown=new THREE.Mesh(new THREE.TorusGeometry(3,0.5,8,24),mat('#d4af37'));crown.position.set(0,14,z0+2);scene.add(crown);
+     for(const sx of[-1,1]){const tw=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.8,16,10),mat('#f4f1ea'));tw.position.set(sx*30,8,z1-8);scene.add(tw);const bl=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),new THREE.MeshBasicMaterial({color:'#ffd166'}));bl.position.set(sx*30,16.8,z1-8);scene.add(bl);addSolid(sx*30,z1-8,1.6,1.6)}}}
+
  // the lake: beach, water, a dock you can fish from, benches and trees
  const LX=0,LZ=468,LR=30;const beach=new THREE.Mesh(new THREE.CircleGeometry(LR+6,48),mat('#eedc9a'));beach.rotation.x=-Math.PI/2;beach.position.set(LX,0.07,LZ);scene.add(beach);
  const lake=new THREE.Mesh(new THREE.CircleGeometry(LR,48),new THREE.MeshStandardMaterial({color:'#3fa2d8',roughness:0.15,metalness:0.1}));lake.rotation.x=-Math.PI/2;lake.position.set(LX,0.1,LZ);scene.add(lake);
@@ -977,7 +1018,7 @@ function house(b){const own=S.houses.includes(b.id);const others=room?peersNow.f
    openPanel(b.n,`<p>This is ${names}'s home.</p><div class="opts">${opt('visit','Visit and hang out (1 hr)','+10 energy, and they get a notice','')}${opt('buy','See if you can buy your own','Each player has their own town deed',fmt(b.price))}</div>`,{visit(){advance(60,'awake');S.energy=clamp(S.energy+10,0,100);others.forEach(p=>room.emit('visit',{to:p.peer,from:S.handle,house:b.n}).catch(()=>{}));toast('You hung out at '+b.n+'.');closePanel()},buy(){salePanel(b)}});return}
   salePanel(b)}
 function salePanel(b){const bt=bestTier(),t=b.tier||1,next=TIERS[Math.min(6,bt+1)];
-  if(b.dream&&S.dream){openPanel(b.n,`<p>You already built your dream home on ${esc((byId[S.dream.lot]||b).n)}. Go there to redesign it.</p>${ladderHtml()}`,{});return}
+  if(b.dream&&S.dream){openPanel(b.n,`<p>Your dream home is on ${esc((byId[S.dream.lot]||b).n)}. You can move it here.</p><div class="opts">${opt('move','Move my dream home to '+esc(b.n),'Same design and color','Free')}</div>${ladderHtml()}`,{move(){S.dream.lot=b.id;S.houses=[b.id];S.home=b.id;refreshSigns();saveCloud(true);pushPresence(true);closePanel();toast('🏰 Your dream home moved to '+b.n+'!')}});return}
   if(t<=bt&&bt<6){openPanel(b.n,`<p>A ${TIERS[t]}${FREE?'':' for '+fmt(b.price)}.</p><p>You already have a ${TIERS[bt]}. Homes only move up the ladder, so your next step is a <b>${next}</b>.</p>${ladderHtml()}`,{});return}
   if(t>bt+1){openPanel(b.n,`<p>This is a <b>${TIERS[t]}</b>${b.dream||FREE?'':' for '+fmt(b.price)}.</p><p>Move up one step at a time. Your next step is a <b>${next}</b>${next==='Cottage'?': Maple or Birch Cottage on the south street':next==='House'?': the houses on the south street':next==='Mansion'?': Hilltop Mansion or Lakeview Mansion':next==='Dream Home'?': a dream lot in Uphill Heights or Lakeside Estates':' in Uphill Heights, just south of town'}.</p>${ladderHtml()}`,{});return}
   if(b.dream){dreamPanel(b);return}
@@ -1266,11 +1307,11 @@ $('money').onclick=()=>PLACES.bank&&openPanel('Your coins',`<p class="tier">${fm
 $('bLeave').onclick=()=>{if(where)exitInterior()};
 $('bHome').onclick=()=>{if(where&&where.b.id===S.home){toast('You are home.');return}const b=byId[S.home]||byId.motel;openPanel('Home',`<p>Your home is <b>${esc(b.n)}</b>. Walk or drive there, or take a taxi.</p>${ladderHtml()}<div class="opts">${opt('taxi','Take a taxi home','Arrives in 15 minutes',fmt(18))}</div>`,{taxi(){if(!spend(18))return;closePanel();fade(()=>{if(drive.on)exitCar(true);where=null;advance(15,'awake');const dp=b.dp||doorPos(b);me.position.set(dp.x,0.15,dp.z+(b.door==='n'?-1:1));phys.vx=phys.vz=0;yaw=b.door==='n'?0:Math.PI})}})};
 $('bOut').onclick=()=>{saveCloud(true);leaveRoom();closePanel();if(drive.on)exitCar(true);where=null;$('hud').classList.remove('on');profKey=null;$('sLogin').classList.add('on');setTab(false);applyProfileUI()};
-$('bMap').onclick=()=>{const W=230,HH=625,Y=z=>(z+115)/HH*100;const pts=B.map(b=>{const x=((b.x+115)/W*100),y=Y(b.z);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:${b.house?'#fff':'#1d2433'};color:${b.house?'#1d2433':'#fff'};font-size:11px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap">${esc(b.house?(S.houses.includes(b.id)?'★ ':'')+b.n.split(' ')[0]:b.n)}</div>`}).join('');
+$('bMap').onclick=()=>{const W=230,HH=1390,Y=z=>(z+115)/HH*100;const pts=B.map(b=>{const x=((b.x+115)/W*100),y=Y(b.z);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);background:${b.house?'#fff':'#1d2433'};color:${b.house?'#1d2433':'#fff'};font-size:11px;font-weight:800;padding:2px 5px;border-radius:6px;white-space:nowrap">${esc(b.house?(S.houses.includes(b.id)?'★ ':'')+b.n.split(' ')[0]:b.n)}</div>`}).join('');
   const mx=((me.position.x+115)/W*100),my=Y(me.position.z);
   const hr=(z,x0=0,x1=100)=>`<div style="position:absolute;left:${x0}%;width:${x1-x0}%;top:${Y(z)}%;height:2.2%;transform:translateY(-50%);background:#555"></div>`,vr=(x,z0,z1)=>`<div style="position:absolute;top:${Y(z0)}%;height:${Y(z1)-Y(z0)}%;left:${(x+115)/W*100}%;width:4%;transform:translateX(-50%);background:#555"></div>`;
-  const roads=ROADS.map(r=>hr(r)+vr(r,-115,116)).join('')+vr(0,116,430)+hr(166)+hr(245)+hr(340)+hr(425)+`<div style="position:absolute;left:${(115-36)/W*100}%;width:${72/W*100}%;top:${Y(432)}%;height:${72/HH*100}%;border-radius:50%;background:#3fa2d8"></div><div style="position:absolute;left:3%;top:${Y(300)}%;color:#fff;font-size:11px;font-weight:800">LAKESIDE ESTATES</div>`+`<div style="position:absolute;left:0;right:0;top:${Y(116)}%;height:0.6%;background:#e9e1cc"></div><div style="position:absolute;left:3%;top:${Y(122)}%;color:#fff;font-size:11px;font-weight:800">UPHILL HEIGHTS</div>`;
-  openPanel('Uphill City map',`<div style="position:relative;aspect-ratio:230/625;max-height:64vh;margin:0 auto;background:#6dbb4f;border-radius:16px;overflow:hidden">${roads}${pts}<div style="position:absolute;left:${mx}%;top:${my}%;width:14px;height:14px;border-radius:50%;background:#ff6b2c;border:3px solid #fff;transform:translate(-50%,-50%)"></div></div><p class="sub">Orange dot is you.</p><button class="go" data-a="world">🌎 World map: the whole world</button>`,{world:worldMap})};
+  const roads=ROADS.map(r=>hr(r)+vr(r,-115,116)).join('')+vr(0,116,430)+vr(-70,425,525)+vr(0,520,1265)+hr(166)+hr(245)+hr(340)+hr(425)+HOODS.map(h=>hr(h[3])+`<div style="position:absolute;left:3%;top:${Y(h[1]+6)}%;color:#fff;font-size:11px;font-weight:800">${h[0].toUpperCase()}</div>`).join('')+`<div style="position:absolute;left:${(115-36)/W*100}%;width:${72/W*100}%;top:${Y(432)}%;height:${72/HH*100}%;border-radius:50%;background:#3fa2d8"></div><div style="position:absolute;left:3%;top:${Y(300)}%;color:#fff;font-size:11px;font-weight:800">LAKESIDE ESTATES</div>`+`<div style="position:absolute;left:0;right:0;top:${Y(116)}%;height:0.6%;background:#e9e1cc"></div><div style="position:absolute;left:3%;top:${Y(122)}%;color:#fff;font-size:11px;font-weight:800">UPHILL HEIGHTS</div>`;
+  openPanel('Uphill City map',`<div id="mapScroll" style="max-height:62vh;overflow-y:auto;border-radius:16px"><div style="position:relative;aspect-ratio:230/1390;width:min(100%,360px);margin:0 auto;background:#6dbb4f;border-radius:16px;overflow:hidden">${roads}${pts}<div style="position:absolute;left:${mx}%;top:${my}%;width:14px;height:14px;border-radius:50%;background:#ff6b2c;border:3px solid #fff;transform:translate(-50%,-50%)"></div></div></div><p class="sub">Orange dot is you. Scroll to see every neighborhood.</p><button class="go" data-a="world">🌎 World map: the whole world</button>`,{world:worldMap})};
 
 /* ---------- sign in & lobby ---------- */
 function swatches(el,list,key){el.innerHTML=list.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="${key} colour"></button>`).join('');el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;S.look[key]=b.dataset.c;mark();drawPreview()};}
