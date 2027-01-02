@@ -1,17 +1,20 @@
 (() => {
 'use strict';
 const catalog=window.ATLAS_CATALOG, settings=catalog.settings, byId=Object.fromEntries(settings.map(s=>[s.id,s]));
-const rounds=window.ElementStudy.TOTAL, key='element.study.v3', canonical='https://www.capsunlocked.com/element';
+const params=new URLSearchParams(location.search||'');
+const inviteChoice=params.get('invite')==='winter-desert'&&['harbor','desert'].includes(params.get('choice'))?params.get('choice'):null;
+const opening=inviteChoice?{left:'arctic-fjord-village',right:'red-rock-canyon'}:null;
+const rounds=window.ElementStudy.TOTAL, key='element.study.v3'+(inviteChoice?'.invite.winter-desert.'+inviteChoice:''), canonical='https://www.capsunlocked.com/element';
 const challenge=new URLSearchParams(location.hash.slice(1)).get('challenge');
 const el=id=>document.getElementById(id);
 const image=(s,n=0)=>'./images/'+(s.views?.[n%s.views.length]||s.id+'.jpg');
-function comparisonImage(p,side){const id=p[side],prior=p.kind==='repeat'?study.votes.findIndex(v=>v.left===p.right&&v.right===p.left):study.votes.length;const n=study.votes.slice(0,prior<0?study.votes.length:prior).filter(v=>v.left===id||v.right===id).length;return image(byId[id],n);}
+function comparisonImage(p,side){const id=p[side];if(opening&&p.kind==='repeat'&&[p.left,p.right].includes(opening.left)&&[p.left,p.right].includes(opening.right))return './invite/'+(id===opening.left?'winter-harbor.jpg':'southwestern-desert.jpg');const prior=p.kind==='repeat'?study.votes.findIndex(v=>v.left===p.right&&v.right===p.left):study.votes.length;const n=study.votes.slice(0,prior<0?study.votes.length:prior).filter(v=>v.left===id||v.right===id).length;return image(byId[id],n);}
 const freshSeed=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0];}catch{return Math.floor(Math.random()*4294967296);}};
-let study=new window.ElementStudy(catalog,freshSeed()),pair=null,busy=false,playerName='',primerSeen=false,revealShown=false,cinematicActive=false;
+let study=new window.ElementStudy(catalog,freshSeed(),opening),pair=null,busy=false,playerName='',primerSeen=false,revealShown=false,cinematicActive=false;
 let sessionId=window.ElementFeedback.uuid(),feedback=null;
 function persist(){try{localStorage.setItem(key,JSON.stringify({seed:study.seed,votes:study.votes,playerName,primerSeen,revealShown,sessionId,feedback}));}catch{}}
 function recordFeedback(kind,response,selected,summary,predicted,status){
- const sid=sessionId,p={session_id:sid,event_kind:kind,predicted_setting_id:predicted.id,response,selected_setting_id:selected||null,model_version:window.ELEMENT_FEEDBACK_CONFIG.modelVersion,scene_count:study.settings.length,observed_count:summary.observed,training_count:summary.training,repeat_matches:summary.repeatMatches,holdout_matches:summary.holdoutMatches,close_call:summary.close,side_pattern:summary.sidePattern};
+ const sid=sessionId,p={session_id:sid,event_kind:kind,predicted_setting_id:predicted.id,response,selected_setting_id:selected||null,model_version:window.ELEMENT_FEEDBACK_CONFIG.modelVersion+(inviteChoice?'-invite':''),scene_count:study.settings.length,observed_count:summary.observed,training_count:summary.training,repeat_matches:summary.repeatMatches,holdout_matches:summary.holdoutMatches,close_call:summary.close,side_pattern:summary.sidePattern};
  status.textContent='Saving anonymous feedback…';
  window.ElementFeedback.submit(p).then(ok=>{if(sessionId===sid)status.textContent=ok?'Thank you. Your anonymous feedback was recorded.':'Feedback saved on this device; we’ll retry when connected.'});
 }
@@ -19,10 +22,11 @@ function showIntro(){
  document.body.classList.remove('primer-mode');pair=null;el('app').classList.add('intro-mode');el('app').classList.remove('revealed');el('pair').classList.remove('game-enter');
  el('intro').classList.remove('hidden','fade-out');el('primer').classList.add('hidden');el('primer').classList.remove('visible');el('result').classList.add('hidden');
  el('player-name').value='';el('begin').disabled=true;
+ const info=el('invite-note');if(info&&inviteChoice){info.textContent='Your first choice: '+(inviteChoice==='harbor'?'winter harbor':'Southwestern desert')+'.';info.classList.remove('hidden');}
 }
 function showPrimer(){
  document.body.classList.add('primer-mode');pair=null;el('app').classList.add('intro-mode');el('intro').classList.add('hidden');el('result').classList.add('hidden');
- const primer=el('primer');primer.classList.remove('hidden','visible');
+ const primer=el('primer');const copy=el('primer-copy');if(copy&&inviteChoice)copy.textContent="You’ve already made your first choice. Element is an exploration of the environments that feel most naturally right to you. In the remaining 29 comparisons, imagine yourself in each place and choose where you would rather be—not simply the prettier photograph. There are no right or wrong answers.";primer.classList.remove('hidden','visible');
  requestAnimationFrame(()=>requestAnimationFrame(()=>primer.classList.add('visible')));
 }
 const motionTime=ms=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms;
@@ -75,7 +79,7 @@ function reveal(){
  if(challenge&&byId[challenge])add('p','friend',challenge===top.id?'You and your friend share the same element.':'Your friend’s element: '+byId[challenge].name+'.');
  const actions=add('div','actions','');
  if(feedback?.selectedId)button(actions,'Share my element',async()=>{const url=canonical+'#challenge='+encodeURIComponent(top.id),text='My element is '+top.name+'. What’s yours? Find your element and share it with me.';try{if(navigator.share)await navigator.share({title:'My element',text,url});else if(navigator.clipboard){await navigator.clipboard.writeText(text+' '+url);status.textContent='Copied your element and challenge link.';}else window.prompt('Copy your element and challenge link',text+' '+url);}catch(e){if(e.name!=='AbortError')status.textContent='Sharing was unavailable.';}},true);
- button(actions,'Play again',()=>{study=new window.ElementStudy(catalog,freshSeed());playerName='';primerSeen=false;revealShown=false;feedback=null;sessionId=window.ElementFeedback.uuid();persist();render();});
+ button(actions,'Play again',()=>{if(inviteChoice){location.href=canonical;return;}study=new window.ElementStudy(catalog,freshSeed());playerName='';primerSeen=false;revealShown=false;feedback=null;sessionId=window.ElementFeedback.uuid();persist();render();});
  const detail=add('details','notice','');const title=document.createElement('summary');title.textContent='About this result';detail.append(title,document.createTextNode(summary.observed+' settings compared · '+summary.training+' learning choices. Stability: '+summary.repeatMatches+'/'+summary.repeats+' repeated choices agreed; '+summary.holdoutMatches+'/'+summary.holdouts+' unseen pair predictions matched.'+(summary.close?' Leading settings remain close.':'')+(summary.sidePattern?' Choices leaned to one side; the result is particularly tentative.':'')+' This is an exploratory match, not a validated psychological assessment. AI-generated scenes may influence choices.'));
  if(!revealShown)runCinematic(top);
 }
@@ -105,14 +109,14 @@ el('name-form').addEventListener('submit',event=>{
 });
 el('start-choices').addEventListener('click',()=>{
  if(primerSeen||!playerName)return;el('start-choices').disabled=true;el('primer').classList.remove('visible');
- setTimeout(()=>{primerSeen=true;el('start-choices').disabled=false;persist();render();el('pair').classList.add('game-enter');},motionTime(860));
+ setTimeout(()=>{primerSeen=true;if(opening&&study.votes.length===0){const first=study.nextPair();study.record(first,inviteChoice==='harbor'?'left':'right');}el('start-choices').disabled=false;persist();render();el('pair').classList.add('game-enter');},motionTime(860));
 });
 for(const side of ['left','right'])el(side).addEventListener('click',()=>pick(side));
 document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')pick('left');if(e.key==='ArrowRight')pick('right');});
 try{
  const saved=JSON.parse(localStorage.getItem(key)||'null');
  if(saved&&Number.isInteger(saved.seed)&&Array.isArray(saved.votes)&&typeof saved.playerName==='string'&&saved.playerName.trim()){
-   const restored=new window.ElementStudy(catalog,saved.seed);
+   const restored=new window.ElementStudy(catalog,saved.seed,opening);
    for(const v of saved.votes.slice(0,rounds)){
      const candidate=restored.nextPair();
      if(!candidate||candidate.left!==v.left||candidate.right!==v.right||candidate.kind!==v.kind)break;
